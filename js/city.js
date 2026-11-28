@@ -722,6 +722,22 @@ Stories.City = (() => {
       <div class="ct-card" id="ctCard" hidden></div>`;
     const cv = root.querySelector('.ct-cv'), ctx = cv.getContext('2d'), card = root.querySelector('#ctCard'), clk = root.querySelector('#ctClk'), phEl = root.querySelector('#ctPh'), spBtn = root.querySelector('#ctSp');
     const sv = load() || {}, met = sv.met || {};
+    // 🧍 2D figür (her zaman; fotoğraf yok): kare yerine js/figure.js gövdesi, karakterin giydikleriyle (c.outfit), yürür / oturur / dans eder / içer
+    // ölçü: araba 38 birim ≈ 4.5 m → insan ≈ 14; okunurluk için FIG_H = 20 (biraz büyük). Yön / görünüş ajan başına WeakMap'te (kayda girmez); kıyafet ya da özellik değişince 2 sn içinde yenilenir
+    const fig2d = !!Stories.Fig, figSt = new WeakMap(), FIG_H = 20;
+    const figKey = c => JSON.stringify(c.outfit || {}) + (c.traits || []).join('|') + (c.colors || []).join() + ((c.fields || {}).hamile ? 'h' : '');
+    function drawFig(a, x, y, c, ring, walking, doing, t, k) {
+      let f = figSt.get(a);
+      const now0 = performance.now();
+      if (!f) figSt.set(a, f = { x, d: 1, L: Stories.Fig.look(c), key: figKey(c), chk: now0 });
+      else if (now0 - f.chk > 2000) { f.chk = now0; const kk = figKey(c); if (kk !== f.key) { f.key = kk; f.L = Stories.Fig.look(c); } }
+      if (Math.abs(x - f.x) > .05) f.d = x < f.x ? -1 : 1;
+      f.x = x;
+      const p = walking ? 'walk' : Stories.Fig.poseOf(doing), now = performance.now() / 1000;
+      if (p !== f.p) { f.pp = f.p || p; f.p = p; f.at = now; }
+      // ⚡ küçük figürler önbellekten (Fig.drawCached: hareket karesi başına bir kez çizilir); poz geçişinde normal çizim
+      (Stories.Fig.drawCached || Stories.Fig.draw)(ctx, x, y + CS / 2, FIG_H * k, { pose: p, from: { pose: f.pp, k: (now - f.at) / .35 }, t, dir: f.d, look: f.L, ring });
+    }
     // 👫 sohbete geçtiğin kişi(ler): sohbetten dönünce yanında olur (3 saat içinde dönersen)
     let withIds = Array.isArray(sv.wth) ? sv.wth : [], wthAt = sv.wthAt || 0;
     let sp = SPEEDS.some(s => s[0] === sv.sp) ? sv.sp : 60;
@@ -1361,16 +1377,18 @@ Stories.City = (() => {
         ctx.drawImage(g, a.x + cx * (l + 34) - 26, a.y + sy * (l + 34) - 26, 52, 52);
         ctx.globalCompositeOperation = 'source-over';
       }
-      drawSquare(a.x, a.y, CS * .8, a.c, a.c.photo, borderOf(a), 2);
     }
-    // 🧑‍🤝‍🧑 yolcular: ikili sıralar halinde küçük fotoğraflar (öndeki sol koltuk şoför)
+    // 🧑‍🤝‍🧑 yolcular: ikili sıralar halinde, yukarıdan görünen baş (saç rengi + omuzlar; öndeki sol koltuk şoför)
+    const paxLook = new WeakMap();
     function drawPax(o) {
       const [L, Wd] = CAR_K[o.kind] || CAR_K.sedan, l = L / 2, w = Wd / 2, s = Math.min(Wd * .42, 9), step = o.kind === 'bus' ? 8.5 : l * .6;
       ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.sa);
-      ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1;
       o.pax.forEach((c, i) => {
         const u = (o.kind === 'bus' ? l * .55 : l * .2) - (i >> 1) * step, v = (i & 1 ? 1 : -1) * w * .45;
-        ctx.drawImage(thumbOf(c, c.photo), u - s / 2, v - s / 2, s, s); ctx.strokeRect(u - s / 2, v - s / 2, s, s);
+        let lk = c && typeof c === 'object' ? paxLook.get(c) : null;
+        if (!lk && c && typeof c === 'object' && Stories.Fig) { lk = Stories.Fig.look(c); paxLook.set(c, lk); }
+        ctx.fillStyle = lk ? lk.top : '#888'; ctx.beginPath(); ctx.ellipse(u - s * .1, v, s * .32, s * .5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = lk ? lk.hair : '#5a3825'; ctx.beginPath(); ctx.arc(u + s * .05, v, s * .3, 0, Math.PI * 2); ctx.fill();
       });
       ctx.restore();
     }
@@ -1403,8 +1421,9 @@ Stories.City = (() => {
         ctx.fillStyle = PED_C[i]; ctx.fill(); if (!far) ctx.stroke();
       });
       const tt = tNow / 1000;
-      for (const o of peds) if (o.c && !o.gone && vis(o.x, o.y, 20)) drawSquare(o.x, o.y - (o.pi < o.path.length ? Math.abs(Math.sin(tt * 9 + o.sp)) * 2 : 0), CS, o.c, o.c.photo, o.skin, 2);
-      if (beachOn(21)) bgrp.forEach(g => { if (!vis(g.x, g.y, 30)) return; g.m.forEach(p => { if (p.c) { drawSquare(p.x, p.y, CS, p.c, p.c.photo, p.skin, 2); return; } ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, pr + 1, 0, Math.PI * 2); ctx.fill(); if (!far) ctx.stroke(); }); });
+      // 🧍 karakter yayalar ve sahildekiler de figür (fotoğraf yok)
+      for (const o of peds) if (o.c && !o.gone && vis(o.x, o.y, 20)) drawFig(o, o.x, o.y, o.c, o.skin, o.pi < o.path.length, '', tt + (o.sp || 0), 1);
+      if (beachOn(21)) bgrp.forEach(g => { if (!vis(g.x, g.y, 30)) return; g.m.forEach((p, j) => { if (p.c) { drawFig(p, p.x, p.y, p.c, p.skin, false, j % 2 ? '💃' : '', tt + j, 1); return; } ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, pr + 1, 0, Math.PI * 2); ctx.fill(); if (!far) ctx.stroke(); }); });
     }
     function drawNight(dk, hf, t) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1479,10 +1498,11 @@ Stories.City = (() => {
         if (!vis(a.x, a.y, 40)) return;
         const bob = a.st === 'walk' ? Math.abs(Math.sin(t * 9 + a.sp)) * 2 : 0;
         if (talk && talk.a === a) { ctx.strokeStyle = 'rgba(255,61,139,.7)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(a.x, a.y, CS * .8 + Math.sin(t * 4) * 2, 0, Math.PI * 2); ctx.stroke(); }
-        if (a.drive) { drawDriver(a, t); if (lbl) nameTag(`🚗 ${shownName(a) || '❔'}`, a.x, a.y + CS / 2 + 9 * tagK()); return; }
-        drawSquare(a.x, a.y - bob, CS, a.c, a.c.photo, borderOf(a), 2.5);
-        if (a.st !== 'walk' && a.w) { ctx.font = `10px ${EMO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(emoOf(a.w.doing), a.x + CS / 2, a.y - CS / 2); }
-        if (lbl) nameTag(shownName(a) || '❔', a.x, a.y + CS / 2 + 9 * tagK());
+        // 🏷️ yalnız isim (emoji / ❔ yok); tanımadığın kişinin etiketi çıkmaz
+        if (a.drive) { drawDriver(a, t); if (lbl && shownName(a)) nameTag(shownName(a), a.x, a.y + CS / 2 + 9 * tagK()); return; }
+        if (fig2d) drawFig(a, a.x, a.y, a.c, borderOf(a), a.st === 'walk', a.w && a.w.doing, t + (a.sp || 0), 1);
+        else drawSquare(a.x, a.y - bob, CS, a.c, a.c.photo, borderOf(a), 2.5);
+        if (lbl && shownName(a)) nameTag(shownName(a), a.x, a.y + CS / 2 + 9 * tagK());
       });
       drawLaf();
       if (me.taxi) { drawTaxi(); return; }
@@ -1493,9 +1513,10 @@ Stories.City = (() => {
         // 🚗 sürüyorsun: araban + şoför koltuğunda sen, yanında binen kızlar
         drawCar(me.x, me.y, me.sa || 0, CAR_ME.kind, CAR_ME.col);
         drawPax({ x: me.x, y: me.y, sa: me.sa || 0, kind: CAR_ME.kind, pax: [meC, ...(escort ? escort.L.filter(a => a.inCar).map(a => a.c) : [])] });
-        if (lbl) nameTag(`🚗 ${tr('Sen')}`, me.x, me.y + 18 * tagK(), '#ff3d8b');
+        if (lbl) nameTag(tr('Sen'), me.x, me.y + 18 * tagK(), '#ff3d8b');
       } else {
-        drawSquare(me.x, me.y - bob, CS + 3, meC, u.photo, '#ff3d8b', 3);
+        if (fig2d) drawFig(me, me.x, me.y, { ...meC, id: 'me', traits: u.traits, male: (u.gender || '♂') !== '♀' }, '#ff3d8b', !!(me.path || (me.hw && me.hw.mv)), '', t, 1.15);
+        else drawSquare(me.x, me.y - bob, CS + 3, meC, u.photo, '#ff3d8b', 3);
         if (lbl) nameTag(tr('Sen'), me.x, me.y + CS / 2 + 11 * tagK(), '#ff3d8b');
       }
       if (me.dest) { const { x, y } = me.dest; ctx.fillStyle = '#ff3d8b'; ctx.beginPath(); ctx.arc(x, y - 18, 8, Math.PI, 0); ctx.lineTo(x, y - 4); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y - 18, 3, 0, Math.PI * 2); ctx.fill(); }
@@ -1507,17 +1528,17 @@ Stories.City = (() => {
       ctx.fillStyle = bg || 'rgba(20,16,36,.78)'; rr(x - w / 2, y - 8 * k, w, 16 * k, 8 * k); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.fillText(s, x, y + .5 * k);
     }
-    // 🏷️ ad sadece seçilen binada; içerideki karakterler binanın üstünde küçük kare
+    // 🏷️ ad sadece seçilen binada; içerideki karakterler binanın önünde, yaptıkları işin pozunda duran figürler (tıklamadan görünür)
     function drawLabels() {
-      const inside = {};
+      const inside = {}, tt = tNow / 1000;
       ag.forEach(a => { if (a.st === 'in') (inside[a.k] = inside[a.k] || []).push(a); });
       Object.values(PL).forEach(b => {
         if (b.area) return;
         const L = inside[b.k];
         if (!L || !vis(b.x, b.y, 100)) return;
-        const s = 14, n = Math.min(4, L.length), x0 = b.x - b.w / 2 + 4, y0 = b.y - b.h / 2 - s / 2 - 3;
-        L.slice(0, n).forEach((a, i) => drawSquare(x0 + s / 2 + i * (s + 3), y0, s, a.c, a.c.photo, '#fff', 2));
-        if (L.length > n) nameTag('+' + (L.length - n), x0 + n * (s + 3) + 10, y0);
+        const n = Math.min(Math.max(1, Math.floor(b.w / 11)), 6, L.length), gap = Math.min(11, (b.w - 6) / Math.max(1, n)), x0 = b.x - (n - 1) * gap / 2, y0 = b.y + b.h / 2 + 4 - CS / 2;
+        L.slice(0, n).forEach((a, i) => { a.fx = x0 + i * gap; drawFig(a, a.fx, y0 + (i % 2) * 2, a.c, null, false, a.w && a.w.doing, tt + (a.sp || 0), .9); });
+        if (L.length > n) nameTag('+' + (L.length - n), x0 + n * gap + 4, y0 + CS / 2);
       });
       const b = sel && (PL[sel] || wd.FM[sel]);
       if (!b) return;
@@ -1674,10 +1695,10 @@ Stories.City = (() => {
       list.forEach((a, i) => {
         const [sx, sy] = L.sp[i % L.sp.length], k2 = Math.floor(i / L.sp.length);
         a.ix = sx + k2 * 30 + Math.sin(t * 1.3 + i) * 3; a.iy = sy + k2 * 12 + Math.cos(t * 1.1 + i) * 2;
-        if (talk && talk.a === a) { ctx.strokeStyle = 'rgba(255,61,139,.7)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(a.ix, a.iy, S2 * .8, 0, Math.PI * 2); ctx.stroke(); }
-        drawSquare(a.ix, a.iy, S2, a.c, a.c.photo, a.skin, 3);
-        if (a.w) { ctx.font = `14px ${EMO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(emoOf(a.w.doing), a.ix + S2 / 2, a.iy - S2 / 2); }
-        nameTagAt(shownName(a) || '❔', a.ix, a.iy + S2 / 2 + 10);
+        if (talk && talk.a === a) { ctx.strokeStyle = 'rgba(255,61,139,.7)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(a.ix, a.iy + S2 / 2, S2 * .7, S2 * .22, 0, 0, Math.PI * 2); ctx.stroke(); }
+        // 🧍 içeride de figür: yaptığı işin pozunda (dans, içme, oturma…), emoji yok; oda ölçeğinde ≈ 2.8 kat
+        drawFig(a, a.ix, a.iy, a.c, null, false, a.w && a.w.doing, t + (a.sp || 0), 2.8);
+        if (shownName(a)) nameTagAt(shownName(a), a.ix, a.iy + S2 / 2 + 10);
       });
       // 🧍 sen: yürürken yaylanır ve hafif yalpalar (dışarıdaki gibi); gideceğin yerde 📍 işaret
       const u = api.user(), moving = Math.hypot(me.itx - me.ix, me.ity - me.iy) > 1 || !!(me.ipath && me.ipath.length);
@@ -1687,10 +1708,7 @@ Stories.City = (() => {
         ctx.fillStyle = '#ff3d8b'; ctx.beginPath(); ctx.arc(gx, gy - 14, 7, Math.PI, 0); ctx.lineTo(gx, gy - 2); ctx.closePath(); ctx.fill();
         ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(gx, gy - 14, 2.5, 0, Math.PI * 2); ctx.fill();
       }
-      ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(me.ix, me.iy + S2 / 2 + 3, S2 / 2 - bob, 5, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.save(); ctx.translate(me.ix, me.iy - bob); ctx.rotate(tilt);
-      drawSquare(0, 0, S2 + 4, { name: u.name || 'Sen', colors: u.colors || ['#0089c4', '#c2185b'] }, u.photo, '#ff3d8b', 4);
-      ctx.restore();
+      drawFig(me, me.ix, me.iy, { name: u.name || 'Sen', id: 'me', colors: u.colors || ['#0089c4', '#c2185b'], traits: u.traits, male: (u.gender || '♂') !== '♀' }, '#ff3d8b', moving, '', t, 3);
       nameTagAt(tr('Sen'), me.ix, me.iy + S2 / 2 + 12, '#ff3d8b');
       if (dk > .2 && inside.L !== IN.kulup) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = `rgba(255,190,110,${dk * .12})`; ctx.fillRect(0, 0, cw, ch); }
       // oda adı

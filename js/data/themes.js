@@ -36,6 +36,9 @@ Stories.Themes = {
     // 🇫🇷 Français: krem kâğıt üstünde ince tricolore şerit (gece: lacivert)
     { id: 'francais', label: 'Français', light: true, dark: 'francais-nuit', css: 'linear-gradient(90deg, #14307a 0 33.3%, #ffffff 33.3% 66.6%, #d0202e 66.6%) top / 100% 4px no-repeat, radial-gradient(circle at 50% 0%, #ffffff 0%, #faf6ee 55%, #f0e9dc 100%)' },
     { id: 'francais-nuit', label: 'Français gece', css: 'linear-gradient(90deg, #aec3ff 0 33.3%, #f5f0e6 33.3% 66.6%, #ef4a55 66.6%) top / 100% 3px no-repeat, radial-gradient(circle at 50% 0%, #1f2a5a 0%, #0d1530 60%, #080e22 100%)' },
+    // 🎌 Anime: sakura pembesi → lavanta → gök mavisi, manga noktalı doku ve ışıltılar
+    { id: 'anime', label: 'Anime', light: true, dark: 'anime-gece', css: 'radial-gradient(rgba(255, 111, 181, .16) 1.2px, transparent 1.6px) 0 0 / 12px 12px, radial-gradient(circle at 12% 8%, rgba(255, 255, 255, .95) 0 2px, transparent 3px) 0 0 / 90px 70px, linear-gradient(165deg, #ffe6f2 0%, #f1e8ff 50%, #e3f4ff 100%)' },
+    { id: 'anime-gece', label: 'Anime gece', css: 'radial-gradient(rgba(255, 111, 181, .14) 1.2px, transparent 1.6px) 0 0 / 12px 12px, radial-gradient(circle at 12% 8%, rgba(159, 224, 255, .8) 0 1.5px, transparent 2.5px) 0 0 / 90px 70px, linear-gradient(165deg, #2a1236 0%, #1a1540 50%, #0e1f3a 100%)' },
     { id: 'amor', label: 'Amor', css: 'linear-gradient(180deg, #3b1d63 0%, #241444 45%, #160d2c 100%)' },
     { id: 'rose', label: 'Gül', css: 'linear-gradient(180deg, #6b1f45 0%, #3f1129 50%, #1f0814 100%)' },
     { id: 'ocean', label: 'Okyanus', css: 'linear-gradient(180deg, #14476e 0%, #0c2a46 50%, #06141f 100%)' },
@@ -123,6 +126,9 @@ Stories.Themes = {
     // 🇫🇷 Français: lacivert ben, beyaz kâğıt o (kırmızı çizgi), az yuvarlak köşe
     { id: 'francais', label: 'Français', dark: 'francais-nuit', me: '#14307a', meFg: '#ffffff', her: '#ffffff', herFg: '#1a2340', herBorder: '1px solid #e3dccd', radius: '10px', tail: '2px', shadow: '0 2px 8px rgba(20, 48, 122, .1), inset 3px 0 0 #d0202e' },
     { id: 'francais-nuit', label: 'Français gece', me: '#d0202e', meFg: '#ffffff', her: '#161f47', herFg: '#f5f0e6', herBorder: '1px solid #2e3b72', radius: '10px', tail: '2px', shadow: '0 2px 10px rgba(0, 0, 0, .3), inset 3px 0 0 #aec3ff' },
+    // 🎌 Anime: kalın mürekkep konturlu, yuvarlak, gölgesi kaydırılmış (manga konuşma balonu)
+    { id: 'anime', label: 'Anime', dark: 'anime-gece', me: 'linear-gradient(135deg, #ff6fb5, #a46bff)', meFg: '#ffffff', meBorder: '2px solid #3a1a5a', her: '#ffffff', herFg: '#2a1f3d', herBorder: '2px solid #3a1a5a', radius: '18px', tail: '4px', shadow: '3px 3px 0 #3a1a5a' },
+    { id: 'anime-gece', label: 'Anime gece', me: 'linear-gradient(135deg, #ff4f9a, #7b5cff)', meFg: '#ffffff', meBorder: '2px solid #ffb6dc', her: '#241a44', herFg: '#fbefff', herBorder: '2px solid #6fd0ff', radius: '18px', tail: '4px', shadow: '3px 3px 0 rgba(255, 111, 181, .55)' },
     { id: 'amor', label: 'Amor', me: '#ff3d8b', her: '#2c2442' },
     { id: 'imessage', label: 'iMessage', me: '#0a84ff', her: '#3a3a3c', radius: '20px', tail: '20px' },
     { id: 'whatsapp', label: 'WhatsApp', me: '#005c4b', her: '#202c33', radius: '10px', tail: '2px' },
@@ -239,6 +245,7 @@ Stories.Themes = {
     { id: 'carmen-neon', label: 'Carmen neon', icon: '💜', bg: 'carmen-neon', bubble: 'carmen-neon', note: 'Lila, lavanta, pembe-mor, mercan ve gün batımı neon ışıkları' },
     { id: 'carmen-neon-gece', label: 'Carmen neon gece', icon: '🌌', bg: 'carmen-neon-gece', bubble: 'carmen-neon-gece', note: 'Koyu mor gecede parlayan neon baloncuklar' },
     { id: 'francais', label: 'Français', icon: '🇫🇷', bg: 'francais', bubble: 'francais', note: 'Français sohbet: krem kâğıt, lacivert ve kırmızı' },
+    { id: 'anime', label: 'Anime', icon: '🎌', bg: 'anime', bubble: 'anime', note: 'Anime sohbet: sakura pembesi, lavanta, gök mavisi; manga balonları' },
     { id: 'kalp', label: 'Kalp teması', icon: '💖', bg: 'ucan-kalpler', bubble: 'kalp', note: 'Amor Lv.4: uçan kalpler + kalpli baloncuklar' },
     { id: 'mucevher', label: 'Mücevher kalp', icon: '💎', bg: 'kalp-kolye', bubble: 'kalp', note: 'Amor Lv.5: mücevher kalp + kalpli baloncuklar' },
     { id: 'halloween', label: 'Halloween', icon: '🎃', bg: 'halloween', bubble: 'halloween', note: 'Turuncu-mor, mum ışıklı Cadılar Bayramı' }

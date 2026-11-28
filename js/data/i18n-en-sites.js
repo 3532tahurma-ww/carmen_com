@@ -139,6 +139,7 @@ Stories.I18n.add({
   'İlanlar': 'Ads', 'Abonelik': 'Subscriptions', 'Kaydedilen': 'Saved', 'Oyuncak': 'Toys', 'Siparişler': 'Orders', 'Spor': 'Gym', 'Oyunlar': 'Games',
   'Dersler': 'Lessons', 'Masözler': 'Masseuses', 'Yağlı': 'Oil', 'Nuru': 'Nuru', 'Buluşma': 'Meetings',
   'Şunu mu demek istediniz': 'Did you mean', 'Sponsorlu': 'Sponsored', 'Taze': 'Fresh', 'Tüm ilanlar': 'All ads', 'Tüm hesaplar': 'All accounts', 'Aboneliklerim': 'My subscriptions',
+  'Anime haftası: karakterler artık anime, 48 yeni poz': 'Anime week: characters are anime now, 48 new poses',
   'Mutlu yıllar! Yeni yıl partisi başladı': 'Happy New Year! The party has started', 'Sevgililer Günü: eşleşme zamanı': 'Valentine\'s Day: time to match', 'Dünya Kadınlar Günü': 'International Women\'s Day',
   '1 Nisan: şansını dene': 'April Fools\': try your luck', 'Yaz geldi: havuz, plaj ve otel': 'Summer is here: pool, beach and hotel', 'Mutlu Cadılar Bayramı': 'Happy Halloween',
   'Sonbahar: battaniye ve film gecesi': 'Autumn: blanket and movie night', 'Yılbaşı kostümleri CarmenShop\'ta': 'Christmas costumes at CarmenShop',

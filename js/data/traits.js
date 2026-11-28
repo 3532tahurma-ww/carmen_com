@@ -107,6 +107,40 @@ Stories.Traits = (() => {
       id: 'lips', label: '💋 Lip Shape', single: true,
       items: ['Thin', 'Natural', 'Full', 'Plump', 'Heart-shaped', 'Wide', 'Filler']
     },
+    // 🙂 yüz (v1238): figür çizimi (figure.js FACE / EYES / NOSE / BROW / CHEEK / CHIN) + profil kartı (app.js cmBody Yüz satırı)
+    {
+      id: 'faceshape', label: '🙂 Face Shape', single: true,
+      items: ['Oval', 'Round', 'Heart', 'Square', 'Long', 'Diamond']
+    },
+    {
+      id: 'eyeshape', label: '👁️ Eye Shape', single: true,
+      items: ['Almond', 'Round', 'Hooded', 'Upturned', 'Downturned', 'Monolid']
+    },
+    {
+      id: 'nose', label: '👃 Nose', single: true,
+      items: ['Small', 'Button', 'Straight', 'Roman', 'Wide', 'Upturned']
+    },
+    {
+      id: 'brows', label: '🤨 Brows', single: true,
+      items: ['Thin', 'Natural', 'Thick', 'Arched', 'Straight']
+    },
+    {
+      id: 'cheeks', label: '✨ Cheekbones', single: true,
+      items: ['High', 'Soft', 'Full']
+    },
+    {
+      id: 'chin', label: '🗿 Chin', single: true,
+      items: ['Pointed', 'Round', 'Square', 'Cleft']
+    },
+    // 💇 saç dokusu / modeli (v1238): kısa saçta (Pixie / Short) model çizilmez, Braid / Pigtails omuz boyu ister
+    {
+      id: 'hairtexture', label: '〰️ Hair Texture', single: true,
+      items: ['Straight', 'Wavy', 'Curly', 'Coily']
+    },
+    {
+      id: 'hairstyle', label: '🎀 Hairstyle', single: true,
+      items: ['Loose', 'Ponytail', 'High Ponytail', 'Bun', 'Braid', 'Half-up', 'Pigtails']
+    },
     {
       id: 'legs', label: '🦵 Legs', single: true,
       items: ['Slim', 'Toned', 'Thick Thighs', 'Long']
