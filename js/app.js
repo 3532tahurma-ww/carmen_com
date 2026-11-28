@@ -3345,7 +3345,7 @@
   const CM_STYLE = { Casual: 'Gündelik', Elegant: 'Şık', Sporty: 'Sportif', Goth: 'Gotik', Girly: 'Feminen', Business: 'İş kadını' };
   // 👁️👓💅🚬 (traits.js eyecolor / accessory / care / habit)
   const CM_EYE_T = { Brown: 'Kahverengi', Hazel: 'Ela', Green: 'Yeşil', Blue: 'Mavi', Black: 'Siyah', Honey: 'Bal rengi' };
-  const CM_ACC = { Earrings: 'Küpe', 'Hoop Earrings': 'Halka küpe', Necklace: 'Kolye', Choker: 'Choker', Bracelet: 'Bilezik', Anklet: 'Halhal', Rings: 'Yüzükler', Watch: 'Kol saati', 'Hair Clip': 'Saç tokası' };
+  const CM_ACC = { Earrings: 'Küpe', 'Hoop Earrings': 'Halka küpe', Necklace: 'Kolye', Choker: 'Choker', Bracelet: 'Bilezik', Anklet: 'Halhal', Rings: 'Yüzükler', Watch: 'Kol saati', 'Hair Clip': 'Saç tokası', 'Hair Ribbon': 'Saç kurdelesi', 'Hair Flower': 'Saçta çiçek', Hairpins: 'Saç firketeleri' };
   const CM_CARE = { Manicure: 'Manikürlü', 'Long Nails': 'Uzun tırnak', 'Natural Nails': 'Doğal tırnak', 'Heavy Makeup': 'Yoğun makyaj', 'Light Makeup': 'Hafif makyaj', 'No Makeup': 'Makyajsız', 'Lash Extensions': 'Kirpik uzatma', 'Skincare Routine': 'Cilt bakımı', 'Perfume Lover': 'Parfüm tutkunu' };
   const CM_HABIT = { Smoker: 'Sigara içer', Vaper: 'Elektronik sigara', 'Social Drinker': 'Sosyal içici', 'Non-Drinker': 'İçki içmez', 'Coffee Addict': 'Kahve bağımlısı', 'Gym Regular': 'Spor salonu müdavimi', Gamer: 'Oyun sever', Bookworm: 'Kitap kurdu', 'Party Lover': 'Parti sever', 'Early Bird': 'Sabahçı', 'Night Owl': 'Gece kuşu' };
   const cmMulti = (c, map) => (c.traits || []).filter(t => map[t]).map(t => map[t]).join(' · ');
@@ -3358,9 +3358,11 @@
     Chin: { Pointed: 'Sivri çene', Round: 'Yuvarlak çene', Square: 'Köşeli çene', Cleft: 'Gamzeli çene' } };
   const CM_HTEX = { Straight: 'Düz', Wavy: 'Dalgalı', Curly: 'Kıvırcık', Coily: 'Sık kıvırcık' };
   const CM_HSTY = { Loose: 'Açık saç', Ponytail: 'At kuyruğu', 'High Ponytail': 'Yüksek at kuyruğu', Bun: 'Topuz', Braid: 'Örgü', 'Half-up': 'Yarım toplu', Pigtails: 'İki yandan',
-    Afro: 'Afro', 'Box Braids': 'İnce örgüler', 'Space Buns': 'İki topuz', 'Twin Tails': 'Yüksek iki yandan', 'Side Ponytail': 'Yandan at kuyruğu' };
+    Afro: 'Afro', 'Box Braids': 'İnce örgüler', 'Space Buns': 'İki topuz', 'Twin Tails': 'Yüksek iki yandan', 'Side Ponytail': 'Yandan at kuyruğu',
+    'Drill Curls': 'Burgu bukleler', 'Crown Braid': 'Taç örgü', 'Fishtail Braid': 'Balık sırtı örgü', 'Hime Cut': 'Hime kesim', 'Wolf Cut': 'Wolf cut', 'Bubble Ponytail': 'Balon at kuyruğu', 'Wet Slicked': 'Islak, geriye taranmış', 'Messy Bun': 'Çubuklu dağınık topuz' };
+  const CM_HDYE = { Ombre: 'Ombre uçlar', 'Two-tone': 'İki renkli saç', Peekaboo: 'Alt katı boyalı', Streaks: 'Renkli röfle' };
   const cmFace = c => Object.keys(CM_FACE).map(g => CM_FACE[g][cmTrait(c, g)]).filter(Boolean).join(' · ');
-  const cmHairSt = c => [CM_HTEX[cmTrait(c, 'Hair Texture')], CM_HSTY[cmTrait(c, 'Hairstyle')]].filter(Boolean).join(' · ');
+  const cmHairSt = c => [CM_HTEX[cmTrait(c, 'Hair Texture')], CM_HSTY[cmTrait(c, 'Hairstyle')], CM_HDYE[cmTrait(c, 'Hair Dye')]].filter(Boolean).join(' · ');
   // 🎂 Age özelliği → yaş aralığı; 🎲 rastgele yaşla uyumlu seçer
   const AGE_R = { '18–21': [18, 21], '22–25': [22, 25], '26–30': [26, 30], '31–35': [31, 35], '36+': [36, 45] };
   // 🦵⏳ seçilmediyse kiloya uygun (W_RULES'a aykırı olmayan), id'ye göre sabit değer
@@ -35284,13 +35286,14 @@
         <tr><td>👁️ Eye Shape</td><td>Almond, Round, Hooded, Upturned, Downturned, Monolid</td></tr>
         <tr><td>👃 Nose · 🤨 Brows</td><td>Small, Button, Straight, Roman, Wide, Upturned · Thin, Natural, Thick, Arched, Straight</td></tr>
         <tr><td>✨ Cheekbones · 🗿 Chin</td><td>High, Soft, Full · Pointed, Round, Square, Cleft</td></tr>
-        <tr><td>〰️ Hair Texture · 🎀 Hairstyle</td><td>Straight, Wavy, Curly, Coily · Loose, Ponytail, High Ponytail, Bun, Braid, Half-up, Pigtails, Afro, Box Braids, Space Buns, Twin Tails, Side Ponytail</td></tr>
+        <tr><td>〰️ Hair Texture · 🎀 Hairstyle</td><td>Straight, Wavy, Curly, Coily · Loose, Ponytail, High Ponytail, Bun, Braid, Half-up, Pigtails, Afro, Box Braids, Space Buns, Twin Tails, Side Ponytail, Drill Curls, Crown Braid, Fishtail Braid, Hime Cut, Wolf Cut, Bubble Ponytail, Wet Slicked, Messy Bun</td></tr>
+        <tr><td>🌈 Hair Dye</td><td>Ombre, Two-tone, Peekaboo, Streaks</td></tr>
         <tr><td>🦵 Legs</td><td>Slim, Toned, Thick Thighs, Long</td></tr>
         <tr><td>⏳ Waist</td><td>Tiny, Slim, Average, Wide</td></tr>
         <tr><td>👗 Style</td><td>Casual, Elegant, Sporty, Goth, Girly, Business</td></tr>
         <tr><td>✨ Marks <small>(çoklu)</small></td><td>Freckles, Dimples, Beauty Mark, Tattoo, Nose / Navel / Nipple / Tongue Piercing, Glasses, Braces</td></tr>
         <tr><td>👁️ Eye Color</td><td>Brown, Hazel, Green, Blue, Black, Honey</td></tr>
-        <tr><td>👓 Accessory <small>(çoklu)</small></td><td>Earrings, Hoop Earrings, Necklace, Choker, Bracelet, Anklet, Rings, Watch, Hair Clip</td></tr>
+        <tr><td>👓 Accessory <small>(çoklu)</small></td><td>Earrings, Hoop Earrings, Necklace, Choker, Bracelet, Anklet, Rings, Watch, Hair Clip, Hair Ribbon, Hair Flower, Hairpins</td></tr>
         <tr><td>💅 Care <small>(çoklu)</small></td><td>Manicure, Long Nails, Natural Nails, Heavy / Light / No Makeup, Lash Extensions, Skincare Routine, Perfume Lover</td></tr>
         <tr><td>🚬 Habit <small>(çoklu)</small></td><td>Smoker, Vaper, Social Drinker, Non-Drinker, Coffee Addict, Gym Regular, Gamer, Bookworm, Party Lover, Early Bird, Night Owl</td></tr></table>
       <p>👓💅🚬 Çelişenler birlikte seçilemez: Heavy Makeup varken Light ya da No Makeup, Light Makeup varken No Makeup, Manicure ya da Long Nails varken Natural Nails, Social Drinker varken Non-Drinker, Party Lover varken Early Bird, Early Bird varken Night Owl olmaz. Profil kartında 👓 Aksesuar, 💅 Bakım ve 🚬 Alışkanlık satırı olarak görünürler. Sohbette bunlara ve 💼 mesleğine göre 💭 derin sorular sorar, evliyse kocası da bunlara laf atar: "Bugün kaçıncı kahve?", "Nöbetin kaçta bitiyor?"</p>
@@ -37433,8 +37436,8 @@
   }
   /* 🧍 2D figür deneyi (#/figur): js/figure.js Stories.Fig; 🏙️ anahtarı localStorage amor-stories:fig2d (city.js okur) */
   // figürü belirleyen özellik grupları (traits.js id) ve kullanılan çoklu özellikler; olmayan "🎲" (id'ye göre sabit tahmin)
-  const FIG_GS = ['height', 'bodytype', 'weight', 'boob', 'butt', 'waist', 'legs', 'skin', 'haircolor', 'hairlength', 'hairtexture', 'hairstyle', 'eyecolor', 'faceshape', 'eyeshape', 'nose', 'brows', 'cheeks', 'chin', 'lips', 'fashion'];
-  const FIG_MULTI = ['Breast Implants', 'Butt Implants', 'Freckles', 'Dimples', 'Beauty Mark', 'Tattoo', 'Nose Piercing', 'Navel Piercing', 'Glasses', 'Braces', 'Earrings', 'Hoop Earrings', 'Necklace', 'Choker', 'Bracelet', 'Watch', 'Hair Clip', 'Heavy Makeup', 'Light Makeup', 'No Makeup', 'Lash Extensions'];
+  const FIG_GS = ['height', 'bodytype', 'weight', 'boob', 'butt', 'waist', 'legs', 'skin', 'haircolor', 'hairlength', 'hairtexture', 'hairstyle', 'hairdye', 'eyecolor', 'faceshape', 'eyeshape', 'nose', 'brows', 'cheeks', 'chin', 'lips', 'fashion'];
+  const FIG_MULTI = ['Breast Implants', 'Butt Implants', 'Freckles', 'Dimples', 'Beauty Mark', 'Tattoo', 'Nose Piercing', 'Navel Piercing', 'Glasses', 'Braces', 'Earrings', 'Hoop Earrings', 'Necklace', 'Choker', 'Bracelet', 'Watch', 'Hair Clip', 'Hair Ribbon', 'Hair Flower', 'Hairpins', 'Heavy Makeup', 'Light Makeup', 'No Makeup', 'Lash Extensions'];
   const figGroup = g => g.label.replace(/^[^\p{L}\p{N}]+/u, '').trim();
   const figGroups = () => FIG_GS.map(id => Stories.Traits.groups.find(g => g.id === id)).filter(Boolean);
   const figInfo = c => `${figGroups().map(g => { const v = cmTrait(c, figGroup(g)); return `<span class="lab-chip${v ? ' on' : ''}">${esc(figGroup(g))}: ${esc(v || '🎲')}</span>`; }).join('')}${(c.traits || []).filter(x => FIG_MULTI.includes(x)).map(x => `<span class="lab-chip on">${esc(x)}</span>`).join('')}${Object.values(c.outfit || {}).map(id => ((Stories.CLOTHES || { items: [] }).items.find(i => i.id === id))).filter(Boolean).map(i => `<span class="lab-chip on">${i.emoji} ${esc(i.name)}</span>`).join('')}`;

@@ -139,7 +139,13 @@ Stories.Traits = (() => {
     },
     {
       id: 'hairstyle', label: '🎀 Hairstyle', single: true,
-      items: ['Loose', 'Ponytail', 'High Ponytail', 'Bun', 'Braid', 'Half-up', 'Pigtails', 'Afro', 'Box Braids', 'Space Buns', 'Twin Tails', 'Side Ponytail']
+      items: ['Loose', 'Ponytail', 'High Ponytail', 'Bun', 'Braid', 'Half-up', 'Pigtails', 'Afro', 'Box Braids', 'Space Buns', 'Twin Tails', 'Side Ponytail',
+        'Drill Curls', 'Crown Braid', 'Fishtail Braid', 'Hime Cut', 'Wolf Cut', 'Bubble Ponytail', 'Wet Slicked', 'Messy Bun']
+    },
+    // 🌈 saç boyası (v1265): ikinci renk karakterin ikinci renginden (figure.js dyeOv)
+    {
+      id: 'hairdye', label: '🌈 Hair Dye', single: true,
+      items: ['Ombre', 'Two-tone', 'Peekaboo', 'Streaks']
     },
     {
       id: 'legs', label: '🦵 Legs', single: true,
@@ -166,7 +172,7 @@ Stories.Traits = (() => {
     // 👓💅🚬 çoklu: profil kartı (app.js cmBody) + 💭 derin sorular (life.js DEEP tr) + 💍 koca sohbeti (HB_TOPICS tr)
     {
       id: 'accessory', label: '👓 Accessory',
-      items: ['Earrings', 'Hoop Earrings', 'Necklace', 'Choker', 'Bracelet', 'Anklet', 'Rings', 'Watch', 'Hair Clip']
+      items: ['Earrings', 'Hoop Earrings', 'Necklace', 'Choker', 'Bracelet', 'Anklet', 'Rings', 'Watch', 'Hair Clip', 'Hair Ribbon', 'Hair Flower', 'Hairpins']
     },
     {
       id: 'care', label: '💅 Care',
