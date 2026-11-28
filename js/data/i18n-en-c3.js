@@ -312,8 +312,10 @@ Stories.I18n.add({
   'Sivri çene': 'Pointed chin', 'Yuvarlak çene': 'Round chin', 'Köşeli çene': 'Square chin', 'Gamzeli çene': 'Cleft chin',
   'Düz': 'Straight', 'Dalgalı': 'Wavy', 'Kıvırcık': 'Curly', 'Sık kıvırcık': 'Coily', 'Açık saç': 'Loose', 'At kuyruğu': 'Ponytail', 'Yüksek at kuyruğu': 'High ponytail',
   'Örgü': 'Braid', 'Gerçekçi': 'Realistic',
+  // 🎌 Anime renk teması + sohbet teması
+  'Anime gece': 'Anime night', 'Anime sohbet: sakura pembesi, lavanta, gök mavisi; manga balonları': 'Anime chat: sakura pink, lavender, sky blue; manga speech bubbles',
   'Pin-up': 'Pin-up', 'Kavis': 'Arched back', 'Omzunun üstünden bakış': 'Look over the shoulder', 'Omuzdan bakış': 'Over-the-shoulder tease', 'Çömel': 'Squat', 'Dizüstü kavis': 'Kneeling arch',
   'Uzanmış': 'Lounging', 'Eğilip öpücük': 'Bend and kiss', 'Bacak kaldır': 'Leg up',
   'Yandan duruş': 'Side profile', 'Yandan kavis': 'Side arch', 'Yandan çömel': 'Side squat', 'Yandan diz çök': 'Side kneel', 'Yerde yaslan': 'Sitting, leaning back', 'Yandan eğil': 'Side bend',
-  'Arkadan bakış': 'Back, looking over shoulder', 'Arkadan kavis': 'Back arch', 'Arkadan diz çök': 'Back kneel', '¾ duruş': '¾ pose', '¾ saçta el': '¾ hand in hair', 'Yarım toplu': 'Half-up', 'İki yandan': 'Pigtails'
+  'Arkadan bakış': 'Back, looking over shoulder', 'Arkadan kavis': 'Back arch', 'Arkadan diz çök': 'Back kneel', '¾ duruş': '¾ pose', '¾ saçta el': '¾ hand in hair', 'Eğilip bak': 'Lean in and look', 'Yukarıdan selfie': 'High-angle selfie', 'Ayna selfiesi': 'Mirror selfie', 'Masaya eğil': 'Lean on the table', 'Yüzüstü uzan': 'Lying on stomach', 'Ayağı duvarda': 'Foot on the wall', 'Yarım toplu': 'Half-up', 'İki yandan': 'Pigtails', 'İnce örgüler': 'Box braids', 'İki topuz': 'Space buns', 'Yüksek iki yandan': 'Twin tails', 'Yandan at kuyruğu': 'Side ponytail'
 });

@@ -63,7 +63,7 @@
   function figShot(c, o) {
     const pl = figPlace(c, o.scene), key = [c.id, o.pose, o.frame, o.size, o.expr || '', Stories.Fig.style ? Stories.Fig.style() : '', pl.scene || pl.place, pl.night ? 'n' : 'd', JSON.stringify(c.outfit || {}), (c.traits || []).join('|'), (c.colors || []).join(), (c.fields || {}).hamile ? 1 : 0].join('§');
     let u = figAvaCache.get(key);
-    if (u === undefined) { try { u = Stories.Fig.portrait(Stories.Fig.look(c), { pose: o.pose || 'smile', frame: o.frame || 'head', size: o.size || 256, scene: pl.scene, place: pl.place, night: pl.night, expr: o.expr }).toDataURL('image/jpeg', .9); } catch (e) { u = ''; } figAvaCache.set(key, u); }
+    if (u === undefined) { try { u = Stories.Fig.portrait(Stories.Fig.look(c), { pose: o.pose || 'smile', frame: o.frame || 'head', size: o.size || 256, scene: pl.scene, place: pl.place, night: pl.night, expr: o.expr, seed: c.id }).toDataURL('image/jpeg', .9); } catch (e) { u = ''; } figAvaCache.set(key, u); }
     return u;
   }
   /* 😊 ruh hâli → portre ifadesi (seçili profil ifadesi yoksa avatar + kapak): 💔 kırgın → üzgün, 😴 uyuyor → uykulu,
@@ -3319,10 +3319,22 @@
     'Arap': { height: [2, 4, 4, 2, 1], boob: [1, 2, 3, 4, 3, 2], butt: [1, 2, 3, 4, 3, 2] }
   };
   Object.keys(ORIGIN_SIZE).forEach(k => Object.assign(ORIGIN_LOOK[k], ORIGIN_SIZE[k]));
-  // 👁️〰️ göz şekli / saç dokusu ağırlıkları (sıra traits.js Eye Shape / Hair Texture); sadece 🎲 rastgele
-  const ORIGIN_FACE = { 'Doğu Asya': { eyes: [3, 1, 2, 2, 1, 6], htex: [8, 2, 0, 0] }, 'Latin': { htex: [3, 4, 3, 1] }, 'Arap': { htex: [3, 4, 3, 1] }, 'Akdeniz': { htex: [3, 4, 2, 0] }, 'Türk': { htex: [4, 4, 2, 0] } };
-  Object.keys(ORIGIN_LOOK).forEach(k => Object.assign(ORIGIN_LOOK[k], { eyes: [4, 3, 2, 2, 2, 0], htex: [5, 3, 2, 0] }, ORIGIN_FACE[k] || {}));
+  // 👁️〰️👃🙂💋🤨✨ göz şekli / saç dokusu / burun / yüz / dudak / kaş / elmacık ağırlıkları (sıra traits.js Eye Shape / Hair Texture / Nose / Face Shape / Lip Shape / Brows / Cheekbones)
+  // 🎲 rastgele oluşturma + 🧍 figür çizimi (özellik seçilmemişse figure.js look → Stories.originW); kalıp değil eğilim: her kökende her şekil çıkabilir
+  const ORIGIN_FACE = {
+    'Doğu Asya': { eyes: [2, 1, 2, 4, 1, 7], htex: [8, 2, 0, 0], nose: [4, 4, 2, 0, 1, 1], face: [3, 4, 2, 1, 0, 2], lips: [2, 4, 2, 1, 1, 1, 0], brows: [1, 3, 1, 1, 4], cheeks: [3, 2, 3] },
+    'Arap': { eyes: [6, 2, 3, 1, 2, 0], htex: [3, 4, 3, 1], nose: [1, 0, 3, 4, 1, 0], face: [4, 1, 2, 1, 2, 2], lips: [0, 3, 4, 2, 1, 1, 0], brows: [0, 2, 6, 3, 1], cheeks: [3, 2, 2] },
+    'Türk': { eyes: [5, 3, 2, 2, 2, 0], htex: [4, 4, 2, 0], nose: [1, 1, 4, 3, 1, 1], lips: [1, 4, 3, 2, 1, 1, 0], brows: [0, 3, 4, 3, 1] },
+    'Latin': { eyes: [5, 4, 1, 2, 2, 0], htex: [3, 4, 3, 1], nose: [2, 2, 3, 1, 2, 1], face: [3, 3, 2, 1, 1, 1], lips: [0, 2, 4, 4, 1, 2, 0], brows: [0, 3, 4, 3, 1] },
+    'Akdeniz': { eyes: [5, 3, 2, 2, 2, 0], htex: [3, 4, 2, 0], nose: [1, 1, 4, 3, 1, 1], lips: [1, 3, 4, 2, 1, 1, 0], brows: [0, 3, 4, 3, 1] },
+    'Fransız': { htex: [5, 4, 1, 0], nose: [2, 2, 3, 1, 0, 3], face: [4, 1, 3, 1, 2, 1], lips: [2, 4, 2, 1, 2, 1, 0] },
+    'Slav': { eyes: [3, 4, 2, 3, 1, 1], htex: [6, 3, 1, 0], nose: [2, 3, 3, 1, 0, 3], face: [3, 2, 2, 1, 1, 4], brows: [2, 4, 1, 2, 2], cheeks: [5, 1, 1] },
+    'Kuzey Avrupa': { eyes: [3, 4, 2, 2, 2, 0], htex: [6, 3, 1, 0], nose: [1, 2, 5, 1, 0, 2], face: [3, 1, 2, 3, 3, 1], lips: [3, 4, 1, 1, 1, 1, 0], brows: [3, 4, 1, 1, 2], cheeks: [4, 2, 1] },
+    'Anglo': { htex: [5, 3, 2, 0], nose: [2, 3, 3, 1, 0, 3], lips: [2, 4, 2, 1, 1, 1, 0] }
+  };
+  Object.keys(ORIGIN_LOOK).forEach(k => Object.assign(ORIGIN_LOOK[k], { eyes: [4, 3, 2, 2, 2, 0], htex: [5, 3, 2, 0], nose: [2, 1, 4, 1, 1, 1], face: [4, 2, 2, 1, 1, 1], lips: [1, 4, 2, 1, 1, 1, 0], brows: [1, 4, 1, 2, 1], cheeks: [2, 3, 2] }, ORIGIN_FACE[k] || {}));
   const lookW = (c, g) => (ORIGIN_LOOK[(Stories.World && c && Stories.World.regionOf(c.city)) || ''] || {})[g];
+  Stories.originW = lookW;
   const wPick = (w, r) => { let x = r * w.reduce((a, b) => a + b, 0); const i = w.findIndex(v => (x -= v) < 0); return i < 0 ? w.length - 1 : i; };
   // kökene göre sabit (id hash'li) değer: map dizi ise değerin kendisi, nesne ise Türkçe karşılığı; köken yoksa ''
   const cmLookV = (c, g, map) => { const w = lookW(c, g); if (!w) return ''; const ks = Array.isArray(map) ? map : Object.keys(map), k = ks[wPick(w, cmNum(c, 'lk' + g, 1000) / 1000)]; return Array.isArray(map) ? k : map[k]; };
@@ -3345,7 +3357,8 @@
     Cheekbones: { High: 'Belirgin elmacık', Soft: 'Yumuşak elmacık', Full: 'Dolgun yanak' },
     Chin: { Pointed: 'Sivri çene', Round: 'Yuvarlak çene', Square: 'Köşeli çene', Cleft: 'Gamzeli çene' } };
   const CM_HTEX = { Straight: 'Düz', Wavy: 'Dalgalı', Curly: 'Kıvırcık', Coily: 'Sık kıvırcık' };
-  const CM_HSTY = { Loose: 'Açık saç', Ponytail: 'At kuyruğu', 'High Ponytail': 'Yüksek at kuyruğu', Bun: 'Topuz', Braid: 'Örgü', 'Half-up': 'Yarım toplu', Pigtails: 'İki yandan' };
+  const CM_HSTY = { Loose: 'Açık saç', Ponytail: 'At kuyruğu', 'High Ponytail': 'Yüksek at kuyruğu', Bun: 'Topuz', Braid: 'Örgü', 'Half-up': 'Yarım toplu', Pigtails: 'İki yandan',
+    Afro: 'Afro', 'Box Braids': 'İnce örgüler', 'Space Buns': 'İki topuz', 'Twin Tails': 'Yüksek iki yandan', 'Side Ponytail': 'Yandan at kuyruğu' };
   const cmFace = c => Object.keys(CM_FACE).map(g => CM_FACE[g][cmTrait(c, g)]).filter(Boolean).join(' · ');
   const cmHairSt = c => [CM_HTEX[cmTrait(c, 'Hair Texture')], CM_HSTY[cmTrait(c, 'Hairstyle')]].filter(Boolean).join(' · ');
   // 🎂 Age özelliği → yaş aralığı; 🎲 rastgele yaşla uyumlu seçer
@@ -24798,7 +24811,7 @@
         && (g.id !== 'relationship' || (v === REL_WED) === ccWed(d)) && (g.id !== 'agerange' || ageOk(v, d.age)));
       // 🌍 Skin Tone / Hair Color memlekete göre ağırlıklı (ORIGIN_LOOK)
       // 🌍 Boy / Göğüs / Kalça da memlekete göre ağırlıklı (ORIGIN_LOOK height / boob / butt)
-      const pool = ok.length ? ok : g.values, lk = g.single && { skin: 'skin', haircolor: 'hair', eyecolor: 'eye', height: 'height', boob: 'boob', butt: 'butt', eyeshape: 'eyes', hairtexture: 'htex' }[g.id], lw = lk && lookW(d, lk);
+      const pool = ok.length ? ok : g.values, lk = g.single && { skin: 'skin', haircolor: 'hair', eyecolor: 'eye', height: 'height', boob: 'boob', butt: 'butt', eyeshape: 'eyes', hairtexture: 'htex', nose: 'nose', faceshape: 'face', lips: 'lips', brows: 'brows', cheeks: 'cheeks' }[g.id], lw = lk && lookW(d, lk);
       if (lw) {
         const ks = g.items, ws = pool.map(v => lw[ks.indexOf(v.replace(/^[^:]+:\s*/, ''))] || 0);
         if (ws.some(Boolean)) { d.traits = d.traits.concat(pool[wPick(ws, Math.random())]); return; }
@@ -35271,7 +35284,7 @@
         <tr><td>👁️ Eye Shape</td><td>Almond, Round, Hooded, Upturned, Downturned, Monolid</td></tr>
         <tr><td>👃 Nose · 🤨 Brows</td><td>Small, Button, Straight, Roman, Wide, Upturned · Thin, Natural, Thick, Arched, Straight</td></tr>
         <tr><td>✨ Cheekbones · 🗿 Chin</td><td>High, Soft, Full · Pointed, Round, Square, Cleft</td></tr>
-        <tr><td>〰️ Hair Texture · 🎀 Hairstyle</td><td>Straight, Wavy, Curly, Coily · Loose, Ponytail, High Ponytail, Bun, Braid, Half-up, Pigtails</td></tr>
+        <tr><td>〰️ Hair Texture · 🎀 Hairstyle</td><td>Straight, Wavy, Curly, Coily · Loose, Ponytail, High Ponytail, Bun, Braid, Half-up, Pigtails, Afro, Box Braids, Space Buns, Twin Tails, Side Ponytail</td></tr>
         <tr><td>🦵 Legs</td><td>Slim, Toned, Thick Thighs, Long</td></tr>
         <tr><td>⏳ Waist</td><td>Tiny, Slim, Average, Wide</td></tr>
         <tr><td>👗 Style</td><td>Casual, Elegant, Sporty, Goth, Girly, Business</td></tr>
@@ -37431,7 +37444,8 @@
     laugh: '😂 Kahkaha', think: '💭 Düşünceli', bend: '🙇 Öne eğil', stretch: '🙌 Gerin', kneel: '🧎 Diz çök', floor: '🧘 Bağdaş', lie: '🛏️ Uzan',
     pinup: '💋 Pin-up', arch: '🔥 Kavis', tease: '😏 Omuzdan bakış', squat: '🧎‍♀️ Çömel', kneelarch: '🌹 Dizüstü kavis', lounge: '🛋️ Uzanmış', bendkiss: '😘 Eğilip öpücük', legup: '🦩 Bacak kaldır',
     sidestand: '👤 Yandan duruş', sidearch: '🔥 Yandan kavis', sidesquat: '👤 Yandan çömel', sidekneel: '👤 Yandan diz çök', sidesit: '👤 Yerde yaslan', sidelean: '👤 Yandan eğil',
-    back: '🔙 Arkadan bakış', backarch: '🔙 Arkadan kavis', backkneel: '🔙 Arkadan diz çök', three: '↗️ ¾ duruş', threehair: '↗️ ¾ saçta el' };
+    back: '🔙 Arkadan bakış', backarch: '🔙 Arkadan kavis', backkneel: '🔙 Arkadan diz çök', three: '↗️ ¾ duruş', threehair: '↗️ ¾ saçta el',
+    bendlook: '🙇‍♀️ Eğilip bak', selfiehigh: '🤳 Yukarıdan selfie', mirror: '🪞 Ayna selfiesi', table: '🍽️ Masaya eğil', prone: '🛏️ Yüzüstü uzan', wall: '🧱 Ayağı duvarda' };
   // 👙 soyunma (lab testleri): çıkarılan yuvalar figure.js outfitOf'ta c.outfit._off ile silinir; bikini = sütyen + tanga yuvasında bikini parçaları
   const FIG_UND = [['', '👗 Giyinik'], ['top', '👚 Üstünü çıkar'], ['bot', '👖 Altını çıkar'], ['under', '🩲 İç çamaşırı'], ['bikini', '👙 Bikini']];
   const figUnd = (c, k) => {
@@ -37515,7 +37529,7 @@
       // ⚡ portreler kare başına ~12 ms'lik dilimlerle çizilir (sayfa donmaz); yeni seçimde eski iş durur
       const tok = portT = portT + .5, imgs = [...el.querySelectorAll('img[data-fgq]')]; let n = 0;
       const step = () => { if (!el.isConnected || portT !== tok) return; const t0 = performance.now();
-        while (n < imgs.length && performance.now() - t0 < 12) { const im = imgs[n++]; im.src = F.portrait(L, { pose: im.dataset.fgq, frame: fr, size: 128, scene: pl.scene, place: pl.place, night: pl.night, expr: ex || undefined }).toDataURL('image/jpeg', .85); }
+        while (n < imgs.length && performance.now() - t0 < 12) { const im = imgs[n++]; im.src = F.portrait(L, { pose: im.dataset.fgq, frame: fr, size: 128, scene: pl.scene, place: pl.place, night: pl.night, expr: ex || undefined, seed: st.id }).toDataURL('image/jpeg', .85); }
         if (n < imgs.length) requestAnimationFrame(step); };
       requestAnimationFrame(step);
       el.querySelectorAll('[data-fgpp]').forEach(b => b.onclick = () => { ppSet({ ...ppOf(), pose: b.dataset.fgpp }); st.from = st.pose; st.at = performance.now() / 1000; st.pose = b.dataset.fgpp; view.querySelectorAll('[data-fgp]').forEach(x => x.classList.toggle('on', x.dataset.fgp === st.pose)); ports(); });
@@ -39202,7 +39216,9 @@
     // 🌐 dil değişince sayfa yeniden yüklenir (çevrilmiş metinler geri dönsün)
     $('#langPick').onclick = e => { const b = e.target.closest('[data-lang-set]'); if (!b || b.dataset.langSet === Stories.I18n.lang()) return; Stories.I18n.lang(b.dataset.langSet); location.reload(); };
     $('#themePick').onclick = e => { const b = e.target.closest('[data-theme-set]'); if (!b) return; themePref(b.dataset.themeSet); applyTheme(); $('#themePick').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
-    $('#homeThemePick').onclick = e => { const b = e.target.closest('[data-home-theme]'); if (!b) return; homeThemePref(b.dataset.homeTheme); applySkin(''); $('#homeThemePick').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
+    $('#homeThemePick').onclick = e => { const b = e.target.closest('[data-home-theme]'); if (!b) return; homeThemePref(b.dataset.homeTheme); applySkin(''); $('#homeThemePick').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      // 🎌 Anime teması kendi menü müziğini getirir (music.js f:anime); başka temaya geçince menü müziği hâlâ oysa varsayılana döner
+      if (MU) { const bg = MU.background(); if (b.dataset.homeTheme === 'anime') MU.background('f:anime', true); else if (bg.id === 'f:anime') MU.background('f:paperbacks'); syncMusic(true); } };
     $('#sysCats').onclick = () => catSheet();
     $('#sysPull').onclick = () => sysPull().then(r => { if (!r) notify('Yerel sunucu yok: yerel-duzenleme.bat ile aç', '⚠️'); }, () => notify('Sistem dosyası okunamadı', '⚠️'));
     $('#moAllOut').onclick = exportAllMonia;

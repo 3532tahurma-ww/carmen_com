@@ -139,7 +139,7 @@ Stories.Traits = (() => {
     },
     {
       id: 'hairstyle', label: '🎀 Hairstyle', single: true,
-      items: ['Loose', 'Ponytail', 'High Ponytail', 'Bun', 'Braid', 'Half-up', 'Pigtails']
+      items: ['Loose', 'Ponytail', 'High Ponytail', 'Bun', 'Braid', 'Half-up', 'Pigtails', 'Afro', 'Box Braids', 'Space Buns', 'Twin Tails', 'Side Ponytail']
     },
     {
       id: 'legs', label: '🦵 Legs', single: true,
