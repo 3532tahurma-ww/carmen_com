@@ -10,7 +10,8 @@ Stories.Fig = (() => {
   let FIG_STYLE = 'anime';
   // ⚡ ayrıntı seviyesi (draw her çizimde ayarlar): 0 tam · 1 orta (~170 px altı: saç / kaş / kirpik telleri, iris dokusu, ten ayrıntısı yok) · 2 küçük (~75 px altı, şehir: yumuşak gölge, desen, hacim gölgesi yok, basit yüz / el)
   // HB: küçük tam boy figürde (anime) baş biraz büyür, yüz / ifade okunur kalsın (draw ayarlar; portrede 1)
-  let LOD = 0, TT = 0, HB = 1;
+  // SEAM: önden çizimde gövde siluet noktaları (kollar çizilirken; armDraw omuz dikişini gizler)
+  let LOD = 0, TT = 0, HB = 1, SEAM = null;
   const SKIN_A = { Pale: '#ffeae2', Fair: '#ffdcc8', Olive: '#f2c294', Tan: '#e0a36e', Brown: '#b9784c', Dark: '#8c5434' };
   const HAIR_A = { Black: '#2a2638', Brown: '#7d4a2c', Blonde: '#ffd65e', Red: '#d8293c', Ginger: '#ff7a2a', Platinum: '#f3f1ff', Dyed: '#d35cf2' };
   const EYE_A = { Brown: '#a35a24', Hazel: '#b98d26', Green: '#22b35c', Blue: '#2f8cff', Black: '#3d2f55', Honey: '#e9a321' };
@@ -50,7 +51,8 @@ Stories.Fig = (() => {
   // 🙂 baş yatayda HX ile daralır (gerçek yüz eni / boyu ≈ 0.75; önceki baş neredeyse yuvarlaktı); göz FE, ağız FM ile kendi merkezinde geri genişler · yandan baş derinliği HXS
   const HX = .8, FE = 1.12, FM = 1.1, HXS = .9;
   // 🎌 anime baş yatay ölçeği (v1256: .77 → .85, yüz dar / uzun oval görünüyordu)
-  const AHX = .85;
+  // v1283: .85 → .92 (yüz yumurta gibi uzun / dar görünüyordu) · AEX anime göz merkezi x
+  const AHX = .92, AEX = 7.5;
   // 🎌 anime baş ölçeği (boyun ekleminde büyür; ≈ 7 baş boy)
   const AHS = 1.1;
   // 🙂 Face Shape: [elmacık genişliği, alın, çene hattı, çene boyu, çene ucu düzlüğü] · Chin ekler: [düzlük, boy, çene hattı]
@@ -203,12 +205,18 @@ Stories.Fig = (() => {
   }
   // 🦴 eklemde bölünen uzuv (kol: dirsek, bacak: diz): önce iki parçanın + eklem dairesinin kalın kontürü, sonra dolgular üstüne → yalnız dış siluet kalır,
   // bükülen eklemde iç çizgi / ilmek görünmez · skip: başlangıç ucu (omuz / kalça) kontürsüz, gövdeye dikişsiz bağlanır
-  function limb2(g, P, j, col, edge, lw, skip = true) {
+  // 🧵 hide { c, r, Ps }: c merkezli r yarıçaplı dairede, Ps siluetlerinin (gövde, koltuk altı) içine düşen kontür çizilmez → omuz / kalça bağlantısında uzvun çizgisi gövdeye taşmaz
+  function limb2(g, P, j, col, edge, lw, skip = true, hide) {
     const A = limbPts(P.slice(0, j + 1)), B = limbPts(P.slice(j)), J = P[j], jr = J[2] / 2;
-    if (edge) { g.strokeStyle = edge; g.lineWidth = lw * 2; g.lineJoin = 'round';
+    if (edge) { const st = () => { g.strokeStyle = edge; g.lineWidth = lw * 2; g.lineJoin = 'round';
       g.beginPath(); cat(g, skip ? A.slice(0, -1) : A, !skip); if (!skip) g.closePath(); g.stroke();
       g.beginPath(); cat(g, B, true); g.closePath(); g.stroke();
-      g.beginPath(); g.arc(J[0], J[1], jr, 0, Math.PI * 2); g.stroke(); g.lineJoin = 'miter'; }
+      g.beginPath(); g.arc(J[0], J[1], jr, 0, Math.PI * 2); g.stroke(); g.lineJoin = 'miter'; };
+      if (!hide) st();
+      else { const [hx, hy] = hide.c, R = 1e4, out = () => { g.rect(hx - R, hy - R, 2 * R, 2 * R); };
+        g.save(); g.beginPath(); out(); g.arc(hx, hy, hide.r, 0, Math.PI * 2); g.clip('evenodd'); st(); g.restore();
+        g.save(); g.beginPath(); g.arc(hx, hy, hide.r, 0, Math.PI * 2); g.clip();
+        for (const Q of hide.Ps) { g.beginPath(); out(); cat(g, Q, true); g.closePath(); g.clip('evenodd'); } st(); g.restore(); } }
     g.fillStyle = col; for (const Q of [A, B]) { g.beginPath(); cat(g, Q, true); g.closePath(); g.fill(); }
     g.beginPath(); g.arc(J[0], J[1], jr, 0, Math.PI * 2); g.fill();
   }
@@ -301,14 +309,15 @@ Stories.Fig = (() => {
     // 🎌 anime: yanaktan çeneye kesintisiz dışbükey hat (köşe ve düz çizgi yok), ucu yuvarlak küçük çene; Face Shape yanak dolgunluğu / çene ucu genişliği / boy
     if (F.an) {
       // v1256: çene 1.2 kısa, yanak alt kısmı dolgun, çene ucu daha geniş yuvarlak (referans: yüz kısa, yanak → çene yumuşak geçiş)
-      const R = r * F.cw, j = F.jw, cb = cy + r + .4 + F.cl * .6, tw = .55 + F.cf * .2, mp = (x, y) => [x + yw * r * .42 * Math.pow(clamp((y - cy) / (cb - cy), 0, 1), 1.5), y];
+      // v1283: çene 1.4 daha kısa, alt yanak / çene hattı daha geniş (yumurta gibi uzun oval yerine yumuşak kalp / yuvarlak)
+      const R = r * F.cw, j = F.jw, cb = cy + r - 1 + F.cl * .6, tw = .7 + F.cf * .25, mp = (x, y) => [x + yw * r * .42 * Math.pow(clamp((y - cy) / (cb - cy), 0, 1), 1.5), y];
       const B = (a, b, c) => { const p = [mp(...a), mp(...b), mp(...c)]; g.bezierCurveTo(p[0][0], p[0][1], p[1][0], p[1][1], p[2][0], p[2][1]); };
       g.beginPath(); g.moveTo(0, cy - r - .5);
       B([R * .62 * F.fw, cy - r - .5], [R * F.fw + .3, cy - r * .55], [R + .2, cy + 1]);
-      B([R + .15, cy + 6], [R * (.84 + j * .06), cy + 10.8], [R * .4 * j + tw, cb - 2.4]);
-      B([R * .24 * j + tw, cb - .9], [tw + .6, cb - .05], [0, cb]);
-      B([-tw - .6, cb - .05], [-R * .24 * j - tw, cb - .9], [-R * .4 * j - tw, cb - 2.4]);
-      B([-R * (.84 + j * .06), cy + 10.8], [-R - .15, cy + 6], [-R - .2, cy + 1]);
+      B([R + .1, cy + 5.6], [R * (.9 + j * .06), cy + 10], [R * .46 * j + tw, cb - 2.2]);
+      B([R * .28 * j + tw, cb - .8], [tw + .7, cb - .05], [0, cb]);
+      B([-tw - .7, cb - .05], [-R * .28 * j - tw, cb - .8], [-R * .46 * j - tw, cb - 2.2]);
+      B([-R * (.9 + j * .06), cy + 10], [-R - .1, cy + 5.6], [-R - .2, cy + 1]);
       B([-R * F.fw - .3, cy - r * .55], [-R * .62 * F.fw, cy - r - .5], [0, cy - r - .5]); g.closePath();
       return;
     }
@@ -485,13 +494,14 @@ Stories.Fig = (() => {
     // 😊 yanak: pembe leke; utanınca / makyajda çapraz çizgiler
     const bl = (L.mk === 'h' ? .34 : L.mk === 'n' ? .14 : .24) + E.bl * .35;
     for (const sd of [-1, 1]) {
-      const x = PX(sd * 8.6), y = cy + 7 - Math.max(0, E.sm) * .4; soft(g, x, y, 3.8, 2, '#ff5f86', bl);
+      const x = PX(sd * 9.3), y = cy + 7 - Math.max(0, E.sm) * .4; soft(g, x, y, 3.8, 2, '#ff5f86', bl);
       // referanstaki gibi kadınlarda hep ince çapraz tarama (hafif); utanınca / ağır makyajda belirginleşir
       if ((!L.male && !LOD) || E.bl > .3 || L.mk === 'h') { g.strokeStyle = `rgba(225,70,105,${Math.min(.75, .16 + E.bl * .45 + (L.mk === 'h' ? .14 : 0)).toFixed(2)})`; g.lineWidth = .24; for (let i = -1.5; i <= 1.5; i++) line(g, x + i * 1.05 - .5, y + .75, x + i * 1.05 + .45, y - .75); }
     }
-    for (const sd of [-1, 1]) at(sd * 6.6, 0, () => {
+    // v1283: göz merkezi 6.6 → 7.5 (gözler arası ≈ bir göz genişliği; iç köşeler burun kemerine yapışıktı)
+    for (const sd of [-1, 1]) at(sd * AEX, 0, () => {
       // 👁️ göz: Eye Shape genişlik / yükseklik / dış köşe; lid üst kapağı indirir (− iri), sq alt kapağı kaldırır
-      const ex = sd * 6.6, ey = cy + 2.4, w = 4 * ES.w / 3.3, H = clamp(4.4 * ES.hh / 1.62, 3.2, 5.4), tl = ES.tl * 1.4, sq = clamp(E.sq + Math.max(0, E.sm - .6) * .5, 0, 1);
+      const ex = sd * AEX, ey = cy + 2.4, w = 4 * ES.w / 3.3, H = clamp(4.4 * ES.hh / 1.62, 3.2, 5.4), tl = ES.tl * 1.4, sq = clamp(E.sq + Math.max(0, E.sm - .6) * .5, 0, 1);
       const top = ey - H * .62 * clamp(1 - E.lid * .75, .08, 1.3), bot = ey + H * .38 * (1 - sq * .6), inn = [ex - sd * w, ey + .2], out = [ex + sd * w, ey - .5 + tl];
       const shut = eye[2] || bk || (E.wk && sd === -1) || E.lid > .9 || (E.sm > .9 && sq > .5);
       const up = () => { g.moveTo(...inn); g.bezierCurveTo(inn[0] + sd * w * .25, top - .2, ex + sd * w * .55, top - .1, out[0], out[1]); };
@@ -599,7 +609,8 @@ Stories.Fig = (() => {
   }
   // 💇 arka saç (baş ölçeğinde, önden); sw: saç ucunun sallanması; içte koyu, tel çizgili
   // Hair Texture: dalgalı / kıvırcık hacim + dalgalı kenar ve teller · Hairstyle: topluda saç kafatasına yapışır + at kuyruğu / yüksek at kuyruğu / topuz / iki yandan / yarım toplu tutam (örgü önde, headFront)
-  function hairBack(g, L, cy, r, sw) {
+  // bk: arkadan görünüm (kütle kafatasını sarar, omuza doğru açılır; önden görünen koyu iç kat yok, tepede ışık halkası)
+  function hairBack(g, L, cy, r, sw, bk = false) {
     const hs = L.hs || 'Loose', tight = !looseHs(hs), tx = L.tex || 0, vol = [0, .9, 2.6, 3.8][tx], amp = [0, .45, 1, 1.3][tx], wa = [0, .6, 1.1, 1.3][tx], hc = L.hair;
     const s0 = sw * Math.min(1, L.hl / 30);
     // 🌊 saç zinciri: uzunluk boyunca gecikmeli dalga (kök sabit, uçlar daha geç ve daha çok salınır)
@@ -622,7 +633,14 @@ Stories.Fig = (() => {
         ell(g, x, y, bw, bh, shade(hc, -.1)); if (L.an) { g.strokeStyle = shade(hc, -.5); g.lineWidth = .45; g.beginPath(); g.ellipse(x, y, bw, bh, 0, 0, Math.PI * 2); g.stroke(); }
         if (!LOD) { g.save(); g.beginPath(); g.ellipse(x, y, bw, bh, 0, 0, Math.PI * 2); g.clip(); ell(g, x + bw * .45, y + bh * .2, bw * .7, bh, shade(hc, -.28)); if (L.dye) dyeOv(g, L, x - bw, y0, x + bw, y1); g.restore(); soft(g, x - bw * .35, y - bh * .3, bw * .35, bh * .3, shade(hc, .45), .4); }
         if (i < n - 1) ell(g, x0 + (x1 - x0) * (i + 1) / n + sx * ((i + 1) / n) ** 2, y0 + (y1 - y0) * (i + 1) / n - bh * .1, bw * .38, .7, L.top); } };
-    if (hs === 'Bubble Ponytail') { ell(g, r * .4, cy + 5.4, 2.2, 1.2, L.top); bubbleTail(r * .45, cy + 6, r * .75 + s0, cy + 6 + L.hl * .75, 4.6 + vol * .3); }
+    if (hs === 'Bubble Ponytail') { const bx = bk ? 0 : r * .4; ell(g, bx, cy + 5.4, 2.2, 1.2, L.top); bubbleTail(bk ? 0 : r * .45, cy + 6, (bk ? 0 : r * .75) + s0, cy + 6 + L.hl * .75, 4.6 + vol * .3); }
+    // 🔙 v1285 arkadan: örgü / balık sırtı sırtın ortasından iner (önden omzun önüne dökülür, arkadan görünmüyordu); yan at kuyruğu enseden omza kıvrılır
+    if (bk && (hs === 'Braid' || hs === 'Fishtail Braid')) { const fish = hs === 'Fishtail Braid', n = Math.max(fish ? 6 : 4, Math.round(L.hl / (fish ? 3.6 : 5.5))), dy = fish ? 3.4 : 4.4, y0 = cy + 4;
+      for (let i = 0; i < n; i++) { const u = i / n, x = s0 * u * .6 + Math.sin(TT * 2.2 - u * 2.6) * u * .6, y = y0 + i * dy, wd = (fish ? 4 : 4.8) - u * 1.6 + (L.tex || 0) * .3;
+        for (const k of fish ? [-1, 1] : [i % 2 ? 1 : -1]) { g.save(); g.translate(x + (fish ? k * wd * .35 : 0), y); g.rotate(k * .55); ell(g, 0, 0, fish ? wd * .62 : wd, fish ? 1.5 : 2.5, (i + (k > 0 ? 1 : 0)) % 2 ? hc : shade(hc, -.14));
+          if (L.an) { g.strokeStyle = shade(hc, -.5); g.lineWidth = .35; g.beginPath(); g.ellipse(0, 0, fish ? wd * .62 : wd, fish ? 1.5 : 2.5, 0, 0, Math.PI * 2); g.stroke(); } g.restore(); } }
+      const ex = s0 * .6, ey = y0 + n * dy; ell(g, ex, ey - 1.6, 1.8, 1, L.top); ell(g, ex, ey + 1.2, 1.6, 2.6, shade(hc, -.08)); }
+    if (bk && hs === 'Side Ponytail') { const x0 = r * .75, y0 = cy + 3; tail([[x0, y0, 6.5], [x0 + 4 + s0 * .3, y0 + L.hl * .35, 7.2 + vol * .5], [x0 + 6 + s0 * .6, y0 + L.hl * .75, 2.8]]); ell(g, x0, y0 - .6, 2.2, 1.4, L.top); }
     // 🥢 dağınık topuz: yamuk topuz, uçuşan tutamlar, çapraz iki çubuk
     if (hs === 'Messy Bun') { const by = cy - r - 5.2, bw = 7 + vol * .4;
       g.strokeStyle = shade(hc, -.25); g.lineWidth = .5; g.lineCap = 'round'; for (const [a, l] of [[-2.6, 5], [-1.9, 4], [-.7, 4.5], [-.2, 3.6], [-1.3, 3]]) { g.beginPath(); g.moveTo(Math.cos(a) * bw * .7, by + Math.sin(a) * 4); g.quadraticCurveTo(Math.cos(a) * (bw + l * .5), by + Math.sin(a) * (4 + l * .6) - 1, Math.cos(a + .25) * (bw + l), by + Math.sin(a + .25) * (4 + l)); g.stroke(); } g.lineCap = 'butt';
@@ -630,9 +648,13 @@ Stories.Fig = (() => {
       g.strokeStyle = alpha(shade(hc, -.4), .45); g.lineWidth = .4; for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(i % 2 ? 1.4 : -1.6, by - .4 + i * .5, bw * (.75 - i * .14), 3.8 - i * .7, i * .3, Math.PI * .05, Math.PI * 1.55); g.stroke(); }
       soft(g, -3, by - 2.4, 3.4, 1.4, shade(hc, .45), .35);
       g.strokeStyle = '#3e2723'; g.lineWidth = .9; g.lineCap = 'round'; line(g, -bw - 3, by + 4.5, bw + 2.5, by - 6.5); line(g, -bw + 1, by - 6, bw + 3.5, by + 3); g.lineCap = 'butt'; ell(g, bw + 2.5, by - 6.5, .7, .7, '#c62828'); }
-    if (hs === 'Pigtails') for (const sd of [-1, 1]) { const x = sd * (r + 1.6); tail([[x, cy - 3, 5.5], [x + sd * 2.6 + s0 * .4, cy + L.hl * .35, 5.6 + vol * .4], [x + sd * 2.2 + s0, cy + L.hl * .8, 2.6]]); ell(g, x, cy - 3.4, 2, 1.6, L.top); }
-    if (hs === 'High Ponytail') tail([[r * .25, cy - r - 1.5, 6], [r * 1.05 + s0 * .4, cy - r * .2, 6 + vol * .4], [r + 2.5 + s0, cy + L.hl * .7, 2.6]]);
-    if (hs === 'Ponytail') tail([[r * .4, cy + 6, 5.5], [r * .62 + s0 * .4, cy + 6 + L.hl * .35, 5.2 + vol * .4], [r * .7 + s0, cy + 6 + L.hl * .7, 2.4]]);
+    if (hs === 'Pigtails') for (const sd of [-1, 1]) { const x = sd * (r + 1.6); tail([[x, cy - 3, 6.6], [x + sd * 2.6 + s0 * .4, cy + L.hl * .35, 7 + vol * .5], [x + sd * 2.2 + s0, cy + L.hl * .8, 2.8]]); ell(g, x, cy - 3.4, 2, 1.6, L.top); }
+    // yüksek at kuyruğu: önden tepeden yana taşar; arkadan tepenin arkasından ortada iner
+    if (hs === 'High Ponytail') { if (bk) { tail([[0, cy - r * .75, 7.2], [s0 * .4, cy - r * .1, 8 + vol * .5], [s0 * .7, cy + L.hl * .35, 6.4 + vol * .4], [s0, cy + L.hl * .75, 3]]); ell(g, 0, cy - r * .8, 2.6, 1.5, L.top); }
+      else tail([[r * .25, cy - r - 1.5, 7], [r * 1.05 + s0 * .4, cy - r * .2, 7.6 + vol * .5], [r + 2.5 + s0, cy + L.hl * .7, 3]]); }
+    // at kuyruğu: önden başın arkasından yana taşar; arkadan ortada, başın arkasından iner (v1284: daha kalın)
+    if (hs === 'Ponytail') { const x0 = bk ? 0 : r * .4, x1 = bk ? s0 * .3 : r * .62, x2 = bk ? 0 : r * .7, y0 = bk ? cy - 2 : cy + 6;
+      tail([[x0, y0, 7], [x1 + s0 * .4, y0 + L.hl * .35, 7.4 + vol * .5], [x2 + s0, y0 + L.hl * .7, 3]]); if (bk) ell(g, 0, y0 - 1, 2.6, 1.4, L.top); }
     if (hs === 'Bun') { const by = cy - r - 2.8, bw = 6.4 + vol * .4; ell(g, 0, by, bw, 5.4 + vol * .3, shade(hc, -.06)); bunVol(0, by, bw, 5.4 + vol * .3); g.strokeStyle = alpha(shade(hc, -.35), .4); g.lineWidth = .4;
       for (let i = 0; i < 3; i++) { g.beginPath(); g.ellipse(0, by, bw * (.8 - i * .22), 4.4 - i * 1.2, 0, Math.PI * .1, Math.PI * 1.6); g.stroke(); } soft(g, -2, by - 2, 3, 1.4, shade(hc, .4), .35); }
     if (hs === 'Half-up') { ell(g, r * .15, cy - r - 1.4, 3.4, 2.6, shade(hc, -.1)); soft(g, r * .1, cy - r - 2.2, 1.8, .8, shade(hc, .35), .35); }
@@ -647,7 +669,8 @@ Stories.Fig = (() => {
         soft(g, -ar * .35, ay - ar * .45, ar * .4, ar * .22, shade(hc, .45), .25); g.restore(); }
       return;
     }
-    const hl = tight ? 3 : L.hl, b = cy + Math.max(4, hl), w = r + (tight ? 1.8 : (hl > 20 ? 4.5 : 3) + vol), s = tight ? 0 : s0, wb = L.an && !tight && hl > 20 ? w * (1 + Math.min(1, (hl - 20) / 60) * .75) : hl > 40 ? w * .86 : w;
+    const hl = tight ? 3 : L.hl, b = cy + Math.max(4, hl), w = r + (tight ? 1.8 : bk ? 1.6 + vol * .6 : (hl > 20 ? 4.5 : 3) + vol), s = tight ? 0 : s0;
+    const wb = bk && !tight && hl > 20 ? (r + 4.5 + vol) * (1 + Math.min(1, (hl - 20) / 60) * (L.an ? .55 : .2)) : L.an && !tight && hl > 20 ? w * (1 + Math.min(1, (hl - 20) / 60) * .75) : hl > 40 ? w * .86 : w;
     let P = [];
     for (let i = 0; i <= 8; i++) { const a = Math.PI + i / 8 * Math.PI; P.push([Math.cos(a) * w, cy + Math.sin(a) * w]); }
     for (let i = 1; i <= 4; i++) { const u = i / 4; P.push([w + (wb - w) * u + s * u + wv(u) + Math.sin(u * Math.PI) * (vol * .4 + s * .15), cy + (b - 5 - cy) * u]); }
@@ -664,7 +687,11 @@ Stories.Fig = (() => {
     path(); g.fillStyle = L.an ? shade(hc, -.16) : gr; g.fill();
     if ((L.dye || hs === 'Wet Slicked') && hl > 8) { g.save(); path(); g.clip(); dyeOv(g, L, -wb, cy - 6, wb, b + 3); wetOv(g, L, -wb, cy - 4, wb, b); g.restore(); }
     // 🎌 başın / ensenin arkasında saçın iç katı daha koyu (derinlik); dış kenarlarda açık ışık şeridi
-    if (L.an && !tight && hl > 8 && !LOD) { g.save(); path(); g.clip(); ell(g, s * .3, cy + Math.min(hl, 30) * .45, r * 1.02, Math.min(hl, 30) * .55 + 4, shade(hc, -.3));
+    // 🔙 arkadan: tepede ışık halkası (açık yay + alt kenarı tırtıklı), altta kütle koyulaşır
+    if (bk && L.an && !LOD) { g.save(); path(); g.clip(); const gy = g.createLinearGradient(0, cy, 0, b + 3); gy.addColorStop(0, alpha(shade(hc, -.3), 0)); gy.addColorStop(1, alpha(shade(hc, -.3), .55)); g.fillStyle = gy; g.fillRect(-wb - 6, cy, wb * 2 + 12, b - cy + 8);
+      g.strokeStyle = alpha(shade(hc, L.lightHair ? .45 : .4), .6); g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.ellipse(0, cy - 4, r * .72, r * .55, 0, Math.PI * 1.18, Math.PI * 1.82); g.stroke();
+      g.lineWidth = .5; for (let k = 0; k < 7; k++) { const a = Math.PI * (1.24 + k * .09), x = Math.cos(a) * r * .72, y = cy - 4 + Math.sin(a) * r * .55; line(g, x, y + .8, x * .96, y + 2.4 + (k % 2) * 1.2); } g.lineCap = 'butt'; g.restore(); }
+    if (L.an && !tight && hl > 8 && !LOD && !bk) { g.save(); path(); g.clip(); ell(g, s * .3, cy + Math.min(hl, 30) * .45, r * 1.02, Math.min(hl, 30) * .55 + 4, shade(hc, -.3));
       g.strokeStyle = alpha(shade(hc, L.lightHair ? .4 : .3), .55); g.lineWidth = .8; g.lineCap = 'round';
       for (const sd of [-1, 1]) { g.beginPath(); for (let k = 0; k <= 8; k++) { const u = .15 + k / 8 * .6, x = sd * (w + (wb - w) * u - 2.2) + s * u + wv(u), y = cy + (b - 5 - cy) * u; if (k) g.lineTo(x, y); else g.moveTo(x, y); } g.stroke(); }
       g.lineCap = 'butt'; g.restore(); }
@@ -765,7 +792,7 @@ Stories.Fig = (() => {
     // 🎌 ön tutamlar: uzun açık saçta yüzün iki yanından göğse iner; sivri uçlu, iç yarısı cel gölgeli, ışık şeritli, ayrık ikinci uç; zincir gibi salınır
     if (L.an && L.hl > 20 && looseHs(L.hs) && !['Drill Curls', 'Hime Cut', 'Wet Slicked'].includes(L.hs) && LOD < 2) for (const sd of [-1, 1]) {
       if (yw && sd === Math.sign(yw) && Math.abs(yw) > .3) continue;
-      const len = Math.min(L.hl * .75, 52), x0 = sd * (R + .2) - yw * 2, y0 = cy - 3, vol = [0, .6, 1.4, 2][L.tex || 0];
+      const len = Math.min(L.hl * .75, 52), x0 = sd * (R + 1.3) - yw * 2, y0 = cy - 3, vol = [0, .6, 1.4, 2][L.tex || 0];
       const wv = u => Math.sin(TT * 2.1 - u * 2.8 + sd) * u * u * 1.4 + sw * u * .3 + Math.sin(u * 6) * vol * u;
       const lock = (P, dk) => { const O = limbPts(P, .15); g.beginPath(); cat(g, O, true); g.closePath(); g.fillStyle = shade(L.hair, dk); g.fill();
         if (!LOD) { g.save(); g.clip(); g.fillStyle = shade(L.hair, dk - .2); g.beginPath(); cat(g, limbPts(P.map(p => [p[0] - sd * p[2] * .3, p[1], p[2] * .45]), .15), true); g.closePath(); g.fill();
@@ -793,8 +820,9 @@ Stories.Fig = (() => {
     if (L.T.has('Hair Clip')) { g.fillStyle = L.top; g.fillRect(-R + 2, cy - 10, 5, 2.4); }
     if (L.T.has('Glasses')) {
       g.strokeStyle = '#2a2230'; g.lineWidth = 1;
-      for (const sd of [-1, 1]) pj.at(sd * 5.6, 1, () => { g.beginPath(); if (g.roundRect) g.roundRect(sd * 5.6 - 4.2, cy - 1.4, 8.4, 6.2, 2); else g.rect(sd * 5.6 - 4.2, cy - 1.4, 8.4, 6.2); g.stroke(); }, FE);
-      line(g, pj.PX(-1.4, 1.5), cy + .8, pj.PX(1.4, 1.5), cy + .8);
+      const gc = L.an ? AEX : 5.6;
+      for (const sd of [-1, 1]) pj.at(sd * gc, 1, () => { g.beginPath(); if (g.roundRect) g.roundRect(sd * gc - 4.2, cy - 1.4, 8.4, 6.2, 2); else g.rect(sd * gc - 4.2, cy - 1.4, 8.4, 6.2); g.stroke(); }, FE);
+      line(g, pj.PX(-(gc - 4.2), 1.5), cy + .8, pj.PX(gc - 4.2, 1.5), cy + .8);
     }
   }
   // 🎀 yandan saç ekleri (profil saçın üstünde): taç örgü, burgu bukle, hime yan tutamı, aksesuarlar
@@ -841,10 +869,19 @@ Stories.Fig = (() => {
     g.lineCap = 'butt';
     if (L.lipC) ell(g, 14.1, cy + 10.9, .6, .5, alpha(L.lipC, .8));
     const hb = cy + Math.max(8, looseHs(hs) ? L.hl : 4), s = sw * Math.min(1, L.hl / 30), fr = L.hf === 'bangs' ? [13.6, cy - 4.4] : L.hf === 'pixie' || L.hf === 'short' ? [12.4, cy - 9.5] : [12.9, cy - 7.6];
-    const HP = [fr, [11.6, cy - 13.6], [3, cy - 19.6], [-9.5, cy - 18], [-17.6, cy - 6], [-17.6 + s * .4, cy + Math.min(10, L.hl * .4)], [-16.8 + s, Math.max(cy + 6, hb - 3)], [-12 + s, hb], [-6.5 + s * .6, Math.max(cy + 5, hb - 4)], [-5.5, cy + 8.5], [-3.8, cy + 1], [1, cy - 5.5], [7, cy - 8], [10.5, cy - 7.4]];
+    // v1284: kafatasını saran hacim (alnın önünde kabarık), sivri kâkül uçları (kaşın üstünde, gözü örtmez), kulak önünde favori tutamı, uzun saçta aşağı açılan arka kütle + sivri uçlar (çift nokta = keskin uç)
+    const short = L.hf === 'pixie' || L.hf === 'short', lng = hb - cy > 14, fl = Math.min(4, L.hl * .06), D = p => [p, p];
+    const FRONT = hs === 'Wet Slicked' ? [[6.4, cy - 4.4], [10.4, cy - 8.6], [12.8, cy - 10.4]] : short ?[[7.4, cy - 4], [9.6, cy - 6.6], ...D([11.4, cy - 4.6]), [12, cy - 7.4], ...D([13.8, cy - 6.4]), [13.6, cy - 9.2]]
+      : [[7.2, cy - 3.6], ...D([8.6, cy - .8]), [9.8, cy - 5.4], ...D([11.6, cy - 2.2]), [12.5, cy - 6], ...D([14.5, cy - 4.8])];
+    const BACK = lng ? [[-18.2 - fl * .4 + s * .4, cy + Math.min(10, L.hl * .4)], [-18.4 - fl + s, hb - 7], ...D([-16.6 - fl + s, hb]), [-14.6 - fl * .6 + s * .85, hb - 4.5], ...D([-12 + s * .8, hb + 1.4]), [-10 + s * .7, hb - 3.8], ...D([-7.6 + s * .6, hb - .8]), [-6.2 + s * .5, Math.max(cy + 6, hb - 7)]]
+      : [[-17.6 + s * .4, cy + Math.min(10, L.hl * .4)], [-16.8 + s, Math.max(cy + 6, hb - 3)], [-12 + s, hb], [-6.5 + s * .6, Math.max(cy + 5, hb - 4)]];
+    const HP = [...(L.hf === 'bangs' ? [fr] : []), [14, cy - 9.8], [12.8, cy - 14.4], [4, cy - 20.4], [-9.5, cy - 18.6], [-17.8, cy - 6], ...BACK, [-5.5, cy + 8.5], [-3.6, cy - .8], [1.4, cy - 2.6], ...D([3.4, cy + 8.2]), [5.8, cy], ...FRONT];
     const hp = () => { g.beginPath(); cat(g, HP, true); g.closePath(); };
     hp(); g.fillStyle = L.hair; g.fill();
-    g.save(); hp(); g.clip(); g.fillStyle = shade(L.hair, -.2); g.fillRect(-25, cy - 1, 42, 90);
+    // cel gölge: dalgalı sınır (ense ve alt kütle koyu), arka kütlede tel çizgileri
+    g.save(); hp(); g.clip(); g.fillStyle = shade(L.hair, -.2); g.beginPath(); g.moveTo(-26, cy - 2); g.bezierCurveTo(-14, cy - 5, -4, cy + 3, 18, cy - 1.5); g.lineTo(18, cy + 90); g.lineTo(-26, cy + 90); g.closePath(); g.fill();
+    if (lng && !LOD) { g.strokeStyle = alpha(shade(L.hair, -.5), .45); g.lineWidth = .35; g.lineCap = 'round';
+      for (const k of [.2, .45, .7]) { g.beginPath(); g.moveTo(-16 + k * 8, cy - 4); g.quadraticCurveTo(-17 - fl + k * 9 + s * .4, (cy + hb) / 2, -15 - fl + k * 8 + s, hb - 3 - k * 2); g.stroke(); } g.lineCap = 'butt'; }
     g.strokeStyle = alpha(shade(L.hair, .5), .8); g.lineWidth = 1.5; g.lineCap = 'round'; g.beginPath(); g.ellipse(-2, cy - 6, 12, 10.5, 0, Math.PI * 1.15, Math.PI * 1.55); g.stroke(); g.lineCap = 'butt';
     dyeOv(g, L, -18, cy - 20, 14, Math.max(cy + 8, hb)); wetOv(g, L, -17, cy - 19, 12, Math.max(cy + 6, hb)); g.restore();
     hp(); g.strokeStyle = shade(L.hair, -.5); g.lineWidth = .55; g.stroke();
@@ -854,17 +891,22 @@ Stories.Fig = (() => {
     else if (L.T.has('Earrings')) ell(g, -1, cy + 6.7, .9, .9, '#ffd34d');
     if (L.T.has('Glasses')) { g.strokeStyle = '#2a2230'; g.lineWidth = .9; g.beginPath(); g.ellipse(12, ey, 2.6, 2.6, 0, 0, Math.PI * 2); g.stroke(); line(g, 9.4, ey - .5, -.5, ey + .2); }
   }
-  function headSide(g, L, t, eye, smile, sw) {
+  // noTl: arkadan omuz üstü bakışta kuyruk / topuz arka saç kütlesinde (hairBack bk) çizilir, profil başta tekrar çizilmez
+  function headSide(g, L, t, eye, smile, sw, noTl) {
     const cy = -81, sk = L.skin, skD = shade(sk, -.2), dark = '#24181a', [, up, lo] = L.lip, blink = eye[2] || ((t + L.seed) % 4.2) < .13;
     // 🎀 toplu saç (Hairstyle): kuyruk / topuz / örgü başın arkasında, sallanır
-    const hs = L.hs || 'Loose', st = sw * Math.min(1, L.hl / 30), tl = P => blob(g, limbPts(P, .8), shade(L.hair, -.12));
-    if (hs === 'Ponytail') tl([[-14.5, cy + 2, 5.5], [-18 + st * .5, cy + 2 + L.hl * .35, 5], [-19 + st, cy + 2 + L.hl * .7, 2.4]]);
-    else if (hs === 'High Ponytail') tl([[-11, cy - 14, 6], [-19 + st * .5, cy - 10 + L.hl * .2, 5.6], [-20 + st, cy - 12 + L.hl * .75, 2.6]]);
+    // tl: kuyruk (v1285: dış yarı cel gölge + anime kontür; önceden düz ince şerit)
+    const hs = L.hs || 'Loose', st = sw * Math.min(1, L.hl / 30), tl = P => { const Q = limbPts(P, .8); blob(g, Q, shade(L.hair, -.08));
+      if (LOD < 2) { g.save(); g.beginPath(); cat(g, Q, true); g.closePath(); g.clip(); g.fillStyle = shade(L.hair, -.26); g.beginPath(); cat(g, limbPts(P.map(p => [p[0] - p[2] * .4, p[1], p[2] * .55]), .8), true); g.closePath(); g.fill(); g.restore(); }
+      if (L.an) { g.strokeStyle = shade(L.hair, -.5); g.lineWidth = .5; g.beginPath(); cat(g, Q, true); g.closePath(); g.stroke(); } };
+    if (noTl) { }
+    else if (hs === 'Ponytail') tl([[-15.5, cy - 3, 6.8], [-20 + st * .5, cy + 2 + L.hl * .3, 7.4], [-20.5 + st, cy + 2 + L.hl * .7, 2.8]]);
+    else if (hs === 'High Ponytail') tl([[-11, cy - 15, 7.2], [-20 + st * .5, cy - 9 + L.hl * .2, 8], [-21.5 + st, cy - 11 + L.hl * .75, 3]]);
     else if (hs === 'Braid') for (let i = 0, n = Math.max(4, Math.round(L.hl / 5.5)); i < n; i++) ell(g, -14 + st * i / n, cy + 6 + i * 4.4, 3.2 - i / n, 2.4, i % 2 ? L.hair : shade(L.hair, -.14));
-    else if (hs === 'Pigtails') tl([[-6, cy + 1, 5], [-8 + st * .5, cy + L.hl * .4, 5], [-8.5 + st, cy + L.hl * .8, 2.4]]);
+    else if (hs === 'Pigtails') tl([[-6.5, cy + 1, 6.6], [-9 + st * .5, cy + L.hl * .4, 7], [-9.5 + st, cy + L.hl * .8, 2.8]]);
     else if (hs === 'Bun' || hs === 'Space Buns') ell(g, -13.5, cy - 12.5, 5.8, 5.4, shade(L.hair, -.08));
-    else if (hs === 'Twin Tails') tl([[-8, cy - 13, 5.4], [-14 + st * .5, cy + L.hl * .3, 5.6], [-15 + st, cy + L.hl * .85, 2.4]]);
-    else if (hs === 'Side Ponytail') tl([[-6, cy + 4, 5], [-7 + st * .5, cy + 4 + L.hl * .4, 5.2], [-7.5 + st, cy + 4 + L.hl * .8, 2.2]]);
+    else if (hs === 'Twin Tails') tl([[-8, cy - 13, 6.8], [-15 + st * .5, cy + L.hl * .3, 7.6], [-16 + st, cy + L.hl * .85, 2.8]]);
+    else if (hs === 'Side Ponytail') tl([[-6.5, cy + 4, 6.4], [-8 + st * .5, cy + 4 + L.hl * .4, 7], [-8.5 + st, cy + 4 + L.hl * .8, 2.6]]);
     else if (hs === 'Afro') { g.fillStyle = shade(L.hair, -.14); g.beginPath(); for (let i = 0; i <= 32; i++) { const a = i / 32 * Math.PI * 2, rr = 23 + (i % 2 ? 1.1 : -.3), x = -2 + Math.cos(a) * rr, y = cy - 5 + Math.sin(a) * rr * .92; if (i) g.lineTo(x, y); else g.moveTo(x, y); } g.closePath(); g.fill(); }
     else if (hs === 'Bubble Ponytail') { const n = Math.max(3, Math.round(L.hl * .7 / 7)), y0 = cy + 2, y1 = cy + 2 + L.hl * .7;
       for (let i = 0; i < n; i++) { const u = (i + .5) / n, x = -14.5 - 4.5 * u + st * u, y = y0 + (y1 - y0) * u, bw = 5 * (1 - u * .35), bh = (y1 - y0) / n * .62; ell(g, x, y, bw, bh, shade(L.hair, -.12)); soft(g, x - bw * .3, y - bh * .3, bw * .35, bh * .3, shade(L.hair, .45), .4);
@@ -954,78 +996,79 @@ Stories.Fig = (() => {
       hands: [rest(-1), rest(1)], elb: [[-1, .4], [1, .4]], tilt: Math.sin(t * .6 + L.seed) * .035 - ws * .03, hairSw: Math.sin(t * .9) * .6,
       eye: [Math.round(Math.sin(t * .37 + L.seed) * 2) / 2 * .8, 0, 0], smile: 0, sit: 0, sip: 0,
       // yaw baş dönüşü (¾), kneel diz çökme, floor yerde bağdaş, lie uzanma, bow öne eğilme, turn gövde yan dönük, behind eller arkada
-      yaw: 0, kneel: 0, floor: 0, lie: 0, bow: 0, fore: 0, turn: 0, behind: 0, squat: 0, legup: 0, back: 0, look: 0, ex: '',
+      // bend omurga yana bükülme (radyan, + sağa) · neck boyun eklemi (hafif canlı salınım) · kd diz yönü [sol, sağ] (+ dışa, − içe) · fp ayak ucu uzatma 0–1 · fr ayak dönüşü · wr bilek açısı [sol, sağ] (+ başparmak tarafı yukarı)
+      yaw: 0, kneel: 0, floor: 0, lie: 0, bow: 0, fore: 0, turn: 0, behind: 0, squat: 0, legup: 0, back: 0, look: 0, bend: 0, neck: Math.sin(t * .5 + L.seed * 1.3) * .03, ex: '',
       // ✋ el hareketi [sol, sağ]: relax / flat / open / fist / point / peace / grip
       hg: ['relax', 'relax']
     };
     M.yaw = M.eye[0] * .15;
-    if (pose === 'wave') { M.hands[1] = rel(1, sx + 5.5 + Math.sin(t * 9) * 2.2, -96); M.elb[1] = [1, .3]; Object.assign(M, { tilt: .06, smile: 1, eye: [0, 0, 0] }); }
-    else if (pose === 'phone') { const sc = Math.sin(t * 5) > .6 ? Math.sin(t * 25) * .5 : 0; M.hands[1] = rel(1, 2.6, -71 + sc); M.elb[1] = [.6, 1]; Object.assign(M, { tilt: .07, eye: [.4, 1.2, 0] }); }
+    if (pose === 'wave') { M.hands[1] = rel(1, sx + 5.5 + Math.sin(t * 9) * 2.2, -96); M.elb[1] = [1, .3]; Object.assign(M, { tilt: .06, neck: .07, wr: [0, -.25], smile: 1, eye: [0, 0, 0] }); }
+    else if (pose === 'phone') { const sc = Math.sin(t * 5) > .6 ? Math.sin(t * 25) * .5 : 0; M.hands[1] = rel(1, 2.6, -71 + sc); M.elb[1] = [.6, 1]; Object.assign(M, { tilt: .07, neck: .1, wr: [0, .2], eye: [.4, 1.2, 0] }); }
     else if (pose === 'drink') {
       // 4.5 sn'de bir yudum: bardak ağza kalkar, baş geriye, gözler kapanır
       const c = (t % 4.5) / 4.5, up = ss((c - .1) / .15) - ss((c - .55) / .15);
       M.hands[1] = rel(1, sx + 2.6 - up * (sx + 1.2), -60 - up * 28.5); M.elb[1] = [1, .8];
-      Object.assign(M, { tilt: -up * .08, eye: [0, -up * .6, up > .75 ? 1 : 0], smile: up < .3 ? 1 : 0, sip: up });
+      Object.assign(M, { tilt: -up * .08, neck: .04 - up * .08, wr: [0, .15 + up * .2], eye: [0, -up * .6, up > .75 ? 1 : 0], smile: up < .3 ? 1 : 0, sip: up });
     } else if (pose === 'dance') {
       // 120 bpm: kalça yana kayar ve eğilir, vuruşta dizler bükülür; 4 sn'de bir figür değişir
       const bt = t * Math.PI * 2, h = Math.sin(bt), bn = Math.abs(Math.sin(bt * 2)), m = Math.floor(t / 4) % 3;
-      Object.assign(M, { shift: h * 2.4, hipLift: h * 1.6, shLift: -h * .4, drop: 2.2 * (1 - bn), feet: [[-4.8, -4], [4.8, -4]], smile: 1, tilt: h * .07, hairSw: h * 3, eye: [h * .6, 0, 0] });
+      Object.assign(M, { shift: h * 2.4, hipLift: h * 1.6, shLift: -h * .4, bend: -h * .07, neck: h * .05, kd: [.3, .3], drop: 2.2 * (1 - bn), feet: [[-4.8, -4], [4.8, -4]], smile: 1, tilt: h * .07, hairSw: h * 3, eye: [h * .6, 0, 0] });
       const mv = i => i === 0 ? { hands: [rel(-1, -(sx + 3) - h * 2, -100), rel(1, sx + 3 - h * 2, -100)], elb: [[-1, .2], [1, .2]] }
         : i === 1 ? (a => ({ hands: [rel(-1, -(sx + 2), -52 - (1 - a) * 46), rel(1, sx + 2, -52 - a * 46)], elb: [[-1, .3], [1, .3]] }))((h + 1) / 2)
           : { hands: [rel(-1, -(L.ww + 3), -59), rel(1, L.ww + 3, -59)], elb: [[-1, -.3], [1, -.3]] };
       Object.assign(M, lerpM(mv(m), mv((m + 1) % 3), ss(((t % 4) - 3.6) / .4)));
     } else if (pose === 'sit') {
-      Object.assign(M, { sit: 1, shift: 0, hipLift: 0, shLift: 0, feet: [[-4.6 + Math.sin(t * 1.6) * .6, -4], [4.6 + Math.sin(t * 1.6 + 1.7) * .6, -4]], hands: [rel(-1, -2.6, -47.5), rel(1, 3.4, -49)], elb: [[-1, .2], [1, .2]], tilt: .05 });
+      Object.assign(M, { sit: 1, shift: 0, hipLift: 0, shLift: 0, feet: [[-4.6 + Math.sin(t * 1.6) * .6, -4], [4.6 + Math.sin(t * 1.6 + 1.7) * .6, -4]], hands: [rel(-1, -2.6, -47.5), rel(1, 3.4, -49)], elb: [[-1, .2], [1, .2]], tilt: .05, neck: .05, wr: [.2, .2] });
     }
     // 📸 profil pozları: kameraya bakar, nefes ve göz kırpma sürer
     // ¾ dönen başta gözler kameraya döner (bakış yaw'ın tersine)
-    else if (pose === 'smile') Object.assign(M, { smile: 1, tilt: .05 + Math.sin(t * .6) * .015, eye: [0, 0, 0], yaw: .14, ex: 'smile' });
-    else if (pose === 'hip') { M.hands[1] = rel(1, L.ww + 2.8, -59); M.elb[1] = [1, -.2]; Object.assign(M, { shift: 1.8, hipLift: 1.4, shLift: .8, smile: 1, tilt: -.05, eye: [0, 0, 0], feet: [[-4.6, -3.4], [2.6, -4]], yaw: -.16, ex: 'smirk' }); }
-    else if (pose === 'hair') { M.hands[0] = rel(-1, -(sx + 1.4), -95.5); M.elb[0] = [-1, -.6]; Object.assign(M, { smile: 1, tilt: -.09, eye: [0, 0, 0], shift: -1, hipLift: -.8, yaw: -.22, ex: 'soft' }); }
-    else if (pose === 'chin') { M.hands[1] = rel(1, 1.6, -84.2); M.elb[1] = [.4, 1]; M.hands[0] = rel(-1, 1.2, -66); M.elb[0] = [-.6, 1]; Object.assign(M, { tilt: .06, eye: [0, 0, 0], smile: .6, yaw: .2, ex: 'soft' }); }
-    else if (pose === 'kiss') { M.hands[1] = rel(1, 2.5, -87.4); M.elb[1] = [.6, 1]; Object.assign(M, { tilt: .07, eye: [0, 0, 0], smile: 0, yaw: .15, ex: 'kiss' }); }
-    else if (pose === 'shy') { M.hands = [rel(-1, -1.8, -57.5), rel(1, 1.8, -57.5)]; M.elb = [[-1, .6], [1, .6]]; Object.assign(M, { tilt: .1, eye: [0, .7, 0], smile: 1, feet: [[-2.2, -4], [2.2, -4]], yaw: -.25, ex: 'shy' }); }
-    else if (pose === 'cross') { M.hands = [rel(-1, sx - 4.5, -66.5), rel(1, -(sx - 4.5), -67.6)]; M.elb = [[-1, .3], [1, .3]]; Object.assign(M, { tilt: -.03, eye: [0, 0, 0], smile: 0, ex: 'smirk' }); }
-    else if (pose === 'selfie') { M.hands[1] = rel(1, sx + 6, -97.5); M.elb[1] = [1, .2]; Object.assign(M, { tilt: -.06, eye: [.6, -.3, 0], smile: 1, yaw: .2, ex: 'wink' }); }
+    else if (pose === 'smile') Object.assign(M, { smile: 1, tilt: .05 + Math.sin(t * .6) * .015, neck: .05, eye: [0, 0, 0], yaw: .14, ex: 'smile' });
+    else if (pose === 'hip') { M.hands[1] = rel(1, L.ww + 2.8, -59); M.elb[1] = [1, -.2]; Object.assign(M, { shift: 1.8, hipLift: 1.4, shLift: .8, bend: -.05, wr: [0, .45], neck: -.06, drop: .6, kd: [-.45, 0], fp: [.25, 0], fr: [-.15, 0], smile: 1, tilt: -.05, eye: [0, 0, 0], feet: [[-4.6, -3.4], [2.6, -4]], yaw: -.16, ex: 'smirk' }); }
+    else if (pose === 'hair') { M.hands[0] = rel(-1, -(sx + 1.4), -95.5); M.elb[0] = [-1, -.6]; Object.assign(M, { smile: 1, tilt: -.09, neck: -.1, bend: .04, wr: [-.3, 0], drop: .5, kd: [0, -.4], eye: [0, 0, 0], shift: -1, hipLift: -.8, yaw: -.22, ex: 'soft' }); }
+    else if (pose === 'chin') { M.hands[1] = rel(1, 1.6, -84.2); M.elb[1] = [.4, 1]; M.hands[0] = rel(-1, 1.2, -66); M.elb[0] = [-.6, 1]; Object.assign(M, { tilt: .06, neck: .08, wr: [.2, .35], eye: [0, 0, 0], smile: .6, yaw: .2, ex: 'soft' }); }
+    else if (pose === 'kiss') { M.hands[1] = rel(1, 2.5, -87.4); M.elb[1] = [.6, 1]; Object.assign(M, { tilt: .07, neck: .06, wr: [0, -.25], eye: [0, 0, 0], smile: 0, yaw: .15, ex: 'kiss' }); }
+    else if (pose === 'shy') { M.hands = [rel(-1, -1.8, -57.5), rel(1, 1.8, -57.5)]; M.elb = [[-1, .6], [1, .6]]; Object.assign(M, { tilt: .1, eye: [0, .7, 0], smile: 1, feet: [[-3, -4], [3, -4]], drop: 1.4, kd: [-.55, -.55], fr: [-.2, .2], neck: .12, yaw: -.25, ex: 'shy' }); }
+    else if (pose === 'cross') { M.hands = [rel(-1, sx - 4.5, -66.5), rel(1, -(sx - 4.5), -67.6)]; M.elb = [[-1, .3], [1, .3]]; Object.assign(M, { tilt: -.03, neck: -.05, wr: [.15, .15], eye: [0, 0, 0], smile: 0, ex: 'smirk' }); }
+    else if (pose === 'selfie') { M.hands[1] = rel(1, sx + 6, -97.5); M.elb[1] = [1, .2]; Object.assign(M, { tilt: -.06, neck: -.08, wr: [0, -.2], eye: [.6, -.3, 0], smile: 1, yaw: .2, ex: 'wink' }); }
     // 🆕 v1238 pozları
-    else if (pose === 'lean') { M.hands = [rel(-1, -(L.ww + .6), -55), rel(1, L.ww + .6, -55)]; M.elb = [[-1, -.2], [1, -.2]]; Object.assign(M, { behind: 1, shift: 2.2, hipLift: 1.8, shLift: 1, feet: [[1.2, -4], [-1.8, -4.4]], tilt: -.06, yaw: -.2, eye: [0, 0, 0], ex: 'flirt' }); }
-    else if (pose === 'head' || pose === 'lie') { M.hands = [rel(-1, -3.2, -97), rel(1, 3.2, -97)]; M.elb = [[-1, -.7], [1, -.7]]; Object.assign(M, { tilt: pose === 'lie' ? .12 : .04, eye: [0, 0, 0], yaw: pose === 'lie' ? .18 : -.12, ex: pose === 'lie' ? 'flirt' : 'smile', lie: pose === 'lie' ? 1 : 0, ...(pose === 'lie' ? { shift: 0, hipLift: .8, shLift: 0, feet: [[-1.2, -4], [1.6, -4.4]] } : {}) }); }
-    else if (pose === 'stretch') { const y = ss(((t % 5) / 5) * 3) - ss(((t % 5) / 5) * 3 - 2); M.hands = [rel(-1, -1.5, -88 - y * 25), rel(1, 1.5, -88 - y * 25)]; M.elb = [[-1, -.4], [1, -.4]]; Object.assign(M, { tilt: -.05 * y, eye: [0, -.3, 0], breath: .6 + y * .4, shift: .6, ex: y > .6 ? 'yawn' : 'sleepy' }); }
-    else if (pose === 'heart') { M.hands = [rel(-1, -1.4, -73), rel(1, 1.4, -73)]; M.elb = [[-1, .5], [1, .5]]; Object.assign(M, { tilt: .07, eye: [0, 0, 0], yaw: .1, smile: 1, ex: 'smile' }); }
-    else if (pose === 'peace') { M.hands[1] = rel(1, sx + 2.2, -94); M.elb[1] = [1, .4]; Object.assign(M, { tilt: -.08, eye: [0, 0, 0], yaw: -.1, smile: 1, ex: 'wink', shift: 1.2, hipLift: 1 }); }
-    else if (pose === 'blow') { const c = (t % 3) / 3, k = ss((c - .25) / .2); M.hands[1] = rel(1, 2.5 + k * (sx + 6), -87.4 + k * 2.5); M.elb[1] = [.6 + k * .4, 1 - k * .6]; Object.assign(M, { tilt: .07 - k * .05, eye: [0, 0, 0], yaw: .15, ex: lerpM(exprOf('kiss'), exprOf('smile'), ss((c - .4) / .2)), blow: c }); }
-    else if (pose === 'twirl') { M.hands[1] = rel(1, sx + .4 + Math.cos(t * 4) * .9, -91 + Math.sin(t * 4) * .9); M.elb[1] = [1, -.4]; Object.assign(M, { tilt: .1, eye: [-.4, .2, 0], yaw: .22, ex: 'flirt', shift: -1.2, hipLift: -1 }); }
-    else if (pose === 'bend') { M.hands = [rel(-1, -(L.hw * .55), -47), rel(1, L.hw * .55, -47)]; M.elb = [[-1, .2], [1, .2]]; Object.assign(M, { bow: 5, drop: 3, tilt: .06, eye: [0, -.4, 0], feet: [[-4.4, -4], [4.4, -4]], shift: 0, hipLift: 0, shLift: 0, smile: 1, ex: 'flirt' }); }
-    else if (pose === 'kneel') { M.hands = [rel(-1, -4.6, -46), rel(1, 4.6, -46)]; M.elb = [[-1, .3], [1, .3]]; Object.assign(M, { kneel: 1, shift: 0, hipLift: 0, shLift: 0, tilt: .08, eye: [0, -.3, 0], yaw: .1, ex: 'soft' }); }
-    else if (pose === 'floor') { M.hands = [rel(-1, -13.5, -50), rel(1, 13.5, -50)]; M.elb = [[-1, .3], [1, .3]]; Object.assign(M, { floor: 1, shift: 0, hipLift: 0, shLift: 0, tilt: -.05, eye: [0, 0, 0], yaw: .12, ex: 'smile' }); }
-    else if (pose === 'over') { M.hands[1] = rel(1, L.ww + 2.4, -58); M.elb[1] = [1, -.2]; Object.assign(M, { turn: 1, shift: 1.6, hipLift: 1.4, shLift: -1.2, feet: [[-1.2, -4], [3.4, -4.4]], tilt: -.1, eye: [0, 0, 0], yaw: .5, ex: 'flirt' }); }
-    else if (pose === 'laugh') { const h = Math.sin(t * 11) * .012; M.hands = [rel(-1, -2, -60), rel(1, 4.2, -84.2)]; M.elb = [[-1, .5], [.4, 1]]; Object.assign(M, { tilt: -.08 + h, eye: [0, 0, 0], yaw: .12, ex: 'laugh', breath: .6 + Math.abs(Math.sin(t * 11)) * .5 }); }
-    else if (pose === 'think') { M.hands[1] = rel(1, 1.6, -85.4); M.elb[1] = [.4, 1]; M.hands[0] = rel(-1, 1.4, -66); M.elb[0] = [-.6, 1]; Object.assign(M, { tilt: -.07, eye: [.6, -1.1, 0], yaw: -.15, ex: { sm: .15, br: .3, bi: .2, sk: .35 } }); }
+    else if (pose === 'lean') { M.hands = [rel(-1, -(L.ww + .6), -55), rel(1, L.ww + .6, -55)]; M.elb = [[-1, -.2], [1, -.2]]; Object.assign(M, { behind: 1, shift: 2.2, hipLift: 1.8, shLift: 1, bend: -.05, neck: -.08, drop: .7, kd: [0, -.5], fp: [0, .3], fr: [0, .2], feet: [[1.2, -4], [-1.8, -4.4]], tilt: -.06, yaw: -.2, eye: [0, 0, 0], ex: 'flirt' }); }
+    else if (pose === 'head' || pose === 'lie') { M.hands = [rel(-1, -3.2, -97), rel(1, 3.2, -97)]; M.elb = [[-1, -.7], [1, -.7]]; Object.assign(M, { tilt: pose === 'lie' ? .12 : .04, neck: pose === 'lie' ? .1 : .05, eye: [0, 0, 0], yaw: pose === 'lie' ? .18 : -.12, ex: pose === 'lie' ? 'flirt' : 'smile', lie: pose === 'lie' ? 1 : 0, ...(pose === 'lie' ? { shift: 0, hipLift: .8, shLift: 0, feet: [[-1.2, -4], [1.6, -4.4]] } : {}) }); }
+    else if (pose === 'stretch') { const y = ss(((t % 5) / 5) * 3) - ss(((t % 5) / 5) * 3 - 2); M.hands = [rel(-1, -1.5, -88 - y * 25), rel(1, 1.5, -88 - y * 25)]; M.elb = [[-1, -.4], [1, -.4]]; Object.assign(M, { tilt: -.05 * y, neck: -.06 * y, wr: [-.3 * y, -.3 * y], eye: [0, -.3, 0], breath: .6 + y * .4, shift: .6, ex: y > .6 ? 'yawn' : 'sleepy' }); }
+    else if (pose === 'heart') { M.hands = [rel(-1, -1.4, -73), rel(1, 1.4, -73)]; M.elb = [[-1, .5], [1, .5]]; Object.assign(M, { tilt: .07, neck: .08, wr: [.25, .25], eye: [0, 0, 0], yaw: .1, smile: 1, ex: 'smile' }); }
+    else if (pose === 'peace') { M.hands[1] = rel(1, sx + 2.2, -94); M.elb[1] = [1, .4]; Object.assign(M, { tilt: -.08, neck: -.08, wr: [0, -.2], drop: .5, kd: [-.4, 0], fp: [.2, 0], eye: [0, 0, 0], yaw: -.1, smile: 1, ex: 'wink', shift: 1.2, hipLift: 1 }); }
+    else if (pose === 'blow') { const c = (t % 3) / 3, k = ss((c - .25) / .2); M.hands[1] = rel(1, 2.5 + k * (sx + 6), -87.4 + k * 2.5); M.elb[1] = [.6 + k * .4, 1 - k * .6]; Object.assign(M, { tilt: .07 - k * .05, neck: .06 - k * .04, wr: [0, -.25 + k * .1], eye: [0, 0, 0], yaw: .15, ex: lerpM(exprOf('kiss'), exprOf('smile'), ss((c - .4) / .2)), blow: c }); }
+    else if (pose === 'twirl') { M.hands[1] = rel(1, sx + .4 + Math.cos(t * 4) * .9, -91 + Math.sin(t * 4) * .9); M.elb[1] = [1, -.4]; Object.assign(M, { tilt: .1, neck: .1, wr: [0, -.3], drop: .5, kd: [0, -.4], fp: [0, .2], eye: [-.4, .2, 0], yaw: .22, ex: 'flirt', shift: -1.2, hipLift: -1 }); }
+    else if (pose === 'bend') { M.hands = [rel(-1, -(L.hw * .55), -47), rel(1, L.hw * .55, -47)]; M.elb = [[-1, .2], [1, .2]]; Object.assign(M, { bow: 5, drop: 3, kd: [-.25, -.25], neck: .06, wr: [.2, .2], tilt: .06, eye: [0, -.4, 0], feet: [[-4.4, -4], [4.4, -4]], shift: 0, hipLift: 0, shLift: 0, smile: 1, ex: 'flirt' }); }
+    else if (pose === 'kneel') { M.hands = [rel(-1, -4.6, -46), rel(1, 4.6, -46)]; M.elb = [[-1, .3], [1, .3]]; Object.assign(M, { kneel: 1, shift: 0, hipLift: 0, shLift: 0, tilt: .08, neck: .08, wr: [.2, .2], eye: [0, -.3, 0], yaw: .1, ex: 'soft' }); }
+    else if (pose === 'floor') { M.hands = [rel(-1, -13.5, -50), rel(1, 13.5, -50)]; M.elb = [[-1, .3], [1, .3]]; Object.assign(M, { floor: 1, shift: 0, hipLift: 0, shLift: 0, tilt: -.05, neck: -.06, wr: [-.3, -.3], eye: [0, 0, 0], yaw: .12, ex: 'smile' }); }
+    else if (pose === 'over') { M.hands[1] = rel(1, L.ww + 2.4, -58); M.elb[1] = [1, -.2]; Object.assign(M, { turn: 1, shift: 1.6, hipLift: 1.4, shLift: -1.2, neck: -.08, wr: [0, .45], drop: .6, kd: [0, -.45], fp: [0, .25], feet: [[-1.2, -4], [3.4, -4.4]], tilt: -.1, eye: [0, 0, 0], yaw: .5, ex: 'flirt' }); }
+    else if (pose === 'laugh') { const h = Math.sin(t * 11) * .012; M.hands = [rel(-1, -2, -60), rel(1, 4.2, -84.2)]; M.elb = [[-1, .5], [.4, 1]]; Object.assign(M, { tilt: -.08 + h, neck: -.07, wr: [.15, .3], eye: [0, 0, 0], yaw: .12, ex: 'laugh', breath: .6 + Math.abs(Math.sin(t * 11)) * .5 }); }
+    else if (pose === 'think') { M.hands[1] = rel(1, 1.6, -85.4); M.elb[1] = [.4, 1]; M.hands[0] = rel(-1, 1.4, -66); M.elb[0] = [-.6, 1]; Object.assign(M, { tilt: -.07, neck: -.08, wr: [.2, .4], eye: [.6, -1.1, 0], yaw: -.15, ex: { sm: .15, br: .3, bi: .2, sk: .35 } }); }
     // 💋 v1245 çekici pozlar (pin-up / oyun yükleme ekranı tarzı; giyinik ya da iç çamaşırlı)
-    else if (pose === 'pinup') { M.hands = [rel(-1, -3.2, -97), rel(1, L.ww + 2.8, -59)]; M.elb = [[-1, -.7], [1, -.2]]; Object.assign(M, { shift: 2.4, hipLift: 2, shLift: 1.2, feet: [[1.4, -4], [-1.8, -4.3]], tilt: -.08, yaw: .15, eye: [0, 0, 0], ex: 'wink' }); }
-    else if (pose === 'arch' || pose === 'kneelarch') { M.hands = [rel(-1, -(sx - 1.5), -99), rel(1, sx - 1.5, -99)]; M.elb = [[-1, -.8], [1, -.8]]; Object.assign(M, { breath: 1.3, tilt: -.12, yaw: -.1, eye: [0, -.2, 0], ex: 'flirt', ...(pose === 'kneelarch' ? { kneel: 1, shift: 0, hipLift: 0, shLift: 0 } : { shift: 1.8, hipLift: 1.6, feet: [[-1.2, -4], [3.6, -4.4]] }) }); }
-    else if (pose === 'tease') { M.hands = [rel(-1, -(L.ww + 2.6), -58), rel(1, 2.5, -87.4)]; M.elb = [[-1, -.2], [.6, 1]]; Object.assign(M, { turn: 1, shift: 2.6, hipLift: 2.2, shLift: -1.5, feet: [[-1, -4], [3.6, -4.4]], tilt: -.12, yaw: .6, eye: [0, 0, 0], ex: 'smirk' }); }
-    else if (pose === 'squat') { M.hands = [rel(-1, -11, -47), rel(1, 11, -47)]; M.elb = [[-1, .3], [1, .3]]; Object.assign(M, { squat: 1, shift: 0, hipLift: 0, shLift: 0, tilt: .06, yaw: .1, eye: [0, -.3, 0], ex: 'flirt' }); }
-    else if (pose === 'lounge') { M.hands = [rel(-1, -3.2, -97), rel(1, L.ww + 2.6, -58)]; M.elb = [[-1, -.7], [1, -.2]]; Object.assign(M, { lie: 1, tilt: .12, yaw: .2, eye: [0, 0, 0], ex: 'wink', hipLift: 1, feet: [[-1.2, -4], [1.6, -4.4]] }); }
-    else if (pose === 'bendkiss') { M.hands = [rel(-1, -(L.hw * .45), -47), rel(1, L.hw * .45, -47)]; M.elb = [[-1, .3], [1, .3]]; Object.assign(M, { bow: 7, drop: 3, tilt: .08, yaw: .1, eye: [0, -.6, 0], feet: [[-4.4, -4], [4.4, -4]], shift: 0, hipLift: 0, shLift: 0, ex: 'kiss' }); }
-    else if (pose === 'legup') { M.hands = [rel(-1, -(L.ww + .6), -55), rel(1, L.ww + .6, -55)]; M.elb = [[-1, -.2], [1, -.2]]; Object.assign(M, { behind: 1, legup: 1, shift: -1.6, hipLift: -1.2, shLift: -.6, tilt: .07, yaw: -.18, eye: [0, 0, 0], ex: 'smirk', feet: [[-1.6, -4], [1.6, -4]] }); }
+    else if (pose === 'pinup') { M.hands = [rel(-1, -3.2, -97), rel(1, L.ww + 2.8, -59)]; M.elb = [[-1, -.7], [1, -.2]]; Object.assign(M, { shift: 2.4, hipLift: 2, shLift: 1.2, bend: -.06, neck: -.1, wr: [0, .45], drop: .6, kd: [0, -.5], fp: [0, .3], fr: [0, .2], feet: [[1.4, -4], [-1.8, -4.3]], tilt: -.08, yaw: .15, eye: [0, 0, 0], ex: 'wink' }); }
+    else if (pose === 'arch' || pose === 'kneelarch') { M.hands = [rel(-1, -(sx - 1.5), -99), rel(1, sx - 1.5, -99)]; M.elb = [[-1, -.8], [1, -.8]]; Object.assign(M, { breath: 1.3, tilt: -.12, neck: -.1, yaw: -.1, eye: [0, -.2, 0], ex: 'flirt', ...(pose === 'kneelarch' ? { kneel: 1, shift: 0, hipLift: 0, shLift: 0 } : { shift: 1.8, hipLift: 1.6, bend: -.05, drop: .6, kd: [0, -.5], fp: [0, .3], feet: [[-1.2, -4], [3.6, -4.4]] }) }); }
+    else if (pose === 'tease') { M.hands = [rel(-1, -(L.ww + 2.6), -58), rel(1, 2.5, -87.4)]; M.elb = [[-1, -.2], [.6, 1]]; Object.assign(M, { turn: 1, shift: 2.6, hipLift: 2.2, shLift: -1.5, neck: -.1, wr: [.45, -.25], drop: .6, kd: [0, -.5], fp: [0, .3], feet: [[-1, -4], [3.6, -4.4]], tilt: -.12, yaw: .6, eye: [0, 0, 0], ex: 'smirk' }); }
+    else if (pose === 'squat') { M.hands = [rel(-1, -11, -47), rel(1, 11, -47)]; M.elb = [[-1, .3], [1, .3]]; Object.assign(M, { squat: 1, shift: 0, hipLift: 0, shLift: 0, tilt: .06, neck: .06, wr: [.25, .25], yaw: .1, eye: [0, -.3, 0], ex: 'flirt' }); }
+    else if (pose === 'lounge') { M.hands = [rel(-1, -3.2, -97), rel(1, L.ww + 2.6, -58)]; M.elb = [[-1, -.7], [1, -.2]]; Object.assign(M, { lie: 1, tilt: .12, neck: .1, wr: [0, .45], yaw: .2, eye: [0, 0, 0], ex: 'wink', hipLift: 1, feet: [[-1.2, -4], [1.6, -4.4]] }); }
+    else if (pose === 'bendkiss') { M.hands = [rel(-1, -(L.hw * .45), -47), rel(1, L.hw * .45, -47)]; M.elb = [[-1, .3], [1, .3]]; Object.assign(M, { bow: 7, drop: 3, kd: [-.3, -.3], neck: .08, wr: [.2, .2], tilt: .08, yaw: .1, eye: [0, -.6, 0], feet: [[-4.4, -4], [4.4, -4]], shift: 0, hipLift: 0, shLift: 0, ex: 'kiss' }); }
+    else if (pose === 'legup') { M.hands = [rel(-1, -(L.ww + .6), -55), rel(1, L.ww + .6, -55)]; M.elb = [[-1, -.2], [1, -.2]]; Object.assign(M, { behind: 1, legup: 1, shift: -1.6, hipLift: -1.2, shLift: -.6, neck: .08, tilt: .07, yaw: -.18, eye: [0, 0, 0], ex: 'smirk', feet: [[-1.6, -4], [1.6, -4]] }); }
     // 📸 v1259 pozları: eğilip kameraya bakma, yukarıdan selfie, ayna selfiesi, masaya eğilme, duvara yaslanma
-    else if (pose === 'bendlook') { M.hands = [rel(-1, -(L.hw * .6), -34), rel(1, L.hw * .6, -34)]; M.elb = [[-1, -.3], [1, -.3]]; Object.assign(M, { fore: .42, bow: 2, drop: 10, tilt: -.07, yaw: .08, eye: [0, -.9, 0], feet: [[-6.4, -4], [6.4, -4]], shift: 1.2, hipLift: 1, shLift: 0, ex: 'flirt' }); }
-    else if (pose === 'selfiehigh') { M.hands = [rel(-1, -(L.ww + 2.8), -59), rel(1, sx + 10, -106)]; M.elb = [[-1, -.2], [1, .1]]; Object.assign(M, { tilt: .08, yaw: -.1, eye: [0, -1, 0], shift: 1, hipLift: 1, ex: 'kiss' }); }
-    else if (pose === 'mirror') { M.hands = [rel(-1, -(L.ww + 2.8), -59), rel(1, 3.5, -91)]; M.elb = [[-1, -.2], [1, .5]]; Object.assign(M, { shift: -2.4, hipLift: -2, shLift: -1.2, feet: [[-1.4, -4.3], [1.8, -4]], tilt: .06, yaw: .18, eye: [0, .3, 0], ex: 'smirk' }); }
-    else if (pose === 'table') { M.hands = [rel(-1, 3, -63), rel(1, 1.6, -84.2)]; M.elb = [[-1, .3], [.4, 1]]; Object.assign(M, { bow: 6, tilt: .08, yaw: .12, eye: [0, -.3, 0], shift: 0, hipLift: 0, shLift: 0, ex: 'soft' }); }
-    else if (pose === 'wall') { M.hands = [rel(-1, sx - 4.5, -66.5), rel(1, -(sx - 4.5), -67.6)]; M.elb = [[-1, .3], [1, .3]]; Object.assign(M, { legup: 1, shift: -1.6, hipLift: -1.2, shLift: -.6, tilt: -.04, yaw: -.15, eye: [0, 0, 0], ex: 'smirk', feet: [[-1.6, -4], [1.6, -4]] }); }
+    else if (pose === 'bendlook') { M.hands = [rel(-1, -(L.hw * .6), -34), rel(1, L.hw * .6, -34)]; M.elb = [[-1, -.3], [1, -.3]]; Object.assign(M, { fore: .42, bow: 2, drop: 10, kd: [-.3, -.3], neck: -.06, wr: [.2, .2], tilt: -.07, yaw: .08, eye: [0, -.9, 0], feet: [[-6.4, -4], [6.4, -4]], shift: 1.2, hipLift: 1, shLift: 0, ex: 'flirt' }); }
+    else if (pose === 'selfiehigh') { M.hands = [rel(-1, -(L.ww + 2.8), -59), rel(1, sx + 10, -106)]; M.elb = [[-1, -.2], [1, .1]]; Object.assign(M, { tilt: .08, neck: .1, wr: [.45, -.2], drop: .5, kd: [-.4, 0], eye: [0, -1, 0], shift: 1, hipLift: 1, ex: 'kiss' }); }
+    else if (pose === 'mirror') { M.hands = [rel(-1, -(L.ww + 2.8), -59), rel(1, 3.5, -91)]; M.elb = [[-1, -.2], [1, .5]]; Object.assign(M, { shift: -2.4, hipLift: -2, shLift: -1.2, neck: .08, wr: [.45, .2], drop: .6, kd: [-.5, 0], fp: [.3, 0], fr: [-.2, 0], feet: [[-1.4, -4.3], [1.8, -4]], tilt: .06, yaw: .18, eye: [0, .3, 0], ex: 'smirk' }); }
+    else if (pose === 'table') { M.hands = [rel(-1, 3, -63), rel(1, 1.6, -84.2)]; M.elb = [[-1, .3], [.4, 1]]; Object.assign(M, { bow: 6, tilt: .08, neck: .1, wr: [.3, .35], yaw: .12, eye: [0, -.3, 0], shift: 0, hipLift: 0, shLift: 0, ex: 'soft' }); }
+    else if (pose === 'wall') { M.hands = [rel(-1, sx - 4.5, -66.5), rel(1, -(sx - 4.5), -67.6)]; M.elb = [[-1, .3], [1, .3]]; Object.assign(M, { legup: 1, shift: -1.6, hipLift: -1.2, shLift: -.6, neck: -.06, wr: [.15, .15], tilt: -.04, yaw: -.15, eye: [0, 0, 0], ex: 'smirk', feet: [[-1.6, -4], [1.6, -4]] }); }
     // 🔙 arkadan pozlar (M.back): omzunun üstünden geriye bakar (M.look)
     else if (pose === 'back' || pose === 'backarch' || pose === 'backkneel') {
-      if (pose === 'backarch') { M.hands = [rel(-1, -(sx - 1.5), -99), rel(1, sx - 1.5, -99)]; M.elb = [[-1, -.8], [1, -.8]]; Object.assign(M, { shift: 2, hipLift: 1.8, feet: [[-1.2, -4], [3.6, -4.4]], tilt: -.06 }); }
+      if (pose === 'backarch') { M.hands = [rel(-1, -(sx - 1.5), -99), rel(1, sx - 1.5, -99)]; M.elb = [[-1, -.8], [1, -.8]]; Object.assign(M, { shift: 2, hipLift: 1.8, drop: .6, kd: [0, -.5], fp: [0, .3], feet: [[-1.2, -4], [3.6, -4.4]], tilt: -.06 }); }
       else if (pose === 'backkneel') { M.hands = [rel(-1, -4.6, -46), rel(1, 4.6, -46)]; M.elb = [[-1, .3], [1, .3]]; Object.assign(M, { kneel: 1, shift: 0, hipLift: 0, shLift: 0, tilt: -.04 }); }
-      else { M.hands = [rel(-1, -(L.ww + 2.8), -59), rel(1, sx + 1.6, -52)]; M.elb = [[-1, -.2], [1, .4]]; Object.assign(M, { shift: 2.4, hipLift: 2, shLift: -1, feet: [[-1, -4], [3.8, -4.4]], tilt: -.05 }); }
+      else { M.hands = [rel(-1, -(L.ww + 2.8), -59), rel(1, sx + 1.6, -52)]; M.elb = [[-1, -.2], [1, .4]]; Object.assign(M, { shift: 2.4, hipLift: 2, shLift: -1, wr: [.45, 0], drop: .6, kd: [0, -.5], fp: [0, .3], feet: [[-1, -4], [3.8, -4.4]], tilt: -.05 }); }
       Object.assign(M, { back: 1, look: 1, yaw: 0, eye: [0, 0, 0], ex: 'flirt' });
     }
     // ↗️ ¾ açı: gövde yana döner, baş kameraya
     else if (pose === 'three' || pose === 'threehair') {
       M.hands[1] = rel(1, L.ww + 2.6, -59); M.elb[1] = [1, -.2]; if (pose === 'threehair') { M.hands[0] = rel(-1, -(sx + 1.4), -95.5); M.elb[0] = [-1, -.6]; }
-      Object.assign(M, { turn: .6, yaw: .38, shift: 2, hipLift: 1.7, shLift: -.8, feet: [[-1.4, -4], [3.4, -4.4]], tilt: -.05, eye: [0, 0, 0], ex: pose === 'three' ? 'smile' : 'flirt' });
+      Object.assign(M, { turn: .6, yaw: .38, shift: 2, hipLift: 1.7, shLift: -.8, neck: pose === 'three' ? -.06 : -.09, wr: [pose === 'threehair' ? -.3 : 0, .45], drop: .6, kd: [0, -.45], fp: [0, .25], feet: [[-1.4, -4], [3.4, -4.4]], tilt: -.05, eye: [0, 0, 0], ex: pose === 'three' ? 'smile' : 'flirt' });
     }
     // ✋ poza göre el hareketi (0 = gevşek)
     const HG = { wave: [0, 'open'], phone: [0, 'grip'], drink: [0, 'grip'], selfie: [0, 'grip'], hip: [0, 'flat'], hair: ['flat', 0], chin: ['flat', 'fist'], kiss: [0, 'flat'], shy: ['flat', 'flat'],
@@ -1287,20 +1330,44 @@ Stories.Fig = (() => {
     if (hl) { g.fillStyle = shade(col, -.3); g.beginPath(); g.moveTo(x - .55, y + 3.3); g.lineTo(x + .55, y + 3.3); g.lineTo(x + .14, y + 4.6); g.lineTo(x - .12, y + 4.6); g.closePath(); g.fill(); }
     soft(g, x - .3, y + 1.8, .6, 1.2, '#ffffff', .12);
   }
-  function armDraw(g, L, S, E, W, col, sl, dk, gs) {
+  function armDraw(g, L, S, E, W, col, sl, dk, gs, wr = 0) {
     // kontur: omuz başı (deltoid) → pazı → ince dirsek → dirsek altında kalınlaşan ön kol → ince bilek
     const P = [[S[0], S[1], L.ua * 1.22], [...lerp2(S, E, .2), L.ua * 1.14], [...lerp2(S, E, .5), L.ua * 1.04], [...lerp2(S, E, .82), L.ua * .9], [E[0], E[1], L.fa * .88], [...lerp2(E, W, .22), L.fa * 1.1], [...lerp2(E, W, .6), L.fa * .86], [W[0], W[1], 2.35]];
+    // 💪 kas hattı (v1283): merkez çizgisi dış / iç yana kayar → simetrik boru yerine deltoid dışta, pazı içte, ön kol kası (brakioradyal) dirseğin altında dışta şişer
+    // 🦴 dirsek bükülünce dış ucu (olekranon) sivrilir, iç kıvrım daralır; bf 0 düz … 1 dik açı
+    const sg = Math.sign(S[0]) || 1, u1 = unit(E[0] - S[0], E[1] - S[1]), u2 = unit(W[0] - E[0], W[1] - E[1]);
+    const nOut = u => { const n = [-u[1], u[0]]; return n[0] * sg < 0 ? [-n[0], -n[1]] : n; }, n1 = nOut(u1), n2 = nOut(u2);
+    const mv = (p, n, k) => { p[0] += n[0] * k; p[1] += n[1] * k; };
+    mv(P[1], n1, L.ua * .1); mv(P[2], n1, -L.ua * .06); P[2][2] *= 1.03; mv(P[5], n2, L.fa * .12); P[5][2] *= 1.04;
+    const bf = ss(1 - (u1[0] * u2[0] + u1[1] * u2[1])), eo = unit(u1[0] - u2[0], u1[1] - u2[1]);
+    if (bf > .05) { mv(P[4], eo, L.fa * .16 * bf); P[3][2] *= 1 - .06 * bf; P[5][2] *= 1 - .05 * bf; }
     // dirsekte bölünür (limb2): bükülünce ilmek yok; omuz ucu kontürsüz, kol gövdeye dikişsiz bağlanır; bilek ucu avuç genişliğinde (el kontürüyle basamak olmasın)
-    limb2(g, P, 4, col, L.an ? shade(L.skin, -.45) : 'rgba(60,30,20,.1)', L.an ? .45 : .3);
+    const ed = L.an ? shade(L.skin, -.45) : 'rgba(60,30,20,.1)', lw = L.an ? .45 : .3, hide = SEAM && { c: S, r: ARM[0] * .6, Ps: [SEAM] };
+    // 🫱 koltuk altı köprüsü: kol kalktıkça üst kolun alt kenarından gövde yanına içbükey deri (kıyafette kol rengi) gerilir; omuz başı ayrı disk gibi durmaz, koltuk altında çentik kalmaz
+    const rs = ss((.35 - unit(E[0] - S[0], E[1] - S[1])[1]) / 1.1);
+    if (SEAM) { const u = unit(E[0] - S[0], E[1] - S[1]);
+      if (rs > .02) {
+        const lf = Math.hypot(SEAM[4][0] - S[0], SEAM[4][1] - S[1]) < Math.hypot(SEAM[20][0] - S[0], SEAM[20][1] - S[1]), Ap = SEAM[lf ? 4 : 20], Sh = SEAM[lf ? 3 : 21];
+        let n = [-u[1], u[0]]; if (n[0] * (Ap[0] - S[0]) + n[1] * (Ap[1] - S[1]) < 0) n = [-n[0], -n[1]];
+        const m = lerp2(S, E, .42), Q = [m[0] + n[0] * L.ua * .5, m[1] + n[1] * L.ua * .5], C = lerp2(lerp2(Q, Ap, .5), S, .25 + rs * .2);
+        const crv = [0, 1, 2, 3, 4, 5, 6].map(k => { const t = k / 6, a = 1 - t; return [a * a * Q[0] + 2 * a * t * C[0] + t * t * Ap[0], a * a * Q[1] + 2 * a * t * C[1] + t * t * Ap[1]]; }), W = [S, ...crv, Sh];
+        g.strokeStyle = ed; g.lineWidth = lw * 2; g.lineJoin = 'round'; g.beginPath(); g.moveTo(...crv[0]); crv.slice(1).forEach(p => g.lineTo(...p)); g.stroke(); g.lineJoin = 'miter';
+        g.fillStyle = sl && sl.k !== 'none' ? (dk ? shade(sl.c, dk) : sl.c) : col; g.beginPath(); g.moveTo(...W[0]); W.slice(1).forEach(p => g.lineTo(...p)); g.closePath(); g.fill();
+        hide.Ps.push(W); } }
+    limb2(g, P, 4, col, ed, lw, true, hide);
     // 💪 omuz başı (deltoid) yuvarlak; dirsek kemiği ve iç kıvrımı; kaslıda pazı ışığı
-    ell(g, S[0], S[1] + 1.1, L.ua * .62, L.ua * .5, col);
+    if (rs < .9) ell(g, S[0], S[1] + 1.1, L.ua * .62 * (1 - rs * .7), L.ua * .5 * (1 - rs * .7), col);
+    // 🦴 dirsek iç kıvrımı: bükülünce kısa yay
+    if (bf > .3 && LOD < 2) { const ei = [-eo[0], -eo[1]], pn = [-ei[1], ei[0]], c0 = [E[0] + ei[0] * L.fa * .3, E[1] + ei[1] * L.fa * .3], q = L.fa * .28 * bf;
+      g.strokeStyle = L.an ? alpha(shade(L.skin, -.45), .55 * bf) : `rgba(60,30,20,${(.14 * bf).toFixed(2)})`; g.lineWidth = .26; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(c0[0] - pn[0] * q, c0[1] - pn[1] * q); g.quadraticCurveTo(c0[0] + ei[0] * .4, c0[1] + ei[1] * .4, c0[0] + pn[0] * q, c0[1] + pn[1] * q); g.stroke(); g.lineCap = 'butt'; }
     soft(g, E[0], E[1], 1.2, 1.4, '#3a1a10', .05);
     if (L.mus) { const m = lerp2(S, E, .45); soft(g, m[0] - .5, m[1], L.ua * .45, 2.2, '#ffffff', .1 * L.mus); }
     const d = unit(W[0] - E[0], W[1] - E[1]), a = Math.atan2(d[1], d[0]), sn = Math.sin(a);
     // 🦴 bilek eklemi: sarkan gevşek elde bilek gövdeye doğru hafif kırılır ve yavaşça salınır (önden; yan görünümde düz)
     const wb = (!gs || gs === 'relax') && Math.abs(S[0]) > 3 && d[1] > .6 ? (.16 + Math.sin(TT * 1.3 + S[0]) * .05) * Math.sign(S[0]) * d[1] : 0;
     // el kolla aynı tonda: animede kolun cel gölgesinin ortalamasına denk hafif koyu
-    hand(g, L, W, a + wb,L.an && /^#/.test(col) ? shade(col, -.05) : col, (-(Math.sign(S[0]) || 1)) * (Math.sign(sn) || 1), gs);
+    hand(g, L, W, a + wb - wr * sg, L.an && /^#/.test(col) ? shade(col, -.05) : col, (-(Math.sign(S[0]) || 1)) * (Math.sign(sn) || 1), gs);
     if (!L.an) soft(g, W[0], W[1], 1.2, 1.2, '#3a1a10', .1);
     if (sl && sl.k !== 'none') {
       const sc = dk ? shade(sl.c, dk) : sl.c; g.save(); if (sl.sh) g.globalAlpha = sl.sh;
@@ -1580,6 +1647,15 @@ Stories.Fig = (() => {
       const a = V.tf(0, -53), b = V.tf(0, -45.4); g.strokeStyle = L.an ? 'rgba(80,30,50,.45)' : 'rgba(40,20,15,.25)'; g.lineWidth = .4; line(g, a[0], a[1], b[0], b[1]);
       return;
     }
+    // 🙇‍♀️ öne eğilince (V.lean) göğüs sarkar: altındaki gölge aşağı uzar ve koyulaşır, göğüs arası derinleşir, göğüs altında gövdeye gölge bandı düşer (göğüs dışına, kumaşın da üstüne)
+    if (L.br && V.lean > .05) { const bu = bustOf(L), r = bu.r, ln = V.lean, cc = a => (L.an ? 'rgba(90,30,60,' : 'rgba(42,20,12,') + a.toFixed(3) + ')';
+      const B = V.tf(0, bu.y + r * (1.5 + ln * .5)); soft(g, B[0], B[1], L.ww * 1.05, 2.2 + ln * 1.4, L.an ? '#5a1e3c' : D, .2 * ln);
+      for (const s of [-1, 1]) { const C = V.tf(s * bu.x, bu.y);
+        g.save(); g.beginPath(); g.rect(C[0] - r * 4, C[1] - r * 4, r * 8, r * 8); g.ellipse(C[0], C[1], r * 1.02, r * 1.04, 0, 0, Math.PI * 2); g.clip('evenodd');
+        g.fillStyle = cc(.24 * ln); g.beginPath(); g.ellipse(C[0] + s * r * .12, C[1] + r * (.9 + ln * .35), r * 1.08, r * (.55 + ln * .45), 0, 0, Math.PI * 2); g.fill(); g.restore();
+        // göğsün alt yarısı da gölgede (ışık üstten, göğüs öne sarkınca alt yüz karanlıkta)
+        g.save(); g.beginPath(); g.ellipse(C[0], C[1], r * 1.02, r * 1.04, 0, 0, Math.PI * 2); g.clip(); g.fillStyle = cc(.16 * ln); g.beginPath(); g.ellipse(C[0], C[1] + r * .75, r * 1.2, r * .65, 0, 0, Math.PI * 2); g.fill(); g.restore(); }
+      if (r > 1.6) { const q = [[0, bu.y - r * .5], [r * .16, bu.y + r * .3], [0, bu.y + r * (1 + ln * .45)], [-r * .16, bu.y + r * .3]].map(p => V.tf(...p)); g.fillStyle = cc(.22 * ln); g.beginPath(); cat(g, q, true); g.closePath(); g.fill(); } }
     if (L.an) {
       // 🎌 cel: sağ yanda sert kenarlı gölge bandı; göğüste alt hilal gölge + parlak nokta + alt kontur
       // yan gölge gövde hattını izler (referanslardaki gibi): sağda geniş, belde içeri kıvrılır, kalçada yine genişler; solda ince kenar gölgesi
@@ -1924,14 +2000,21 @@ Stories.Fig = (() => {
     // gövde noktası → dünya: kalça kayar / eğilir, göğüs ters eğilir, nefesle göğüs kalkar; bow: üst gövde öne eğilir (önden kısalır, iner)
     // fore: gövde kameraya doğru eğilir — kalça üstü dikeyde kısalır, göğüs / omuz genişler, baş büyür (yaklaşır)
     const fo = M.fore || 0, hs = (1 + fo * .2) * (L.an ? AHS : 1) * HB;
-    const tf = (x0, y0) => {
+    const tf0 = (x0, y0) => {
       const f = fo ? 1 - ss((y0 + 52) / 6) : 0, x = x0 * (1 + fo * .16 * f), y = y0 - (y0 + 49.5) * fo * f;
       const wP = ss((y0 + 64) / 8), wC = 1 - ss((y0 + 76) / 7);
       return [x + M.shift * wP - M.shift * .35 * wC, y + up - (x / L.hw) * M.hipLift * wP + (x / L.sh) * M.shLift * wC - M.breath * (1 - wP) * .5 + (M.bow || 0) * (1 - ss((y0 + 58) / 9))];
     };
+    // 🦴 omurga (M.bend, radyan, + sağa): bel üstü bel noktası çevresinde döner; açı kalçadan göğse yumuşak artar (tek gövde yolu → dikiş yok), omuz / kol / boyun / baş izler
+    const bd = M.bend || 0, Pv = tf0(0, -58), tf = !bd ? tf0 : (x0, y0) => {
+      const p = tf0(x0, y0), a = bd * (1 - ss((y0 + 70) / 14)), c = Math.cos(a), s = Math.sin(a), dx = p[0] - Pv[0], dy = p[1] - Pv[1];
+      return [Pv[0] + dx * c - dy * s, Pv[1] + dx * s + dy * c];
+    };
     // öne eğilince baş göğsün önüne iner (boyun görünmez)
-    const N = tf(0, -86.9); N[1] += fo * 11;
-    const headT = () => { g.translate(N[0], N[1]); g.rotate(M.tilt); g.scale(.39 * hs / kx * (L.an ? AHX : HX), .39 * hs); g.translate(0, 63.4); };
+    // 🦴 boyun eklemi (M.neck, radyan): boyun tabanında döner → baş ucu (N) yana kayar, baş da aynı açıyla döner (M.tilt baş eklemi)
+    const nkA = M.neck || 0, N = tf(0, -86.9); N[1] += fo * 11;
+    if (nkA) { const B0 = tf(0, -84.4), dx = N[0] - B0[0], dy = N[1] - B0[1], c = Math.cos(nkA), s = Math.sin(nkA); N[0] = B0[0] + dx * c - dy * s; N[1] = B0[1] + dx * s + dy * c; }
+    const headT = () => { g.translate(N[0], N[1]); g.rotate(M.tilt + bd + nkA); g.scale(.39 * hs / kx * (L.an ? AHX : HX), .39 * hs); g.translate(0, 63.4); };
     // 🦵 bacaklar: kalça eklemi → diz (öne bükülür, önden kısalır) → ayak bileği
     const H = [-1, 1].map(sd => tf(sd * L.hw * .46, -49.5)), A = kneel ? H.map((h, i) => [h[0] + (i ? 1 : -1) * 1, -1.8]) : floor ? H.map((h, i) => [(i ? -1 : 1) * 2.4, h[1] + 3.4]) : squat ? H.map((h, i) => [h[0] + (i ? 1 : -1) * 1.6, -4]) : legup ? [M.feet[0], [H[1][0] + 1.2, H[1][1] + 22]] : M.feet;
     const K = [0, 1].map(i => {
@@ -1944,12 +2027,14 @@ Stories.Fig = (() => {
       // oturma: uyluk kameraya doğru (kısalır), dizler birbirine yakın ve kalçanın biraz altında öne çıkar
       if (M.sit > .5) return [h[0] - sd * .6, h[1] + 3.4];
       if (sit) return [h[0] + sd * 1.2, h[1] + 1.6];
-      const d = Math.hypot(a[0] - h[0], a[1] - h[1]), tt = l1 / (l1 + l2), k0 = lerp2(h, a, tt), z = Math.sqrt(Math.max(0, l1 * l1 - (d * tt) ** 2));
-      return [k0[0] + sd * z * .16, k0[1]];
+      // 🦴 bacak IK: diz kalça → ayak bileği doğrusundan, bükülme miktarı (z) kadar M.kd yönüne çıkar (diz kameraya bükülür, önden yana izdüşümü: + dışa, − içe / X bacak); bacak eğikse dik doğrultu kullanılır
+      const d = Math.hypot(a[0] - h[0], a[1] - h[1]), tt = l1 / (l1 + l2), k0 = lerp2(h, a, tt), z = Math.sqrt(Math.max(0, l1 * l1 - (d * tt) ** 2)), u = unit(a[0] - h[0], a[1] - h[1]), kd = M.kd ? M.kd[i] : .16;
+      return [k0[0] + u[1] * sd * z * kd, k0[1] - u[0] * sd * z * kd];
     });
     const legP = (i, w) => { const sd = i ? 1 : -1, h = H[i], k = K[i], a = A[i], c = lerp2(k, a, .3);
       return [[h[0], h[1], L.th * w], [...lerp2(h, k, .42), L.th * .83 * w], [...lerp2(h, k, .86), L.kn * 1.12 * w], [k[0], k[1], L.kn * w], [c[0] + sd * .35, c[1], L.cf * w], [...lerp2(k, a, .72), L.cf * .7 * w], [a[0], a[1], L.ak * w]]; };
-    const V = { side: false, back, tf, leg: legP, thighIdx: 1, kneeIdx: 3, legLine: i => K[i], hem: h => Math.min(h + up, sit ? K[0][1] + 1.5 : 1e9),
+    // lean: öne eğilme 0–1 (bow / fore) → torsoShade göğüs gölgesi
+    const V = { side: false, back, tf, leg: legP, lean: clamp((M.bow || 0) / 7 + (M.fore || 0) * 1.5, 0, 1), thighIdx: 1, kneeIdx: 3, legLine: i => K[i], hem: h => Math.min(h + up, sit ? K[0][1] + 1.5 : 1e9),
       // çömelmede etek dizler arasında gergin: kenarlar dizlere, orta hafif sarkık (oturuyor gibi görünmesin)
       skirt: (h, fl) => { if (squat) { const hy = Math.min(h + up, K[0][1] + 2), mid = Math.min(h + up, H[0][1] + 6.5); return [tf(-L.ww - .3, -62.5), tf(-L.hw - .5, -51), [K[0][0] - 1.6, hy], [M.shift * .6, mid], [K[1][0] + 1.6, hy], tf(L.hw + .5, -51), tf(L.ww + .3, -62.5)]; }
         // etek ucu kalçayla eğilir (kalkan kalça tarafı yukarı), adımda / nefeste hafif salınır
@@ -1985,7 +2070,10 @@ Stories.Fig = (() => {
     });
     if (S.boots && !kneel) [0, 1].forEach(i => blob(g, limbPts(legP(i, 1.14).slice(4)), '#151018'));
     // 👟 ayak (önden): topuklu daha ince, yalınayak ten rengi; diz çökünce ayaklar geride
-    if (!kneel) [0, 1].forEach(i => (back ? footBack : footFront)(g, A[i], i ? 1 : -1, S.shoe === 'skin' ? shade(L.skin, -.04) : S.shoe || L.top, S, L));
+    // 🦶 ayak bileği: ayak baldır doğrultusunu yarı izler (M.fr ek dönüş); yerden kalkınca / M.fp ile parmak ucu uzanır (önden uzar, daralır)
+    if (!kneel) [0, 1].forEach(i => { const a = A[i], k = K[i], fp = Math.max((M.fp || [])[i] || 0, ss((-5.5 - a[1]) / 5)), fr = (floor ? 0 : clamp(-Math.atan2(a[0] - k[0], a[1] - k[1]) * .55, -.3, .3)) + ((M.fr || [])[i] || 0);
+      g.save(); g.translate(a[0], a[1]); g.rotate(fr); g.scale(1 - fp * .15, 1 + fp * .55); g.translate(-a[0], -a[1]);
+      (back ? footBack : footFront)(g, a, i ? 1 : -1, S.shoe === 'skin' ? shade(L.skin, -.04) : S.shoe || L.top, S, L); g.restore(); });
     // 👕 gövde: omuz → göğüs kafesi → bel → kalça (en geniş) → kasık; ten, üstüne kıyafet katmanları
     // büyük göğüs göğüs kafesinin yanından taşar (siluet genişler)
     // göğüs siluetten taşar ama omuz hizasını geçmez (büyükte kolların dışına çıkıyordu)
@@ -2011,7 +2099,7 @@ Stories.Fig = (() => {
     if (back) accBack(g, L, O, V);
     // ✋ kollar (IK): içen / telefona bakan / yüze dokunan kol yüzün önünde çizilir
     const arm = i => {
-      const [Sa, E, W] = arms[i]; armDraw(g, L, Sa, E, W, L.skin, O.sl, 0, (M.hg || [])[i]); if (O.acc.includes('pompom')) pompom(g, W, O.dress ? O.dress.c : (O.top || {}).c || L.top);
+      const [Sa, E, W] = arms[i]; armDraw(g, L, Sa, E, W, L.skin, O.sl, 0, (M.hg || [])[i], (M.wr || [])[i] || 0); if (O.acc.includes('pompom')) pompom(g, W, O.dress ? O.dress.c : (O.top || {}).c || L.top);
       if (i === 0 && L.T.has('Tattoo') && O.sl.k !== 'long') { g.strokeStyle = '#2d3a5a'; g.lineWidth = .4; const m = lerp2(E, W, .5); g.beginPath(); g.arc(m[0], m[1], .8, 0, Math.PI * 1.5); g.stroke(); }
       if (i === 0 && (L.T.has('Bracelet') || L.T.has('Watch'))) { const m = lerp2(E, W, .9); ell(g, m[0], m[1], 1.5, .6, L.T.has('Watch') ? '#333' : '#e8c35a'); }
       if (i === 1 && prop === 'phone') { g.save(); g.translate(W[0], W[1] - 2.6); g.fillStyle = '#222'; g.fillRect(-1.6, -2.8, 3.2, 5.6); g.fillStyle = Math.sin(t * 5) > .6 ? '#a8e4ff' : '#7fd3ff'; g.fillRect(-1.2, -2.4, 2.4, 4.6); g.restore(); }
@@ -2020,6 +2108,7 @@ Stories.Fig = (() => {
       if (i === 1 && prop === 'drink') { g.save(); g.translate(W[0], W[1] - 3.2); g.rotate(-M.sip * .5); g.fillStyle = '#fff'; g.fillRect(-1.8, -2.6, 3.6, 4.8); g.fillStyle = '#c86b3c'; g.fillRect(-1.3, -1.6 + M.sip, 2.6, 1.6 - M.sip * .8); g.restore(); }
     };
     const front = !behind && ['drink', 'phone', 'chin', 'kiss', 'selfie', 'blow', 'peace', 'laugh', 'think', 'tease', 'mirror', 'table'].includes(prop);
+    SEAM = TP;
     if (!behind) { arm(0); if (!front) arm(1); }
     // 🫶 parmaklarla kalp: iki elin arasında
     if (prop === 'heart' && !behind) { const c = lerp2(arms[0][2], arms[1][2], .5), x = c[0], y = c[1] - 2.6; g.strokeStyle = L.skin; g.lineWidth = 1.3; g.lineCap = 'round';
@@ -2040,11 +2129,13 @@ Stories.Fig = (() => {
     wearNeck(g, L, O, V);
     if (back) {
       // 🔙 arkadan: saç sırta dökülür; M.look (±1) → omzunun üstünden profil baş, yoksa başın arkası (saç)
-      g.save(); headT(); hairBack(g, L, -81, 16 * ((L.face || {}).cw || 1), M.hairSw); g.restore();
-      if (M.look) { g.save(); g.translate(N[0], N[1]); g.rotate(M.tilt); g.scale(.39 * hs * HXS * (M.look < 0 ? -1 : 1) / kx, .39 * hs); g.translate(0, 63.4); headSide(g, L, t, M.eye, !!((E || M.E || {}).sm > .4), M.hairSw); accHead(g, L, O, true); g.restore(); }
+      // omuz üstü bakışta saç kütlesi bakışın tersine kayar (yüzün önüne taşmasın)
+      g.save(); headT(); if (M.look) g.translate(-(M.look < 0 ? -1 : 1) * 4.5, 0); hairBack(g, L, -81, 16 * ((L.face || {}).cw || 1), M.hairSw, true); g.restore();
+      if (M.look) { g.save(); g.translate(N[0], N[1]); g.rotate(M.tilt + bd + nkA); g.scale(.39 * hs * HXS * (M.look < 0 ? -1 : 1) / kx, .39 * hs); g.translate(0, 63.4); headSide(g, L, t, M.eye, !!((E || M.E || {}).sm > .4), M.hairSw, true); accHead(g, L, O, true); g.restore(); }
       else { g.save(); headT(); headPath(g, -81, 16, L.an ? { ...(L.face || {}), an: 1 } : L.face, 0); g.fillStyle = L.an ? L.hair : shade(L.hair, -.08); g.fill(); if (L.an) { g.strokeStyle = shade(L.hair, -.5); g.lineWidth = .55; g.stroke(); } accHead(g, L, O, false, true); g.restore(); }
     } else { g.save(); headT(); headFront(g, L, t, [M.eye[0], M.eye[1], M.eye[2] > .5], E || M.E, M.hairSw, M.yaw || 0); accHead(g, L, O, false); g.restore(); }
     if (front) arm(1);
+    SEAM = null;
     // 🍽️ masa: üst kenarı masadaki önkolun altında, gövdenin alt yarısını örter; üstünde kahve fincanı
     if (prop === 'table') { const ty = arms[0][2][1] + 1.6, tb = g.createLinearGradient(0, ty, 0, 4); tb.addColorStop(0, '#8d6e63'); tb.addColorStop(1, '#4e342e');
       g.fillStyle = tb; g.fillRect(-48, ty, 96, 4 - ty); g.fillStyle = '#a1887f'; g.fillRect(-48, ty, 96, 1.4); g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(-48, ty + 1.4, 96, 1.2);
@@ -2173,7 +2264,7 @@ Stories.Fig = (() => {
     const L = o.look || look(null), pose = o.pose || 'idle', t = o.t || 0, k = s * L.h / 100, side = q => SIDE.has(q);
     // gerçek piksel boyu = birim boy × bağlamın ölçeği (şehir dünyayı ölçekleyerek çizer)
     const TF = g.getTransform && g.getTransform(), m = TF && TF.a !== undefined ? Math.hypot(TF.a, TF.b) : 1, px = k * 100 * m;
-    LOD = o.lod !== undefined ? o.lod : px < 75 ? 2 : px < 170 ? 1 : 0; TT = t; HB = L.an ? 1 + clamp((480 - px) / 300, 0, 1) * .09 : 1;
+    LOD = o.lod !== undefined ? o.lod : px < 75 ? 2 : px < 170 ? 1 : 0; TT = t; SEAM = null; HB = L.an ? 1 + clamp((480 - px) / 300, 0, 1) * .09 : 1;
     const fp = o.from && o.from.pose !== pose ? o.from.pose : null, kk = fp ? ss(o.from.k) : 1;
     let cur = pose, M, sq = 1;
     // önden ↔ yandan geçişte figür döner (yatayda daralıp genişler)

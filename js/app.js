@@ -1460,6 +1460,32 @@
   // 📰 Lia'nın haberleri (en yeni üstte); href → ilgili kitap bölümü / sayfa
   // [simge, başlık, özet, bağlantı, (detay bölümleri [[ara başlık, metin]…]), (kategori)] · ilk haber manşet olur
   const HOME_NEWS = [
+    ['📸', 'Fotoğraflar artık çizim', 'Sohbette gelen fotoğraflar artık yazı değil, çizim: karakter kendi görünüşüyle, türe göre pozda, mekana göre sahnede. Anlatım kaybolmadı; köşedeki ⓘ\'ye dokununca açılıyor. CarmenFans gönderileri de aynı, videoların listede canlı önizlemesi var.', '#/fotodeney', [
+      ['💬 Sohbette', 'Fotoğraf kartında çizilmiş kare, altında mekan · 🔥 seviye ve başlık. ⓘ dekoru, pozu ve bedeni anlatır. Açık seviyeler çizimde iç çamaşırı, bikini ya da bornozla örtülü.'],
+      ['🫦 CarmenFans', 'Gönderilerde ⓘ "📸 ne yapıyorum" satırını ve anlatımı açar; foto setleri de aynı düzende. Videoların yanında küçük canlı önizleme oynuyor, dokununca izlersin.'],
+      ['🧪 Foto Deneyleri', 'Her karenin yanında 🖼️ Çiz düğmesi; altındaki satır karenin poz / kadraj / sahne / kıyafetini gösterir. Mekanlarda çizim sahnesi yazıyor.'],
+      ['📚 Foto Kitapçığı', 'Yeni bölüm: 🖼️ Çizim ve ⓘ anlatım. Hangi tür hangi kadrajda, hangi mekan hangi sahnede.']], 'Yeni özellik', [
+      'Ona "aynada bir selfie at" yazıyorsun. Birkaç saniye sonra gelen kartta banyo aynasının önünde, telefonu elinde, kendi saçı ve teniyle çizilmiş.',
+      'Köşedeki ⓘ\'ye dokunuyorsun: buğulu aynayı, havlunun kaydığı omzunu ve göğüs bedenini anlatan satırlar açılıyor.',
+      'CarmenFans\'ta sevdiğin kızın sayfasına giriyorsun; özel içerikteki videoların yanında o, küçük bir karede dans ediyor.']],
+    ['🎨', 'Carmen Studio açıldı', '2D figür deneyi artık kendi sitesi: Carmen Studio. Sayfa kaymıyor; altta altı düğme var, sahne ekranın tamamını kaplıyor. Oluştur\'da her seçeneğin "—" (hiçbiri) hâli, pozisyon çizimlerinde ikinci figür ve hareket okları geldi.', '#/figur', [
+      ['🧍 Altı düğme', 'Poz, İfade, Görünüm, Oluştur, Portre ve Sokak. Düğmeye basınca sadece o panel açılır.'],
+      ['✏️ Oluştur', 'Her açılır menüde "—": saç modeli, üst, alt, ayakkabı, ön saç… Sütyen ve külot "—" ise hiç giymiyor.'],
+      ['🫥 Çıplak görünüm', 'Görünüm\'de 🫥 Çıplak seçeneği. Sohbet ve şehir eskisi gibi iç çamaşırıyla çiziyor.'],
+      ['🖼️ Pozisyon çizimleri', 'Olay ⓘ penceresinde 70 pozisyon çizimi: sen mor figürsün, temas yeri yanıp söner, ok hareketi gösterir.']], 'Yeni site', [
+      'Booble\'dan Carmen Studio\'ya giriyorsun. Kızın ortada, büyük; alttan 😊 İfade\'ye basıp göz kırptırıyorsun.',
+      'Oluştur\'da ayakkabıyı "—" yapıyorsun, çıplak ayak kalıyor; ön saçı "—" yapınca saçı geriye taranıyor.']],
+    ['👗', 'Yeni saçlar, kıyafetler, pozlar', 'Figürler bir tur daha güzelleşti: 13 yeni saç modeli ve saç boyası, gelinlikten lolitaya yeni kıyafetler, 6 yeni poz, daha belirgin göğüsler, düzgün yan görünüm ve her profilde bir arka plan.', '#/figur', [
+      ['🎀 Saç', 'Afro, Box Braids, Space Buns, Twin Tails, Side Ponytail, Drill Curls, Crown Braid, Fishtail, Hime, Wolf Cut, Bubble Ponytail, Wet Slicked, Messy Bun; 🌈 Hair Dye: ombre, iki renk, peekaboo, röfle.'],
+      ['👗 Kıyafet', 'Gelinlik, cinyaka, flamenko, trençkot, oyuk elbise, lolita, tulum, salopet, neon body, kahraman kostümü, amigo kostümü, şalvar. Kıyafetlerde dikiş, biye ve kırışık ayrıntıları var.'],
+      ['📸 Pozlar', 'Eğilip bakma, yukarıdan selfie, ayna selfiesi, masaya yaslanma, yüzüstü ayak sallama. Duruş daha doğal: ağırlık bir bacakta, kollar gevşek.'],
+      ['🏞️ Arka plan ve yüz', 'Profil resimleri artık düz renk değil, her kızın kendi arka planı ve ışığı var. Anime yüzü daha yuvarlak, gözler daha parlak; memleket burun, dudak ve kaşa da yansıyor. Ben → Ayarlar\'da 🎌 Anime renk teması.']], 'Yeni görünüm', [
+      'Profil kartını açıyorsun: arkasında mutfağı var, pencereden gelen ışık bir omzuna düşüyor.',
+      'Ona gelinlik giydiriyorsun; tül katmanları yere kadar iniyor, duvağı omzunda.']],
+    ['📜', 'Hikaye karakterleri hikayeye benziyor', 'Hikaye modundaki dokuz karakter artık hikayesindeki gibi çiziliyor: Marte kızıl kıvırcık saçlı, hırka ve taytla; Salma sarı topuzlu, blazer ve kalem etekle. Görünüşleri sabit, her açılışta aynı.', '#/hikayeler', [
+      ['🧍 Dokuz görünüş', 'Elisa gözlüklü ve at kuyruklu, Leire kırmızı mini elbiseli, Clara platin kısa saçlı ve choker\'lı, Viola bordo triko elbiseli, Alisa kızıl dalgalı saçlı.'],
+      ['🔒 Sabit', 'Saç, ten ve göz her yüklemede hikayeye göre düzeltilir; kıyafet de görünüşle birlikte güncellenir.']], 'Düzeltme', [
+      'Hikayeyi açıyorsun; Marte\'nin avatarında kızıl bukleleri, üstünde hırkası var. Ertesi gün açtığında da aynı.']],
     ['🎌', 'Karakterler artık anime', 'Bütün karakterler yeni anime stiliyle çiziliyor: iri parlak gözler, cel gölge, renkli kontür ve canlı renkler. Yüz şekli, göz, burun, kaş, elmacık, çene, saç dokusu ve saç modeli artık seçilebiliyor; 18 ifade onun o anki hâline göre değişiyor.', '#/figur', [
       ['🎌 Anime stili', 'İri gözler, ince kaşlar, minik burun, küçük ağız, taramalı yanak kızarması; saçta ışık halkası ve sivri tutamlar. 🧪 2D figür\'den 📷 Gerçekçi stile dönebilirsin.'],
       ['🙂 Yüz özellikleri', 'Oluştur → 📏 Görünüş: Face Shape, Eye Shape, Nose, Brows, Cheekbones, Chin, Hair Texture, Hairstyle. Profil kartında 🙂 Yüz ve 🎀 Saç modeli satırları var.'],
@@ -7949,12 +7975,21 @@
     const cc = f.of ? { ...c, outfit: { ...f.of, _bare: 1, shoe: f.of.shoe || (c.outfit || {}).shoe } } : c;
     return figShot(cc, { pose, frame: f.frame, scene: PH_SCENE[x.pl] || 'bedroom', size });
   }
+  // 🧪 lab için: kare hangi poz / kadraj / sahne / kıyafetle çiziliyor (figTph ile aynı seçim)
+  function figTphInfo(x) {
+    const f = (PH_LOOK[x.k] || PH_LOOK.kiyafet)(x.lv || 1), ps = [].concat(f.pose);
+    return `🧍 ${esc(ps[phHash(x.key || x.t || '') % ps.length])} · 🖼️ ${esc(f.frame)} · 🎨 ${esc(PH_SCENE[x.pl] || 'bedroom')}${f.of ? ' · 👗 ' + esc(Object.values(f.of).join(', ')) : ''}`;
+  }
   // gönderi görseli tembel üretilir: "fig:tph:<id>:<json>" src'si ekrana girince (phSwap) kareye çevrilir
   const figTphRef = (c, x) => x ? `fig:tph:${encodeURIComponent(c.id)}:${encodeURIComponent(JSON.stringify({ k: x.k, lv: x.lv, pl: x.pl, key: x.key, t: x.t }))}` : '';
+  // ⓘ anlatım metni: köşedeki butona basınca açılır (abs: resmin sağ üst köşesi, yoksa başlığın yanında)
+  const phDesc = d => String(d || '').replace(/([.!?])\s+/g, '$1\u0001').split('\u0001').map(s => `<span>${esc(s)}</span>`).join(' ');
+  const phInfo = (d, top) => d ? `<details class="tph-i"><summary style="${top != null ? `position:absolute;right:8px;top:${top}px;display:grid` : 'display:inline-grid;margin-left:6px;vertical-align:middle'};width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;place-items:center;cursor:pointer;list-style:none;font-size:14px;z-index:1">ⓘ</summary><p class="tph-d" style="margin:6px 0 0;font-size:.92em;opacity:.92;line-height:1.45">${phDesc(d)}</p></details>` : '';
   function phCard(x, title, c) {
     if (!document.getElementById('tphCss')) document.head.insertAdjacentHTML('beforeend', `<style id="tphCss">${PH_CSS}</style>`);
     const P = PT(), k = P.kinds[x.k] || {}, pl = P.places.find(p => p.id === x.pl) || {}, im = c ? figTph(c, x, figPx(300)) : '';
-    return `<div class="tph">${im ? `<img src="${im}" alt="" style="display:block;width:100%;border-radius:12px;margin-bottom:6px">` : ''}<div class="tph-ph"><span>${esc(k.ic || '📸')}</span><em>${'🔥'.repeat(x.lv || 1)}</em><small>📷 ${esc(pl.ic || '')} ${esc(pl.n || 'Fotoğraf')}</small></div><b class="tph-t">${esc(title || x.t)}</b><p class="tph-d">${String(x.d || '').replace(/([.!?])\s+/g, '$1\u0001').split('\u0001').map(s => `<span>${esc(s)}</span>`).join(' ')}</p></div>`;
+    if (im) return `<div class="tph" style="position:relative"><img src="${im}" alt="${esc(title || x.t)}" style="display:block;width:100%;border-radius:12px;margin-bottom:6px"><small style="display:block;opacity:.75;font-size:11px">📷 ${esc(pl.ic || '')} ${esc(pl.n || 'Fotoğraf')} · ${'🔥'.repeat(x.lv || 1)}</small><b class="tph-t">${esc(title || x.t)}</b>${phInfo(x.d, 8)}</div>`;
+    return `<div class="tph"><div class="tph-ph"><span>${esc(k.ic || '📸')}</span><em>${'🔥'.repeat(x.lv || 1)}</em><small>📷 ${esc(pl.ic || '')} ${esc(pl.n || 'Fotoğraf')}</small></div><b class="tph-t">${esc(title || x.t)}</b><p class="tph-d">${String(x.d || '').replace(/([.!?])\s+/g, '$1\u0001').split('\u0001').map(s => `<span>${esc(s)}</span>`).join(' ')}</p></div>`;
   }
   /* 🖼️ gönderinin "karede ne var" anlatımı (Stories.PHOTO_TXT, karaktere sabit): tür "ne yapıyorum" satırından (göğüs, kalça, duş…),
    * yoksa sabit rastgele; ilk (ücretsiz) gönderi 🔥, diğerleri 1–3. Satırda ayna geçiyorsa aynalı mekan */
@@ -7964,12 +7999,19 @@
     const ks = phKinds(phLow(act)), kind = ks.find(k => k !== 'ayna') || ks[0] || all[cmNum(c, key + 'k', all.length)], lv = free ? 1 : 1 + cmNum(c, key + 'lv', 3);
     return phMake(c, kind, lv, { seed: key, tag: ks.includes('ayna') && kind !== 'ayna' ? 'ayna' : '' }) || phMake(c, 'ayna', lv, { seed: key });
   }
-  const fnScnHtml = (x, c) => { const pl = PT().places.find(p => p.id === x.pl) || {}, im = c ? figTph(c, x, figPx(300)) : ''; return `${im ? `<img src="${im}" alt="" style="display:block;width:100%;border-radius:12px;margin:4px 0 6px">` : ''}<div class="fn-scn"><small>🖼️ ${esc(pl.ic || '')} ${esc(pl.n || '')} · ${'🔥'.repeat(x.lv || 1)}</small><b>${esc(x.t)}</b><p>${String(x.d || '').replace(/([.!?])\s+/g, '$1\u0001').split('\u0001').map(s => `<span>${esc(s)}</span>`).join(' ')}</p></div>`; };
+  const fnScnHtml = (x, c) => { const pl = PT().places.find(p => p.id === x.pl) || {}, im = c ? figTph(c, x, figPx(300)) : ''; return `<div style="position:relative">${im ? `<img src="${im}" alt="${esc(x.t)}" style="display:block;width:100%;border-radius:12px;margin:4px 0 6px">` : ''}<div class="fn-scn"><small>🖼️ ${esc(pl.ic || '')} ${esc(pl.n || '')} · ${'🔥'.repeat(x.lv || 1)}</small><b>${esc(x.t)}</b>${Stories.Fig ? phInfo(x.d, im ? 12 : null) : `<p>${phDesc(x.d)}</p>`}</div></div>`; };
+  // 📷 açık gönderi: görselin köşesinde ⓘ (📸 ne yapıyorum + anlatım), altında mekan · 🔥 + başlık; anlatım yoksa eski satır
+  function fnMediaInfo(p, media) {
+    const x = p.scn, act = p.act ? `<p class="fn-do">📸 ${esc(p.act)}</p>` : '';
+    if (!x || !Stories.Fig) return media + act + (x ? fnScnHtml(x) : '');
+    const pl = PT().places.find(q => q.id === x.pl) || {};
+    return `<div style="position:relative">${media}${phInfo([p.act ? '📸 ' + p.act : '', x.d].filter(Boolean).join(' '), 8)}</div><div style="margin:6px 2px 2px"><small style="display:block;opacity:.75;font-size:11px">🖼️ ${esc(pl.ic || '')} ${esc(pl.n || '')} · ${'🔥'.repeat(x.lv || 1)}</small><b>${esc(x.t)}</b></div>`;
+  }
   // 🖼️ satın alınan foto seti: her kare ayrı anlatım (aynı kare tekrar gelmez, kareler bitince dekor / beden değişerek)
   function fnSetView(c, x) {
     const seen = [], cards = [];
     for (let j = 0; j < x.pset.n; j++) { const ph = phMake(c, x.pset.kd, x.pset.lv, { seed: `${x.k}:${j}`, place: x.pset.pl, seen }); if (ph) { seen.push(ph.key); cards.push(ph); } }
-    sheet(`<div class="sheet-grip"></div><h3>${esc(x.name)}</h3>${FN_CSS}<div style="display:grid;gap:10px">${cards.map((ph, j) => `<div><small style="opacity:.7">📷 ${j + 1} / ${cards.length}</small>${fnScnHtml(ph, c)}</div>`).join('')}</div>`, 'light');
+    sheet(`<div class="sheet-grip"></div><h3>${esc(x.name)}</h3>${FN_CSS}<div style="display:grid;gap:10px">${cards.map((ph, j) => `<div><small style="opacity:.7">📷 ${j + 1} / ${cards.length}</small>${Stories.Fig ? fnMediaInfo({ scn: ph }, `<div class="fn-media"><img src="${figTph(c, ph, figPx(300))}" alt="${esc(ph.t)}"></div>`) : fnScnHtml(ph, c)}</div>`).join('')}</div>`, 'light');
   }
   /* 📷 gönderi listesi: en az 16–25 gönderi; fotoğraf azsa aynı kare farklı anlarla tekrar gelir (🔁), her 4. gönderi yazı (📝).
    * İlk gönderi ücretsiz. cmPicks / cmNum ile karaktere sabit (sayfa her açılışta aynı) */
@@ -8196,6 +8238,31 @@
   /* ▶ oynatıcı: fotoğraf yerine canlı figür animasyonu (karakterin kıyafeti, videoya sabit mekan sahnesi); her altyazı satırında poz değişir (yumuşak geçiş),
    * kamera boy ↔ bel üstü arasında yavaşça yaklaşır; duraklayınca animasyon da durur. Altyazı ~3 sn'de bir sonraki satıra geçer */
   const FN_VPOSE = ['dance', 'hair', 'hip', 'kiss', 'shy', 'selfie', 'smile', 'wave', 'dance', 'cross', 'chin', 'sit', 'twirl', 'blow', 'over', 'lean', 'heart', 'laugh', 'stretch', 'head', 'pinup', 'arch', 'tease', 'legup', 'bendkiss', 'three', 'threehair', 'back', 'backarch', 'sidearch', 'sidestand'];
+  const fnVScn = (c, x) => ['bedroom', 'bathroom', 'hotel', 'home', 'studio', 'club', 'spa'][cmNum(c, 'vsc' + x.k, 7)];
+  // 🎞️ video önizlemesi: listede küçük canlı kare (oynatıcıdaki sahne + pozlar, 2.4 sn'de bir poz), ekran dışındayken çizmez, ~15 fps
+  const fnVthHtml = x => `<span class="fn-vthw"><canvas class="fn-vth" data-fnvth="${esc(x.k)}"></canvas><i>▶ ${x.min}:00</i></span>`;
+  function fnVidAnim(cvs, c, x) {
+    const F = Stories.Fig; if (!F || !cvs || !c || !x) return;
+    const Lk = F.look(c), vscn = fnVScn(c, x), night = /^(club|hotel|bedroom)$/.test(vscn), o = cmNum(c, 'vpo' + x.k, FN_VPOSE.length);
+    const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let bg = null, bw = 0, bh = 0, t0 = performance.now(), lastD = -1e9, pi = 0, pose = FN_VPOSE[o], from = null, fromAt = 0;
+    const frame = now => {
+      if (!cvs.isConnected) return;
+      if (!still) requestAnimationFrame(frame);
+      if (now - lastD < 66) return;
+      const r = cvs.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > (window.innerHeight || 800) || !r.width) return;
+      lastD = now;
+      const t = (now - t0) / 1000, n = Math.floor(t / 2.4);
+      if (n !== pi) { pi = n; from = pose; fromAt = t; pose = FN_VPOSE[(o + n) % FN_VPOSE.length]; }
+      const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+      if (W !== bw || H !== bh) { cvs.width = bw = W; cvs.height = bh = H; bg = F.backdrop(vscn, W, H, night); }
+      const g = cvs.getContext('2d'), z = .55;
+      g.drawImage(bg, 0, 0);
+      F.draw(g, W / 2, H * (.97 + z * .9), H * (.9 + z * .95), { pose, from: from && { pose: from, k: (t - fromAt) / .6 }, t, look: Lk });
+    };
+    requestAnimationFrame(frame);
+  }
   function fnPlay(c, x) {
     const sc = fnVidScript(c, x), tot = x.min * 60, F = Stories.Fig;
     const el = document.createElement('div');
@@ -8207,19 +8274,30 @@
     const cvs = el.querySelector('.fn-vcv'), cap = el.querySelector('.fn-vpc'), bar = el.querySelector('.fn-vpb i'), num = el.querySelector('.fn-vpn'), pp = el.querySelector('[data-vk="0"]');
     let i = -1, on = true, done = false, tm;
     // 🎞️ animasyon durumu: poz (önceki pozdan geçiş), kamera yakınlığı z (0 boy · 1 bel üstü), video zamanı vt
-    const Lk = F && F.look(c), vscn = ['bedroom', 'bathroom', 'hotel', 'home', 'studio', 'club', 'spa'][cmNum(c, 'vsc' + x.k, 7)], night = /^(club|hotel|bedroom)$/.test(vscn);
+    const Lk = F && F.look(c), vscn = fnVScn(c, x), night = /^(club|hotel|bedroom)$/.test(vscn);
+    /* ⚡ akıcılık: kutu boyu ResizeObserver'dan (her karede ölçüm yok), alpha'sız bağlam, çizim süresine göre çözünürlük (q: yavaşsa düşer, hızlıysa çıkar),
+     * duraklatılmış + kamera / geçiş durmuşsa çizmez; poz geçişi 0.8 sn, kamera hafif salınır */
     let pose = 'smile', from = null, fromAt = 0, vt = 0, z = 0, zT = 0, last = performance.now(), bg = null, bw = 0, bh = 0;
+    let cw = 0, ch = 0, q = 1, ms = 0, qAt = 0, still = false;
+    const DPR = Math.min(2, window.devicePixelRatio || 1), g = cvs && cvs.getContext('2d', { alpha: false });
+    const fit = () => { const r = cvs.getBoundingClientRect(); cw = r.width; ch = r.height; still = false; };
+    if (cvs) { fit(); if (window.ResizeObserver) new ResizeObserver(fit).observe(cvs); else window.addEventListener('resize', fit); }
     const frame = now => {
       if (!el.isConnected || !cvs) return;
-      const dt = Math.min(.05, (now - last) / 1000); last = now;
-      if (on && !done) vt += dt;
-      const r = cvs.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width * dpr)), H = Math.max(1, Math.round(r.height * dpr));
-      if (W !== bw || H !== bh) { cvs.width = bw = W; cvs.height = bh = H; bg = F.backdrop(vscn, W, H, night); }
-      z += (zT - z) * Math.min(1, dt * 1.2);
-      const g = cvs.getContext('2d'), s = H * (.9 + z * .95), fy = H * (.97 + z * .9);
-      g.drawImage(bg, 0, 0);
-      F.draw(g, W / 2, fy, s, { pose, from: from && { pose: from, k: (vt - fromAt) / .6 }, t: vt, look: Lk });
       requestAnimationFrame(frame);
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      const run = on && !done, tk = from ? (vt - fromAt) / .8 : 1;
+      if (run) vt += dt;
+      z += (zT - z) * Math.min(1, dt * 1.6);
+      if (!run && tk >= 1 && Math.abs(zT - z) < .002 && still) return;
+      const W = Math.max(1, Math.round(cw * DPR * q)), H = Math.max(1, Math.round(ch * DPR * q));
+      if (W !== bw || H !== bh) { cvs.width = bw = W; cvs.height = bh = H; bg = F.backdrop(vscn, W, H, night); }
+      const t0 = performance.now(), s = H * (.9 + z * .95), fy = H * (.97 + z * .9), sw = Math.sin(vt * .35) * W * .012;
+      g.drawImage(bg, 0, 0);
+      F.draw(g, W / 2 + sw, fy, s, { pose, from: from && tk < 1 ? { pose: from, k: tk } : null, t: vt, look: Lk });
+      still = !run;
+      ms = ms ? ms * .9 + (performance.now() - t0) * .1 : performance.now() - t0;
+      if (now - qAt > 1500) { const nq = ms > 14 ? Math.max(.55, q - .15) : ms < 6 ? Math.min(1, q + .15) : q; if (nq !== q) { q = nq; qAt = now; } }
     };
     if (cvs && F) requestAnimationFrame(frame);
     const show = n => {
@@ -8271,7 +8349,9 @@
     + '.fn-vpb{height:6px;background:rgba(255,255,255,.2);cursor:pointer}.fn-vpk{display:flex;justify-content:center;gap:18px;padding:10px 0 0}'
     + '.fn-vpk button{width:46px;height:46px;border:0;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:20px;cursor:pointer}.fn-vpk button:active{background:rgba(255,255,255,.3)}'
     + '.fn-vpb i{display:block;width:0;height:100%;background:#00aff0;transition:width .4s}.fn-vpn{padding:8px 14px 16px;opacity:.7}'
-    + '@keyframes fnbl{50%{opacity:0}}@keyframes fnin{from{opacity:0;transform:translateY(6px)}}.fn-vl{margin:6px 0 0;padding-left:0;list-style:none}.fn-vl li{padding:3px 0}.fn-vl li small{display:block;opacity:.7}</style>';
+    + '@keyframes fnbl{50%{opacity:0}}@keyframes fnin{from{opacity:0;transform:translateY(6px)}}.fn-vl{margin:6px 0 0;padding-left:0;list-style:none}.fn-vl li{padding:3px 0}.fn-vl li small{display:block;opacity:.7}'
+    + '.fn-vthw{position:relative;flex:none;width:64px;height:64px;border-radius:12px;overflow:hidden;background:#123}.fn-vth{display:block;width:100%;height:100%;cursor:pointer}.fn-item:not(.own) .fn-vth{filter:blur(3px) brightness(.85)}'
+    + '.fn-vthw i{position:absolute;right:3px;bottom:3px;font-style:normal;font-size:10px;line-height:1;background:rgba(0,0,0,.6);color:#fff;border-radius:99px;padding:2px 5px;pointer-events:none}.fn-svic .fn-vthw{width:100%;height:100%;border-radius:0}</style>';
   // kostümü giydirip sohbete gider
   function fnWear(c, x, text) {
     c = cmAdopt(c, 'fn');
@@ -8333,14 +8413,14 @@
     const all = [...chars().map(x => ['c:' + x.id, x]), ...cmAll().slice(0, 40).map(x => ['a:' + x.id, x])];
     const cur = all.find(x => x[0] === lab.id) || all[0], c = cur && cur[1];
     const nShots = Object.values(P.shots).reduce((a, x) => a + x.length, 0);
-    const head = `<div class="page-pad narrow monia">${pageHero('fotodeney', '📸', 'Foto Deneyleri', [`${Object.keys(P.kinds).length} tür`, `${nShots} anlatımlı kare`, `${P.places.length} foto mekanı`], '', { back: '#/deneyler' })}${labNav('fotodeney')}`;
+    const head = `<div class="page-pad narrow monia">${pageHero('fotodeney', '📸', 'Foto Deneyleri', [`${Object.keys(P.kinds).length} tür`, `${nShots} çizimli kare`, `${P.places.length} foto mekanı`], '', { back: '#/deneyler' })}${labNav('fotodeney')}`;
     if (!c) { view.innerHTML = head + '<div class="about card">Henüz karakter yok.</div></div>'; return; }
     if (!document.getElementById('tphCss')) document.head.insertAdjacentHTML('beforeend', `<style id="tphCss">${PH_CSS}</style>`);
     const L = phLevel(c), lv = lab.lv || L.lv, tk = phTokens(c), det = lab.msg ? phDetect(lab.msg) : null;
     const chip = (on, attr, label) => `<button type="button" class="lab-chip${on ? ' on' : ''}" ${attr}>${label}</button>`;
     view.innerHTML = head + `
-      <div class="about card">Sohbette karakter resim yerine anlatımlı fotoğraf atar: başlık ("Kırmızı jartiyerli fotom"), mekanın dekoru (mutfak masası, salon kanepesi…), pozu ve bedeni (göğüs bedeni, kalça, saç, ten, çil / dövme / piercing). "Bana meme fotosu atar mısın?" yazınca, "senden bir sürpriz bekliyorum" deyince, iltifat edince (%35) ya da 🔥 Şehvet / Uyarılma 60+ iken kendiliğinden (%10) atar.</div>
-      <div class="about card">🔥 Seviye: 1 giyinik / iç çamaşırı, 2 açık, 3 çıplak. Puan = Samimiyet + Şehvet + Uyarılma/2 + Aşk/2; 😈 cesur kişilik +30, 🙈 utangaç −25, 💍 hotwife +20, sevişirken +60. 55+ → 2, 120+ → 3. İstediğin tür seviyesinden açıksa daha hafif bir kare atar ("Henüz o kadar değil…").</div>
+      <div class="about card">Sohbette karakter çizilmiş bir fotoğraf atar: kendi görünüşüyle (saç, ten, göğüs, kalça, boy), türe göre poz ve kadraj, mekana göre sahne. Altında mekan, 🔥 seviye ve başlık ("Kırmızı jartiyerli fotom"); köşedeki ⓘ anlatımı açar (dekor, poz, beden, çil / dövme / piercing). "Bana meme fotosu atar mısın?" yazınca, "senden bir sürpriz bekliyorum" deyince, iltifat edince (%35) ya da 🔥 Şehvet / Uyarılma 60+ iken kendiliğinden (%10) atar.</div>
+      <div class="about card">🔥 Seviye: 1 giyinik / iç çamaşırı, 2 açık, 3 çıplak. Puan = Samimiyet + Şehvet + Uyarılma/2 + Aşk/2; 😈 cesur kişilik +30, 🙈 utangaç −25, 💍 hotwife +20, sevişirken +60. 55+ → 2, 120+ → 3. İstediğin tür seviyesinden açıksa daha hafif bir kare atar ("Henüz o kadar değil…"). 🖼️ Çizimde açık seviyeler iç çamaşırı, bikini ya da bornozla örtülü; ayrıntı ⓘ anlatımında.</div>
       <div class="card"><div class="sec-title" style="margin-top:0">👤 Karakter</div>
         <div class="field"><select id="plSel">${all.map(([k, x]) => `<option value="${esc(k)}"${x === c ? ' selected' : ''}>${k[0] === 'a' ? '🫦 ' : '💬 '}${esc(x.name)}${x.age ? ', ' + esc(x.age) : ''}</option>`).join('')}</select></div>
         <div class="lab-chips" style="margin-top:8px"><span class="lab-chip">🎭 ${esc(PH_GRP[L.g])}</span><span class="lab-chip">🫂 ${L.v.sam}</span><span class="lab-chip">🔥 Şehvet ${L.v.seh}</span><span class="lab-chip">⚡ Uyarılma ${L.v.uya}</span><span class="lab-chip">❤️ ${L.v.ask}</span><span class="lab-chip">🧮 ${L.s} puan → ${'🔥'.repeat(L.lv)}</span></div>
@@ -8351,16 +8431,16 @@
         <div class="lab-chips" style="margin-top:6px">${Object.entries(PH_WHY).map(([k, v]) => chip(lab.why === k, `data-plw="${k}"`, v)).join('')}</div>
         <div class="field" style="margin-top:8px"><select id="plPl"><option value="">🎲 Mekan rastgele</option>${P.places.map(p => `<option value="${p.id}"${lab.pl === p.id ? ' selected' : ''}>${p.ic} ${esc(p.n)}</option>`).join('')}</select></div>
         <div class="row-btns" style="margin-top:8px"><button type="button" class="btn primary sm" id="plGo">📸 Çek</button><button type="button" class="btn ghost sm" id="plClr">🧹 Temizle</button></div>
-        <div style="display:grid;gap:10px;margin-top:10px">${lab.out.map(o => `<div class="me-hist" style="display:block"><small>${esc(PH_WHY[o.why] || '')} · 💬 ${esc(o.lead)}</small><div class="bubble" style="margin-top:6px;display:inline-block">${phCard(o.tph)}</div><small style="display:block;opacity:.7">↳ ${esc(o.tph.key)} · ${'🔥'.repeat(o.tph.lv)}</small></div>`).join('')}</div></div>
+        <div style="display:grid;gap:10px;margin-top:10px">${lab.out.map(o => `<div class="me-hist" style="display:block"><small>${esc(PH_WHY[o.why] || '')} · 💬 ${esc(o.lead)}</small><div class="bubble" style="margin-top:6px;display:inline-block">${phCard(o.tph, '', c)}</div><small style="display:block;opacity:.7">↳ ${esc(o.tph.key)} · ${'🔥'.repeat(o.tph.lv)} · ${figTphInfo(o.tph)}</small></div>`).join('')}</div></div>
       <div class="card"><div class="sec-title" style="margin-top:0">💬 Mesaj dene</div>
         <div class="field"><input id="plMsg" type="text" placeholder="Bana meme fotosu atar mısın?" value="${esc(lab.msg)}"></div>
         <div class="lab-chips" style="margin-top:6px">${['Bana meme fotosu atar mısın?', 'Senden bir sürpriz bekliyorum', 'Aynada sütyenli bir foto at', 'Çıplak fotoğrafını görmek istiyorum', 'Kalçanın fotosunu gönder', 'Çok güzelsin'].map(s => `<button type="button" class="lab-chip" data-plm="${esc(s)}">${esc(s)}</button>`).join('')}</div>
         ${lab.msg ? `<p class="about" style="margin-top:8px">${det ? `${esc(PH_WHY[det.why])}${det.kinds.length ? ` · tür: ${det.kinds.map(k => `${P.kinds[k].ic} ${esc(P.kinds[k].n)}`).join(', ')}` : ' · tür yok (kendisi seçer)'}${det.why === 'praise' ? ' · %35 şansla cevabından sonra' : ''}` : '🤷 Foto isteği değil; 🔥 Şehvet / Uyarılma 60+ ise %10 kendiliğinden'}</p>` : ''}</div>
       <div class="card"><div class="sec-title" style="margin-top:0">🧩 Türler ve kareler <small>· ${nShots}</small></div>
         ${Object.entries(P.kinds).map(([k, x]) => `<details><summary style="cursor:pointer"><b>${x.ic} ${esc(x.n)}</b> <small>· ${(P.shots[k] || []).length} kare${x.req ? ` · 📍 ${x.req === 'ayna' ? 'aynalı mekan' : 'ıslak mekan'}` : ''} · 🔎 ${esc(x.re.split('|').slice(0, 5).join(', '))}…</small></summary>
-          <ul>${(P.shots[k] || []).map(s => `<li>${'🔥'.repeat(s.lv)} <b>${esc(phFill(s.t, tk))}</b> · ${esc(phFill(s.d, tk))}</li>`).join('')}</ul></details>`).join('')}</div>
+          <ul>${(P.shots[k] || []).map((s, i) => `<li>${'🔥'.repeat(s.lv)} <b>${esc(phFill(s.t, tk))}</b> · ${esc(phFill(s.d, tk))} <button type="button" class="lab-chip" data-pls="${k}:${i}">🖼️ Çiz</button></li>`).join('')}</ul></details>`).join('')}</div>
       <div class="card"><div class="sec-title" style="margin-top:0">🏠 Mekanlar <small>· ${P.places.length}</small></div>
-        ${P.places.map(p => `<details><summary style="cursor:pointer"><b>${p.ic} ${esc(p.n)}</b> <small>· ${esc(p.at)}${(p.tags || []).length ? ' · ' + p.tags.map(t => ({ ayna: '🪞', su: '💧', dis: '👀' })[t]).join('') : ''}</small></summary><ul>${p.d.map(s => `<li>${esc(s)}</li>`).join('')}</ul></details>`).join('')}</div>
+        ${P.places.map(p => `<details><summary style="cursor:pointer"><b>${p.ic} ${esc(p.n)}</b> <small>· ${esc(p.at)}${(p.tags || []).length ? ' · ' + p.tags.map(t => ({ ayna: '🪞', su: '💧', dis: '👀' })[t]).join('') : ''} · 🎨 ${esc(PH_SCENE[p.id] || 'bedroom')}</small></summary><ul>${p.d.map(s => `<li>${esc(s)}</li>`).join('')}</ul></details>`).join('')}</div>
       <div class="card"><div class="sec-title" style="margin-top:0">💬 Fotoğraftan önceki mesajı</div>
         ${Object.entries(P.lead).map(([w, g]) => `<details><summary style="cursor:pointer"><b>${esc(PH_WHY[w] || w)}</b> <small>· ${Object.values(g).reduce((a, x) => a + x.length, 0)} mesaj</small></summary><ul>${Object.entries(g).map(([gk, xs]) => xs.map(s => `<li><small>${esc(PH_GRP[gk])}</small> ${esc(s)}</li>`).join('')).join('')}</ul></details>`).join('')}</div></div>`;
     $('#plSel').onchange = e => { lab.id = e.target.value; lab.out = []; renderPhotoLab(); };
@@ -8371,6 +8451,13 @@
     view.querySelectorAll('[data-plm]').forEach(b => b.onclick = () => { lab.msg = b.dataset.plm; renderPhotoLab(); });
     $('#plMsg').onchange = e => { lab.msg = e.target.value.trim(); renderPhotoLab(); };
     $('#plClr').onclick = () => { lab.out = []; renderPhotoLab(); };
+    view.querySelectorAll('[data-pls]').forEach(b => b.onclick = () => {
+      const [k, i] = b.dataset.pls.split(':'), s = P.shots[k][+i], pls = s.pl ? P.places.filter(p => s.pl.includes(p.id)) : P.places;
+      const pl = P.places.find(p => p.id === lab.pl && (!s.pl || s.pl.includes(p.id))) || pickOne(pls.length ? pls : P.places), t2 = phTokens(c, pl);
+      const ph = { k, lv: s.lv, key: k + ':' + i, pl: pl.id, t: phFill(s.t, t2), d: [phFill(pickOne(pl.d), t2), phFill(s.d, t2), ...phBodyAdd(c, k, t2)].join(' ') };
+      lab.out = [{ why: lab.why, lead: phLead(c, lab.why, L.g), tph: ph }, ...lab.out].slice(0, 6);
+      renderPhotoLab(); const g = $('#plGo'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
     $('#plGo').onclick = () => {
       const k = lab.k || phPickKind(c, lv, L.g), ph = phMake(c, k, lv, { place: lab.pl, seen: lab.out.map(o => o.tph.key) });
       if (!ph) { notify(`Bu türde ${lv}. seviyeye uyan kare yok`, '📸'); return; }
@@ -8450,14 +8537,14 @@
       <div class="fn-tabs"><button type="button" data-fnt="all" class="${tab === 'all' ? 'on' : ''}">Keşfet</button><button type="button" data-fnt="subs" class="${tab === 'subs' ? 'on' : ''}">Aboneliklerim · ${Object.keys(st.subs).length}</button><button type="button" data-fnt="saved" class="${tab === 'saved' ? 'on' : ''}">🔖 Kaydedilenler · ${st.saved.length}</button></div>
       ${sale && tab !== 'saved' ? `<div class="fn-sale">🎉 Hafta sonu kampanyası: abonelik ve özel içerik %${sale} indirimli</div>` : ''}
       ${tab === 'all' ? fnSugRow('⭐ Önerilenler', fnSuggest()) : ''}
-      ${tab === 'saved' ? (saved.length ? `<div class="fn-saved">${saved.map((x, i) => `<div class="fn-sv">${x.v ? `<button type="button" class="fn-svic" data-fnsvp="${i}">🎥<small>▶ İzle</small></button>` : x.p.u ? `<img src="${esc(x.p.u)}" alt="" loading="lazy" data-fnsvz="${i}" onerror="this.remove()">` : `<span class="fn-svic">📝</span>`}
+      ${tab === 'saved' ? (saved.length ? `<div class="fn-saved">${saved.map((x, i) => `<div class="fn-sv">${x.v ? `<button type="button" class="fn-svic" data-fnsvp="${i}">${Stories.Fig ? fnVthHtml(x.v) : '🎥<small>▶ İzle</small>'}</button>` : x.p.u ? `<img src="${esc(x.p.u)}" alt="" loading="lazy" data-fnsvz="${i}" onerror="this.remove()">` : `<span class="fn-svic">📝</span>`}
           <span><b>${esc(x.v ? x.v.name : x.p.txt || x.p.cap)}</b>${x.p && x.p.act ? `<small>📸 ${esc(x.p.act)}</small>` : ''}${x.v ? `<small>${esc(x.v.sub)}</small>` : ''}
           <a href="#/fans/${esc(x.c.id)}">${esc(x.c.name.split(' ')[0])} ›</a></span><button type="button" class="fn-save on" data-fnsvdel="${i}" aria-label="Kaldır" title="Kaldır">🔖</button></div>`).join('')}</div>`
         : '<div class="cm-empty">Henüz kaydettiğin bir şey yok<br><small>Gönderilerde ve videolarda 🔖 ile kaydet</small></div>')
       : tab === 'all' ? (feed.length ? `<div class="fn-posts fn-feed">${feed.map(({ c, p, sub }, i) => { const nm = esc((c.name || 'İsimsiz').split(' ')[0]), head = `<div class="fn-ph"><a href="#/fans/${esc(c.id)}">${avatar(c, 34)}</a><a href="#/fans/${esc(c.id)}"><b>${nm}</b></a>${cmVip(c) ? '<i class="fn-v">✔</i>' : ''}<small>${fnAgo(p.ago)}${p.txt ? ' · 📝' : ''}</small>${sub ? `<button type="button" class="fn-save${st.saved.some(x => x.rid === fnRid(c) && x.k === p.key) ? ' on' : ''}" data-fnfsave="${i}" aria-label="Kaydet" title="Kaydet">🔖</button>` : ''}</div>`;
           return p.txt ? `<article class="fn-post fn-txt">${head}${sub ? `<p class="fn-tx">${esc(p.txt)}</p>` : `<p class="fn-tx lk">${esc(p.txt.split(' ').slice(0, 3).join(' '))}… 🔒 <a href="#/fans/${esc(c.id)}"><small>Abone ol, oku</small></a></p>`}<small class="fn-likes">❤️ ${p.likes} · 💬 ${Math.round(p.likes / 6)}</small></article>`
-          : `<article class="fn-post">${head}<p>${esc(p.cap)}</p><div class="fn-media${sub ? '' : ' locked'}"><img src="${esc(p.u)}" alt="" loading="lazy" data-fnfz="${i}">${sub ? '' : '<span class="fn-lock">🔒<small>Abone ol, gör</small></span>'}</div>
-            ${p.act ? (sub ? `<p class="fn-do">📸 ${esc(p.act)}</p>` : `<p class="fn-do lk">📸 ${esc(p.act.split(' ').slice(0, 3).join(' '))}… 🔒</p>`) : ''}${p.scn && sub ? fnScnHtml(p.scn) : ''}
+          : `<article class="fn-post">${head}<p>${esc(p.cap)}</p>${sub ? fnMediaInfo(p, `<div class="fn-media"><img src="${esc(p.u)}" alt="" loading="lazy" data-fnfz="${i}"></div>`) : `<div class="fn-media locked"><img src="${esc(p.u)}" alt="" loading="lazy" data-fnfz="${i}"><span class="fn-lock">🔒<small>Abone ol, gör</small></span></div>
+            ${p.act ? `<p class="fn-do lk">📸 ${esc(p.act.split(' ').slice(0, 3).join(' '))}… 🔒</p>` : ''}`}
             <small class="fn-likes">❤️ ${p.likes} · 💬 ${Math.round(p.likes / 9)}</small></article>`; }).join('')}</div>`
         : '<div class="cm-empty">Henüz paylaşım yok</div>')
       : all.length ? `<div class="fn-list">${all.map((c, i) => { const w = fnWeek(c), sub = st.subs[fnRid(c)], nw = fnNew(c, st), ban = (c.album || [])[1] || c.photo; return `<a class="fn-card" href="#/fans/${c.id}" style="--i:${Math.min(i, 20)};--mtbg:${esc(grad(c))}">
@@ -8470,7 +8557,7 @@
     view.querySelectorAll('[data-fnt]').forEach(b => b.onclick = () => { ui.fnTab = b.dataset.fnt; renderFans(); });
     const pics = saved.filter(x => x.p && x.p.u);
     view.querySelectorAll('[data-fnsvz]').forEach(im => im.onclick = () => lightbox(pics.map(x => x.p.u), pics.indexOf(saved[+im.dataset.fnsvz])));
-    view.querySelectorAll('[data-fnsvp]').forEach(b => b.onclick = () => { const x = saved[+b.dataset.fnsvp]; fnPlay(x.c, x.v); });
+    view.querySelectorAll('[data-fnsvp]').forEach(b => { const x = saved[+b.dataset.fnsvp]; b.onclick = () => fnPlay(x.c, x.v); fnVidAnim(b.querySelector('.fn-vth'), x.c, x.v); });
     view.querySelectorAll('[data-fnsvdel]').forEach(b => b.onclick = () => { const x = saved[+b.dataset.fnsvdel]; fnToggleSave(x.c, x.k); renderFans(); });
     // 🫦 Keşfet akışı: kilitli karede üreticinin sayfasına git, açık kareler lightbox'ta
     const fpics = feed.filter(x => x.sub && x.p.u);
@@ -8521,11 +8608,11 @@
           ${sub || p.free ? `<p class="fn-tx">${esc(p.txt)}</p>` : `<p class="fn-tx lk">${esc(teaser(p.txt))} 🔒 <small>Abone ol, oku</small></p>`}
           <small class="fn-likes">❤️ ${p.likes} · 💬 ${Math.round(p.likes / 6)}${p.free && !sub ? ' · 🆓 ücretsiz' : ''}</small></article>`
         : `<article class="fn-post"><div class="fn-ph">${avatar(c, 34)}<b>${esc(first)}</b>${nw}<small>${fnAgo(p.ago)}${p.again ? ' · 🔁 aynı kare, başka an' : ''}</small>${sv}</div><p>${esc(p.cap)}</p>
-          <div class="fn-media${sub || p.free ? '' : ' locked'}"><img src="${esc(p.u)}" alt="" loading="lazy" data-fnz="${i}">${sub || p.free ? '' : lock}</div>
-          ${p.act ? (sub || p.free ? `<p class="fn-do">📸 ${esc(p.act)}</p>` : `<p class="fn-do lk">📸 ${esc(teaser(p.act))} 🔒</p>`) : ''}
-          ${p.scn ? (sub || p.free ? fnScnHtml(p.scn) : `<p class="fn-do lk">🖼️ ${esc(p.scn.t)} 🔒</p>`) : ''}
+          ${sub || p.free ? fnMediaInfo(p, `<div class="fn-media"><img src="${esc(p.u)}" alt="" loading="lazy" data-fnz="${i}"></div>`) : `<div class="fn-media locked"><img src="${esc(p.u)}" alt="" loading="lazy" data-fnz="${i}">${lock}</div>
+          ${p.act ? `<p class="fn-do lk">📸 ${esc(teaser(p.act))} 🔒</p>` : ''}
+          ${p.scn ? `<p class="fn-do lk">🖼️ ${esc(p.scn.t)} 🔒</p>` : ''}`}
           <small class="fn-likes">❤️ ${p.likes} · 💬 ${Math.round(p.likes / 9)}${p.free && !sub ? ' · 🆓 ücretsiz' : ''}</small></article>`; }).join('')}</div>`
-        : `<div class="fn-ppv">${items.map(x => { const own = bought.has(x.k); return `<div class="fn-item${own ? ' own' : ''}"><span class="fn-iic">${x.ic}</span><span class="fn-in"><b>${esc(x.name)}</b><small>${esc(x.sub)}</small>
+        : `<div class="fn-ppv">${items.map(x => { const own = bought.has(x.k); return `<div class="fn-item${own ? ' own' : ''}">${x.ev && Stories.Fig ? fnVthHtml(x) : `<span class="fn-iic">${x.ic}</span>`}<span class="fn-in"><b>${esc(x.name)}</b><small>${esc(x.sub)}</small>
           ${own && x.ev ? (sc => `<em>“${esc((sc[3] || sc[0]).line)}…” · 🎞️ ${sc.length} sahne</em>`)(fnVidScript(c, x)) : ''}${own && x.cos ? '<em>👗 Gardırobunda · sohbette giyebilir</em>' : ''}${own && x.pset ? '<em>🖼️ Dokun, kareleri tek tek gör</em>' : ''}</span>
           ${own ? (x.chat ? `<button type="button" class="btn primary sm" data-fnbuy="${esc(x.k)}">Başlat</button>` : x.cos ? `<button type="button" class="btn primary sm" data-fnbuy="${esc(x.k)}">Giydir</button>` : x.ev ? `${saveBtn(x.k)}<button type="button" class="btn ghost sm" data-fnbuy="${esc(x.k)}">▶ İzle</button>` : x.pset ? `<button type="button" class="btn ghost sm" data-fnbuy="${esc(x.k)}">🖼️ Bak</button>` : '<span class="fn-ok">✓</span>')
             : `<button type="button" class="btn ghost sm fn-buy" data-fnbuy="${esc(x.k)}">${x.price} ₺</button>`}</div>`; }).join('')}</div>`}
@@ -8560,6 +8647,7 @@
       const open = posts.filter(q => q.u && (sub || q.free));
       lightbox(open.map(q => q.u), open.indexOf(p));
     });
+    view.querySelectorAll('[data-fnvth]').forEach(cv => { fnVidAnim(cv, c, items.find(i => i.k === cv.dataset.fnvth)); cv.onclick = () => { const b = cv.closest('.fn-item').querySelector('[data-fnbuy]'); if (b) b.click(); }; });
     view.querySelectorAll('[data-fnbuy]').forEach(b => b.onclick = () => {
       const x = items.find(i => i.k === b.dataset.fnbuy), s = fnState(), l = s.bought[rid] = s.bought[rid] || [];
       if (!x) return;
@@ -31861,10 +31949,10 @@
     const rows = nbRules(i).map(r => `<tr><td><b>${esc(r.name || r.id)}</b></td><td>${esc(r.note || '—')}</td><td>${(r.reply || []).slice(0, 2).map(s => `"${esc(s)}"`).join('<br>')}</td><td>${esc((r.traits || []).join(', ') || '—')}</td></tr>`);
     return `${NB_CH[i][4]}<table class="bk-t"><tr><th>Konu</th><th>Hangi cevabından sonra</th><th>Örnek</th><th>Kişilik</th></tr>${rows.join('')}</table>`;
   };
-  BOOKS.push({ id: 'foto', icon: '📸', title: 'Foto Kitapçığı', sub: 'sohbette resim yerine anlatımlı fotoğraflar: iste, sürpriz bekle, iltifat et', chips: ['kitapçık', '🤖 bot modu', '🧪 deney'], chapters: [
-    { icon: '📖', title: 'Metin fotoğraf nedir?', sub: 'ne zaman atar', get body() {
+  BOOKS.push({ id: 'foto', icon: '📸', title: 'Foto Kitapçığı', sub: 'sohbette çizilmiş fotoğraflar: iste, sürpriz bekle, iltifat et; anlatımı ⓘ', chips: ['kitapçık', '🤖 bot modu', '🧪 deney'], chapters: [
+    { icon: '📖', title: 'Çizimli fotoğraf nedir?', sub: 'ne zaman atar', get body() {
       const P = PT();
-      return `<p>Sohbette karakter sana resim yerine <b>anlatımlı bir fotoğraf</b> atar, tıpkı CarmenFans'taki satırlar gibi. Önce bir mesaj yazar ("Tamam, ama sadece senin için 😏"), sonra fotoğraf kartı gelir: başlık ("Kırmızı jartiyerli fotom", "Aynada sütyenimle poz verdim"), mekanın dekoru, pozu ve bedeni.</p>
+      return `<p>Sohbette karakter sana <b>çizilmiş bir fotoğraf</b> atar, tıpkı CarmenFans gönderileri gibi. Önce bir mesaj yazar ("Tamam, ama sadece senin için 😏"), sonra fotoğraf kartı gelir: kendi görünüşüyle çizilmiş kare, altında mekan · 🔥 seviye ve başlık ("Kırmızı jartiyerli fotom", "Aynada sütyenimle poz verdim"). Köşedeki <b>ⓘ</b> anlatımı açar: mekanın dekoru, pozu ve bedeni.</p>
         <table class="bk-t"><tr><th>Ne olunca</th><th>Örnek</th><th>Ne olur</th></tr>
         <tr><td>🙏 İstersen</td><td>"Bana meme fotosu atar mısın?", "aynada bir selfie at", "kalçanın fotosunu gönder"</td><td>Her zaman atar; istediğin tür seviyesinden açıksa daha hafif bir kare ("Henüz o kadar değil…")</td></tr>
         <tr><td>🎁 Sürpriz</td><td>"Senden bir sürpriz bekliyorum", "beni şaşırt"</td><td>Türü kendisi seçer: cesur kişilik açık türleri, utangaç yumuşak türleri sever</td></tr>
@@ -31877,11 +31965,18 @@
       <table class="bk-t"><tr><th>Katkı</th><th>Puan</th></tr><tr><td>🫂 Samimiyet</td><td>tamamı</td></tr><tr><td>🔥 Şehvet</td><td>tamamı</td></tr><tr><td>⚡ Uyarılma</td><td>yarısı</td></tr><tr><td>❤️ Aşk</td><td>yarısı</td></tr>
       <tr><td>😈 Cesur kişilik (Flörtöz, Özgüvenli, Kibirli, Asi, Manipülatif, Şımarık)</td><td>+30</td></tr><tr><td>🙈 Utangaç kişilik (Utangaç, Gergin, Güvensiz, Çocuksu)</td><td>−25</td></tr><tr><td>💍 Hotwife</td><td>+20</td></tr><tr><td>🛏️ Sevişirken</td><td>+60</td></tr></table>
       <p>55 puan ve üstü 🔥🔥, 120 ve üstü 🔥🔥🔥. Yani ona iltifat ettikçe, yakınlaştıkça ve azdıkça fotoğraflar da açılır.</p>` },
+    { icon: '🖼️', title: 'Çizim ve ⓘ anlatım', sub: 'poz, kadraj, sahne', get body() {
+      const P = PT(), FR = { head: '🙂 yüz', half: '👚 bel üstü', full: '🧍 boy' };
+      return `<p>Her kare karakterin kendi görünüşüyle çizilir: saçı, teni, göğüs ve kalça bedeni, boyu, kıyafeti. Fotoğrafın türü pozu ve kadrajı, mekanı da arka plandaki sahneyi seçer. Aynı kare her açılışta aynı çizilir.</p>
+        <table class="bk-t"><tr><th>Tür</th><th>Kadraj</th><th>Poz</th></tr>${Object.entries(P.kinds).map(([k, x]) => { const f = (PH_LOOK[k] || PH_LOOK.kiyafet)(3); return `<tr><td>${x.ic} ${esc(x.n)}</td><td>${FR[f.frame] || esc(f.frame)}</td><td>${[].concat(f.pose).length} poz</td></tr>`; }).join('')}</table>
+        <p>🔥🔥 ve 🔥🔥🔥 kareler çizimde iç çamaşırı, bikini ya da bornozla örtülüdür; açık kısmını ⓘ anlatımı söyler. Köşedeki <b>ⓘ</b>'ye dokununca anlatım kartın altında açılır, tekrar dokununca kapanır. 🫦 CarmenFans gönderileri ve foto setleri de aynı: çizim, mekan · 🔥, başlık ve ⓘ'de "📸 ne yapıyorum" satırıyla anlatım.</p>
+        <p>🧪 <a href="#/fotodeney">Foto Deneyleri</a>'nde her karenin yanındaki 🖼️ Çiz ile o kareyi çizdirebilir, altındaki satırda poz / kadraj / sahne / kıyafeti görebilirsin.</p>`;
+    } },
     { icon: '🏠', title: 'Mekanlar ve beden', sub: 'mutfak masası, salon kanepesi…', get body() {
       const P = PT();
-      return `<p>Her fotoğrafın bir mekanı ve dekoru var. Aynalı türler aynalı mekanlarda, duş ve küvet ıslak mekanlarda çekilir.</p>
-        <table class="bk-t"><tr><th>Mekan</th><th>Dekor</th></tr>${P.places.map(p => `<tr><td>${p.ic} ${esc(p.n)}</td><td>${esc(p.d[0])}</td></tr>`).join('')}</table>
-        <p>🧬 Anlatım bedenine göre değişir: göğüs bedeni (ör. "85D göğüslerimi gösterdiğim ayna karşısında fotom"), büyük / küçük göğüs ve kalça cümleleri, boy, saç rengi, ten ve çil, dövme, piercing gibi işaretler. Değerler profil kartıyla aynıdır.</p>`;
+      return `<p>Her fotoğrafın bir mekanı ve dekoru var; çizimde mekan bir sahneye döner (🎨). Aynalı türler aynalı mekanlarda, duş ve küvet ıslak mekanlarda çekilir.</p>
+        <table class="bk-t"><tr><th>Mekan</th><th>🎨 Sahne</th><th>Dekor</th></tr>${P.places.map(p => `<tr><td>${p.ic} ${esc(p.n)}</td><td>${esc(PH_SCENE[p.id] || 'bedroom')}</td><td>${esc(p.d[0])}</td></tr>`).join('')}</table>
+        <p>🧬 ⓘ anlatımı bedenine göre değişir: göğüs bedeni (ör. "85D göğüslerimi gösterdiğim ayna karşısında fotom"), büyük / küçük göğüs ve kalça cümleleri, boy, saç rengi, ten ve çil, dövme, piercing gibi işaretler. Değerler profil kartıyla aynıdır.</p>`;
     } }
   ] });
   BOOKS.push({ id: 'neden', icon: '❔', title: 'Neden? Kitapçığı', sub: 'cevabına "neden?" dersen nedenini anlatır', chips: ['kitapçık', '🤖 bot modu'], chapters: [
@@ -38115,7 +38210,7 @@
             Object.assign(v, fr.v);
             const ph = g.ph && fr.log.length && lfPhMake(k, g, v), LD = LF().CHG_PH_LEAD || {};
             fxh = `<p style="margin:4px 0">✨ <b>${fr.log.length ? esc(fr.log.join(' · ')) : 'değişen yok (zaten öyle)'}</b></p>
-              ${ph ? `<p style="margin:4px 0">📸 ${esc(pickOne([...(LD[phPers(k)] || []), ...(LD.def || [])]))}</p>${phCard(ph)}` : ''}`;
+              ${ph ? `<p style="margin:4px 0">📸 ${esc(pickOne([...(LD[phPers(k)] || []), ...(LD.def || [])]))}</p>${phCard(ph, '', k)}` : ''}`;
           }
           const tq = st.vote && tn ? tn.q.map(s => lfFill(s, { q: st.ask[0] })) : st.ask ? [st.ask[0]] : [];
           rows.push(`<div style="padding:8px 0;border-top:1px solid var(--line)"><b>${i + 1}. adım</b>${st.say.map(s => `<p style="margin:4px 0">💗 ${fl(s)}</p>`).join('')}
@@ -39479,11 +39574,28 @@
     }
     return s ? { photo: photoUrl(s, s.profile), album: [s.profile, ...(s.photos || [])].filter(Boolean).slice(0, 8).map(f => photoUrl(s, f)) } : { photo: '', album: [] };
   }
+  // 🧍 hikâye karakterinin sabit görünüşü (story.js look): look trait'leri her açılışta zorlanır (aynı gruptaki başka değer silinir, diğer trait'ler kalır);
+  // renk + kıyafet look değişince (c.hkLook imzası) yeniden yazılır
+  function hkLook(c, C) {
+    const L = C && C.look;
+    if (!c || !L) return false;
+    const grp = t => (/^([^:]+):/.exec(t) || [])[1], gs = new Set(L.traits.map(grp).filter(Boolean));
+    const tr = (c.traits || []).filter(t => !gs.has(grp(t)) && !L.traits.includes(t)).concat(L.traits);
+    let ch = tr.length !== (c.traits || []).length || tr.some((t, i) => t !== c.traits[i]);
+    if (ch) c.traits = tr;
+    const sig = JSON.stringify([L.colors, L.outfit]);
+    if (c.hkLook !== sig) { if (L.colors) c.colors = L.colors.slice(); if (L.outfit) c.outfit = { ...L.outfit }; c.hkLook = sig; ch = true; }
+    return ch;
+  }
+  function hkSync() {
+    const D = HK().CHARS;
+    if (chars().filter(c => c.story && hkLook(c, D[c.story])).length) save();
+  }
   // 👤 hikâye karakteri = gerçek karakter (Rehber'de, şehirde, profilde); ilk sahnede oluşur
   function hkChar(id) {
     const st = hkSt(), C = HK().CHARS[id];
     let c = st.ids[id] && byId(st.ids[id]);
-    if (c) return c;
+    if (c) { if (hkLook(c, C)) save(); return c; }
     c = chars().find(x => x.story === id);
     if (!c && C) {
       const P = hkPic(id);
@@ -39491,7 +39603,7 @@
         photo: P.photo, album: P.album, mod: 'amor', set: st.pics[id] || '', story: id, src: 'hikaye', created: Date.now() });
       chars().push(c);
     }
-    if (c) { st.ids[id] = c.id; save(); }
+    if (c) { hkLook(c, C); st.ids[id] = c.id; save(); }
     return c;
   }
   // 💬 sahnenin sohbeti: tek kişi → onun 📜 Hikâye sohbeti, 2+ → hikâye grubu
@@ -39816,6 +39928,7 @@
   initLock();
   dedupeAuto();
   fixStory3();
+  hkSync();
   c3LoadScenes();
   // 🔞 kayıtlı / içe aktarılan karakterlerde de alt sınır 18
   { const young = chars().filter(c => c.age && +c.age < 18); young.forEach(c => { c.age = '18'; }); if (young.length) save(); }
