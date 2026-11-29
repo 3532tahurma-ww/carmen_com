@@ -622,6 +622,7 @@
     const t = r.name === 'chat' ? threadById(r.id) : null;
     const c = t ? (t.group ? null : byId(t.charId)) : r.id ? byId(r.id) : null;
     ui.chatKeys = null;
+    ui.siteNavSwap = null;
     view.onclick = null;
     view.onchange = null;
     const full = ['p', 'chat'].includes(r.name) || (r.name === 'create' && r.id);
@@ -5867,6 +5868,7 @@
       { k: 'conf', href: '#/itiraf', ic: '🎭', logo: 'Confess<i>ly</i>', url: 'confessly.com', desc: 'İsimsiz aldatma itirafları: kocası maç izlerken üst katta, düğünden önceki gece, balayında spa\'da… Kadın da erkek de yazar.', chips: [`${CF_POOL.length} itiraf`, '🔥😂😳'] },
       { k: 'cr', href: '#/creative', ic: '✨', logo: 'Carmen<i>Creative</i>', url: 'carmencreative.com', desc: 'Yeni pozisyon ve olay üret: her olayın mekan, tempo, rol, açı… türevleri, yepyeni fikirler ve 🎲 fikir makinesi. Beğendiğini Monia\'ya ekle.', chips: [`${CR_IDEAS.length} yeni fikir`, `🔬 ${CR_LENS.length + 1} mercek`] },
       { k: 'ch', href: '#/choise', ic: '👑', logo: 'Carmen<i>Choise</i>', url: 'carmenchoise.com', desc: '4, 8, 16 ya da 32 kız: her turda ikisi seni ikna etmeye çalışır, teklifler yağdırır. Birini tercih et, onayla; diğeri elenir. Kazananla sohbet başlar.', chips: [`👥 ${cmAll().length} aday`, ui.ch ? (ui.ch.champ ? '🏆 şampiyon belli' : `🏆 ${chRoundName(ui.ch.q.length + 2 * ui.ch.win.length)}`) : '⚔️ eleme turnuvası'] },
+      { k: 'studio', href: '#/figur', ic: '🧍', logo: 'Carmen<i>Studio</i>', url: 'carmenstudio.com', desc: '2D figür stüdyosu: karakterlerini çizilmiş figür olarak gör; poz, ifade, kıyafet ve çizim stilini alttaki butonlarla değiştir, kendi karakterini oluştur, profil portresini seç.', chips: [`🧍 ${Stories.Fig ? new Set([...Stories.Fig.POSES, ...Stories.Fig.PORTRAIT]).size : 0} poz`, '🎌 anime'] },
       { k: 'events', href: '#/events', ic: '🎓', logo: 'Carmen<i>Events</i>', url: 'carmenevents.com', desc: 'Olaylar okulu: bütün olaylar kategorilere göre ders ders anlatılır. Her kategorinin bir hocası var; ne olduğunu, nasıl tetiklendiğini ve sonunda ne olduğunu öğretir, istersen pratiği onunla yaparsın.', chips: [`📚 ${allEvents().length} olay`, `👩‍🏫 ${Math.min(EVN_N, cmAll().length)} hoca`] },
       { k: 'news', href: '#/news', ic: '📰', logo: 'Carmen<i>News</i>', url: 'carmennews.com', desc: 'Lia\'nın gazetesi: her yeni sürümün haberi burada. Başlık kartlarından birine tıkla, haberin uzun anlatımını oku; her haber ilgili siteye, sahneye ya da kitap bölümüne götürür. Haber, yeni, güncelleme, gazete.', chips: [`📰 ${HOME_NEWS.length} haber`, newsUnseen() ? `🆕 ${newsUnseen()} yeni` : '✅ hepsi okundu'] },
       { k: 'doodle', href: '#/doodle', ic: '🎨', logo: 'Doodle<i>Booble</i>', url: 'doodlebooble.com', desc: 'Booble\'ın özel gün logoları tek sayfada: bugünün doodle\'ı, sıradaki için geri sayım ve ay ay doodle takvimi. Her doodle ilgili siteye ya da yeni olaylara götürür.', chips: [`🎨 ${BB_DOODLES.length} doodle`, bbDoodle() ? '🟢 bugün yayında' : '🗓️ takvim'] },
@@ -5877,6 +5879,8 @@
   const EDIT_SITES = [];
   // 🧭 sitedeyken alt butonlar: 🔍 Booble + sitenin kendi butonları [ic, ad, href, ui yaması] + 💬 Mesaj (listede olmayan site: site girişi + 🏠)
   const SITE_NAV = {
+    // 🧍 Carmen Studio: butonlar sayfayı yeniden kurmaz, yalnız paneli değiştirir (ui.siteNavSwap)
+    figur: [['🧍', 'Poz', '#/figur', { figT: '' }], ['😊', 'İfade', '#/figur', { figT: 'ex' }], ['👗', 'Görünüm', '#/figur', { figT: 'look' }], ['✏️', 'Oluştur', '#/figur', { figT: 'yap' }], ['📸', 'Portre', '#/figur', { figT: 'port' }], ['🚶', 'Sokak', '#/figur', { figT: 'sokak' }]],
     carmen: [['🌹', 'İlanlar', '#/carmen', { cmF: '' }], ['⭐', 'Yorumlar', '#/carmen/x-yorum'], ['📊', 'Karşılaştır', '#/carmen/x-kars'], ['🏷️', 'Ajanslar', '#/carmen/x-ajans'], ['💬', 'Mesajlar', '#/carmen/x-mesaj']],
     gothic: [['🦇', 'İlanlar', '#/gothic', { gtF: '' }], ['🌕', 'Bu gece', '#/gothic/x-ay'], ['🕯️', 'Ritüel', '#/gothic/x-rituel'], ['💬', 'Mesajlar', '#/gothic/x-mesaj']],
     tinder: [['🔥', 'Kaydır', '#/tinder'], ['💬', 'Mesajlar', '#/tinder/x-mesaj']],
@@ -5918,7 +5922,7 @@
         if (!a) return;
         const p = (ui.siteNav || [])[+a.dataset.sn];
         if (p && p[3]) Object.assign(ui, p[3]);
-        if (location.hash === a.getAttribute('href')) { e.preventDefault(); render(); }
+        if (location.hash === a.getAttribute('href')) { e.preventDefault(); if (ui.siteNavSwap) ui.siteNavSwap(); else render(); }
       });
       // sayfa içi sekmeler (data-cmf vb.) render() çağırmadan çizer: aktif butonu tıklamadan sonra yenile
       document.addEventListener('click', () => setTimeout(siteNavMark, 0));
@@ -24410,7 +24414,7 @@
     farm: ['#8bc34a', '#ffeb3b', '#0d1406'], massage: ['#26a69a', '#b2dfdb', '#06140f'], secret: ['#00e676', '#1de9b6', '#04120a'], amor: ['#ff4f81', '#ffb3c6', '#1a0710'],
     clinic: ['#29b6f6', '#b3e5fc', '#05131c'], conf: ['#ab47bc', '#ce93d8', '#12071a'], cr: ['#ff6f00', '#ffca28', '#1a0d00'], ch: ['#ffd54f', '#ff8a65', '#1a1006'],
     events: ['#5c6bc0', '#ef5350', '#0b0d1c'], news: ['#212121', '#8d6e63', '#f5f1e8', '#5d4037'], doodle: ['#4285f4', '#ea4335', '#ffffff', '#5f6368'], guide: ['#00897b', '#4db6ac', '#061412'],
-    play: ['#7c4dff', '#00e5ff', '#0a0618'], mag: ['#d4af37', '#e0607e', '#140609'], deephug: ['#ffb020', '#ff5d8f', '#140b16'], station: ['#66c0f4', '#75b022', '#171a21'], booble: ['#4285f4', '#34a853', '#ffffff', '#5f6368'], halloween: ['#ff6d00', '#8e24aa', '#0d0610']
+    play: ['#7c4dff', '#00e5ff', '#0a0618'], mag: ['#d4af37', '#e0607e', '#140609'], deephug: ['#ffb020', '#ff5d8f', '#140b16'], station: ['#66c0f4', '#75b022', '#171a21'], booble: ['#4285f4', '#34a853', '#ffffff', '#5f6368'], studio: ['#ff5fa2', '#8c7bff', '#120a1e'], halloween: ['#ff6d00', '#8e24aa', '#0d0610']
   };
   function splashBrand(site) {
     const sp = $('#splash'), lg = sp && sp.querySelector('.logo');
@@ -35031,37 +35035,113 @@
       ['Hug Count', 'Başım göğsünde, sayıyorum. Sen bugün kaç kere sarıldığını hatırlarsan her birine bir öpücük, Hug Count olur.'],
       ['Fall Asleep Hugging', 'Sarılıyoruz, gözlerim kapanıyor. Sen bırakmazsan sarılı uyuyakalırız, Fall Asleep Hugging olur.']]]
   ];
-  // 🖼️ Tur 46 uzuv sürtme: basit pozisyon çizimleri (h baş · l uzuv · z sürtünme yeri, viewBox 160×100); bitişler pozisyonunun çizimini kullanır
-  const LIMB_FIG = {
-    'Prayer Palms': ['h 70 14|l 70 22 70 56|l 70 56 70 78 46 80|l 70 30 82 40 92 32|z 92 32 6', 'Dizüstü dik, avuçlar göğsünün önünde birleşik'],
-    'Finger Lace Tunnel': ['h 70 14|l 70 22 70 56|l 70 56 70 78 46 80|l 70 30 82 40 92 33|z 92 33 7', 'Parmaklar kenetli, avuç içleri tünel'],
-    'Endless Tunnel': ['h 70 14|l 70 22 70 56|l 70 56 70 78 46 80|l 70 30 84 42 94 30|l 70 32 84 46 94 40|z 94 35 8', 'İki el üst üste, sırayla'],
-    'Finger Ring': ['h 70 14|l 70 22 70 56|l 70 56 70 78 46 80|l 70 30 82 42 94 38|z 95 38 4', 'Başparmak ve işaret parmağından halka'],
-    'Inner Wrist Glide': ['h 70 14|l 70 22 70 56|l 70 56 70 78 46 80|l 70 30 86 44 104 44|z 96 44 5', 'Kol öne uzanmış, bileğin içi yukarıda'],
-    'Forearm Belly Press': ['h 16 60|l 24 62 82 62|l 82 62 142 62|l 82 64 142 70|l 30 58 46 50 70 56|z 62 57 6', 'Sırtüstü, ön kol karnın üstünde'],
-    'Shoulder Blade Squeeze': ['h 16 64|l 24 64 82 64|l 82 64 142 66|l 32 60 50 44 72 50|z 38 58 6', 'Yüzüstü, kollar geride, kürek kemikleri sıkılı'],
-    'Spine Valley Arch': ['h 22 62|l 30 62 58 54 92 42|l 92 42 98 80 130 82|l 34 62 38 82|z 52 54 6|z 76 47 6', 'Dizüstü öne eğik, sırt çukur'],
-    'Upper Arm Hug': ['h 16 56|l 24 58 82 60|l 82 60 142 62|l 82 62 140 68|l 30 54 62 58|z 46 58 6', 'Yan yatar, üst kol gövdeye kapalı'],
-    'Collarbone Hollow': ['h 16 60|l 24 62 82 62|l 82 62 142 62|l 82 64 142 70|l 30 60 70 66|z 30 56 5', 'Sırtüstü, omuz hafif kalkık'],
-    'Neck Crook': ['h 78 18|l 70 26 70 60|l 70 60 100 60 102 86|l 70 32 82 50|z 75 25 5', 'Oturur, baş omza eğik'],
-    'Chin Tuck': ['h 76 20|l 70 26 70 56|l 70 56 70 78 46 80|l 70 32 80 46|z 76 28 5', 'Dizüstü, çene göğse bastırılmış'],
-    'Jaw Line Glide': ['h 70 14|l 70 22 70 56|l 70 56 70 78 46 80|l 70 30 78 48|z 75 19 4', 'Baş yana dönük, çene hattı'],
-    'Hip Crease': ['h 16 56|l 24 58 82 60|l 82 62 142 66|l 82 58 140 48|l 30 54 60 60|z 84 60 6', 'Yan yatar, üst bacak hafif kalkık'],
-    'Lap Fold': ['h 94 28|l 88 36 72 64|l 72 64 106 64 108 92|l 86 40 102 54|z 80 62 7', 'Oturur, öne eğik; karın ile uyluk kıvrımı'],
-    'Heel Seat': ['h 66 26|l 66 34 66 66|l 66 66 98 70|l 98 74 66 76|l 66 40 80 56|z 66 72 6', 'Dizüstü, topuklarının üstüne oturmuş'],
-    'Calf Cross': ['h 16 64|l 24 64 82 64|l 82 64 112 66 128 36|l 82 66 112 68 120 34|l 30 64 52 72|z 120 50 7', 'Yüzüstü, dizler bükük, baldırlar çapraz'],
-    'Shin Press': ['h 16 60|l 24 62 74 62|l 74 62 64 36 88 24|l 74 64 68 38 92 28|z 72 34 6', 'Sırtüstü, dizler göğüste, bacaklar bitişik'],
-    'Neck To Collarbone': ['h 78 18|l 70 26 70 60|l 70 60 100 60 102 86|l 70 32 82 50|z 75 25 5|z 71 32 5', 'Boyun kıvrımından köprücük çukuruna'],
-    'Palms To Lap': ['h 94 28|l 88 36 72 64|l 72 64 106 64 108 92|l 86 40 102 54|z 102 54 5|z 80 62 7', 'Önce avuçlar, sonra kucak kıvrımı'],
-    'Arm To Spine': ['h 16 64|l 24 64 82 64|l 82 64 142 66|l 30 62 60 68|z 44 64 5|z 64 60 5', 'Kol arasından sırta, omurga boyunca'],
-    'Whole Body Map': ['h 80 12|l 80 20 80 56|l 80 56 74 94|l 80 56 86 94|l 80 26 70 50|l 80 26 90 50|z 70 50 4|z 80 21 4|z 83 58 4|z 75 80 4', 'Bilek, boyun, kasık çizgisi, baldır']
+  // 🖼️ Tur 46–47 pozisyon çizimleri. Dil: P poz (LIMB_POSE) · h baş · b gövde · l uzuv (onun) · Q tür x y yön → senin figürün (st ayakta / kn dizüstü / sit oturur / ly yatar; x y = kalça) · y senin ek uzvun · z x y r temas yeri · a x1 y1 x2 y2 hareket oku · g y zemin · s eşya çizgisi. viewBox otomatik. f[2] 't' = temas (penetrasyon), yoksa sürtünme; bitişler pozisyonunun çizimini kullanır
+  const LIMB_POSE = {
+    kneel: 'g 82|h 70 14|b 70 22 70 56|l 70 56 70 78 46 80',
+    supine: 'g 74|h 16 60|b 24 62 82 62|l 82 62 142 62|l 82 64 142 70',
+    prone: 'g 72|h 16 64|b 24 64 82 64',
+    side: 'g 74|h 16 56|b 24 58 82 60',
+    sit: 'g 90|s 58 65 98 65|h 78 18|b 70 26 70 60|l 70 60 100 60 102 86',
+    fold: 'g 96|s 60 69 104 69|h 94 28|b 88 36 72 64|l 72 64 106 64 108 92',
+    stand: 'g 96|h 80 12|b 80 20 80 56|l 80 56 74 94|l 80 56 86 94',
+    koala: 'g 96|Q st 78 56 1|h 94 16|b 94 23 90 50|l 90 50 72 58 66 70|l 94 28 80 26 74 30|z 84 54 5|a 104 44 104 62',
+    mission: 'P supine|Q ly 80 56 1|z 82 60 5|a 70 44 94 44',
+    sideTwo: 'g 74|Q ly 84 52 1|h 16 58|b 24 60 82 62|l 82 64 140 68'
   };
-  const LIMB_FIG_FIN = { 'Prayer Palms Finish': 'Prayer Palms', 'Tunnel End Finish': 'Endless Tunnel', 'Wrist Pulse Finish': 'Inner Wrist Glide', 'Shoulder Blade Pool': 'Shoulder Blade Squeeze', 'Spine Trail Finish': 'Spine Valley Arch', 'Collarbone Cup': 'Collarbone Hollow', 'Neck Crook Finish': 'Neck Crook', 'Under Chin Finish': 'Chin Tuck', 'Hip Crease Finish': 'Hip Crease', 'Lap Fold Finish': 'Lap Fold', 'Heel Seat Finish': 'Heel Seat', 'Calf Cross Finish': 'Calf Cross', 'Body Map Finish': 'Whole Body Map' };
+  const LIMB_FIG = {
+    'Prayer Palms': ['P kneel|l 70 30 82 40 92 32|Q st 100 32 -1|z 92 32 6|a 82 48 102 48', 'Dizüstü dik, avuçlar göğsünün önünde birleşik'],
+    'Finger Lace Tunnel': ['P kneel|l 70 30 82 40 92 33|Q st 101 33 -1|z 92 33 7|a 82 49 102 49', 'Parmaklar kenetli, avuç içleri tünel'],
+    'Endless Tunnel': ['P kneel|l 70 30 84 42 94 30|l 70 32 84 46 94 40|Q st 103 35 -1|z 94 35 8|a 84 54 104 54', 'İki el üst üste, sırayla'],
+    'Finger Ring': ['P kneel|l 70 30 82 42 94 38|Q st 102 38 -1|z 95 38 4|a 86 52 106 52', 'Başparmak ve işaret parmağından halka'],
+    'Inner Wrist Glide': ['P kneel|l 70 30 86 44 104 44|Q st 100 42 -1|z 96 44 5|a 86 58 106 58', 'Kol öne uzanmış, bileğin içi yukarıda'],
+    'Forearm Belly Press': ['P supine|l 30 58 46 50 70 56|Q kn 66 48 -1|z 62 57 6|a 74 44 96 44', 'Sırtüstü, ön kol karnın üstünde'],
+    'Shoulder Blade Squeeze': ['P prone|l 82 64 142 66|l 32 60 50 44 72 50|Q kn 42 50 -1|z 38 58 6|a 4 50 26 50', 'Yüzüstü, kollar geride, kürek kemikleri sıkılı'],
+    'Spine Valley Arch': ['g 84|h 22 62|b 30 62 58 54 92 42|l 92 42 98 80 130 82|l 34 62 38 82|Q kn 100 40 -1|z 52 54 6|z 76 47 6|a 48 42 78 34', 'Dizüstü öne eğik, sırt çukur'],
+    'Upper Arm Hug': ['P side|l 82 60 142 62|l 82 62 140 68|l 30 54 62 58|Q kn 50 50 -1|z 46 58 6|a 8 44 30 44', 'Yan yatar, üst kol gövdeye kapalı'],
+    'Collarbone Hollow': ['P supine|l 30 60 70 66|Q kn 36 50 -1|z 30 56 5|a 4 46 22 46', 'Sırtüstü, omuz hafif kalkık'],
+    'Neck Crook': ['P sit|l 70 32 82 50|Q st 84 26 -1|z 75 25 5|a 58 14 58 34', 'Oturur, baş omza eğik'],
+    'Chin Tuck': ['g 82|h 76 20|b 70 26 70 56|l 70 56 70 78 46 80|l 70 32 80 46|Q st 84 28 -1|z 76 28 5|a 88 46 106 46', 'Dizüstü, çene göğse bastırılmış'],
+    'Jaw Line Glide': ['P kneel|l 70 30 78 48|Q st 82 20 -1|z 75 19 4|a 56 10 60 28', 'Baş yana dönük, çene hattı'],
+    'Hip Crease': ['P side|l 82 62 142 66|l 82 58 140 48|l 30 54 60 60|Q kn 90 52 -1|z 84 60 6|a 100 40 122 36', 'Yan yatar, üst bacak hafif kalkık'],
+    'Lap Fold': ['P fold|l 86 40 102 54|Q st 86 60 -1|z 80 62 7|a 54 54 74 54', 'Oturur, öne eğik; karın ile uyluk kıvrımı'],
+    'Heel Seat': ['g 78|h 66 26|b 66 34 66 66|l 66 66 98 70|l 98 74 66 76|l 66 40 80 56|Q kn 58 66 1|z 66 72 6|a 84 58 104 58', 'Dizüstü, topuklarının üstüne oturmuş'],
+    'Calf Cross': ['P prone|l 82 64 112 66 128 36|l 82 66 112 68 120 34|l 30 64 52 72|Q kn 128 48 -1|z 120 50 7|a 100 30 100 50', 'Yüzüstü, dizler bükük, baldırlar çapraz'],
+    'Shin Press': ['g 74|h 16 60|b 24 62 74 62|l 74 62 64 36 88 24|l 74 64 68 38 92 28|Q kn 80 34 -1|z 72 34 6|a 52 30 72 20', 'Sırtüstü, dizler göğüste, bacaklar bitişik'],
+    'Neck To Collarbone': ['P sit|l 70 32 82 50|Q st 84 28 -1|z 75 25 5|z 71 32 5|a 58 16 56 38', 'Boyun kıvrımından köprücük çukuruna'],
+    'Palms To Lap': ['P fold|l 86 40 102 54|Q st 104 56 -1|z 102 54 5|z 80 62 7|a 84 42 66 54', 'Önce avuçlar, sonra kucak kıvrımı'],
+    'Arm To Spine': ['P prone|l 82 64 142 66|l 30 62 60 68|Q kn 56 54 -1|z 44 64 5|z 64 60 5|a 20 50 44 46', 'Kol arasından sırta, omurga boyunca'],
+    'Whole Body Map': ['P stand|l 80 26 70 50|l 80 26 90 50|Q st 104 56 -1|z 70 50 4|z 80 21 4|z 83 58 4|z 75 80 4', 'Bilek, boyun, kasık çizgisi, baldır'],
+    // 🫂 Tur 47 sarılarak
+    'Koala Hug Sex': ['P koala', 'Koala gibi asılı, bacaklar belinde', 't'],
+    'Heartbeat Hug': ['P mission', 'Sırtüstü, göğüs göğüse sarılı', 't'],
+    'Crying Laugh Hug': ['P mission', 'Sırtüstü sarılı, kahkahadan iniltiye', 't'],
+    'Pinned Arms Hug': ['P prone|l 82 64 142 66|Q ly 84 58 1|l 28 64 46 58 34 60|z 84 62 5|a 70 46 94 46', 'Yüzüstü, kollar göğsünde kilitli', 't'],
+    'Neck Hug Doggy': ['g 84|h 30 46|b 38 48 90 46|l 40 50 40 82|l 90 46 92 82 120 84|Q kn 98 44 -1|y 98 18 64 34 42 44|z 92 46 5|a 106 60 128 60', 'Dört ayak, sırtına kapanıp boynuna sarılı', 't'],
+    'Waist Lift Hug': ['g 96|h 70 14|b 70 21 70 54|l 70 54 66 88|l 70 54 74 88|Q st 82 56 -1|z 76 56 5|a 54 50 54 70', 'Ayakta, arkadan belinden sarılı, ayakları yerden kesik', 't'],
+    'Tiptoe Hug': ['g 96|h 66 22|b 66 29 70 58|l 70 58 66 80 68 96|l 70 58 72 80 74 96|l 66 34 78 30|Q st 82 58 -1|z 76 58 5|a 54 52 54 72', 'Ayakta yüz yüze, parmak uçlarında', 't'],
+    'Rocking Hug': ['g 96|s 52 72 104 72|s 48 96 76 90 112 94|Q sit 70 68 1|h 90 30|b 90 37 86 64|l 86 64 66 66 60 76|l 90 42 74 40|z 78 66 5|a 120 58 120 80', 'Sallanan sandalyede kucağında, yüz yüze', 't'],
+    'Tangle Sideways': ['P sideTwo|l 82 60 110 50 140 58|z 84 58 5|a 70 40 94 40', 'Yan yatar, birbirine dolanmış', 't'],
+    'Hug Clench': ['g 96|s 40 68 90 68|Q sit 64 64 1|h 88 28|b 88 35 84 60|l 84 60 66 64 60 74|l 88 40 70 36|z 76 62 5', 'Kucağında yüz yüze, sımsıkı sarılı', 't'],
+    'Welcome Home Hug': ['s 120 6 146 6 146 96 120 96 120 6|P koala', 'Kapıda boynuna atlamış, bacaklar belinde', 't'],
+    'Slow Dance Hug': ['g 96|h 66 16|b 66 23 70 56|l 70 56 66 94|l 70 56 80 70 76 90|l 66 30 80 26|Q st 84 56 -1|z 76 56 5|a 46 50 46 66', 'Ayakta yüz yüze, dans eder gibi sallanıyor', 't'],
+    'Over Shoulder Hug': ['P stand|Q st 92 56 -1|y 92 26 82 24 72 40|z 86 56 5|a 104 76 124 76', 'Ayakta, arkadan kol omzundan göğsüne çapraz', 't'],
+    'Belly Sandwich': ['g 96|h 70 14|b 70 21 70 56|l 70 56 68 94|l 70 56 74 94|Q st 84 58 -1|z 77 44 5|a 56 34 56 54', 'Ayakta göğüs göğüse, aralarında karın'],
+    'Cleavage Hug': ['g 96|h 66 30|b 66 37 70 66|l 70 66 68 96|l 70 66 72 96|Q st 80 44 -1|z 72 44 5|a 54 36 54 54', 'Kısa boylu, ayakta sarılı; göğüslerinin arası'],
+    'Standing Thigh Hug': ['g 96|h 66 14|b 66 21 70 56|l 70 56 68 96|l 70 56 72 96|Q st 82 58 -1|z 72 64 5|a 44 64 60 64', 'Ayakta sarılı, uyluklarının arası'],
+    'Koala Rub': ['P koala', 'Koala gibi yapışık, külotun üstünden'],
+    'Leg Wrap Rub': ['g 74|Q ly 84 54 1|h 16 58|b 24 60 82 62|l 82 62 112 50 132 56|l 82 64 140 68|z 96 54 5|a 88 38 110 38', 'Yan yatar, bacağı beline dolalı'],
+    'Arm Hug Squeeze': ['P sideTwo|l 82 62 140 64|l 28 64 60 56 80 56|z 70 56 5|a 58 40 82 40', 'Yan yatar, kolu karnına dolalı'],
+    'Back Hug Thigh Slide': ['g 96|h 68 14|b 68 21 68 56|l 68 56 66 94|l 68 56 72 94|Q st 80 58 -1|y 80 28 64 34|z 70 64 5|a 40 64 58 64', 'Ayakta arkadan sarılı, uyluklarının arası'],
+    'Hug From Above': ['g 72|Q ly 80 62 1|h 22 52|b 30 54 82 56|l 82 56 140 58|l 34 56 40 62|z 82 60 5|a 70 40 94 40', 'Üstüne yüzüstü yatmış, bütün ağırlığıyla'],
+    'Blanket Hug Rub': ['P sideTwo|l 82 62 140 64|s 8 50 40 38 100 38 152 46|z 82 58 5', 'Battaniye altında sarılı, aralarında'],
+    'Group Hug Squeeze': ['g 96|Q st 80 56 1|h 60 18|b 60 25 64 56|l 64 56 62 96|l 64 56 66 96|l 60 30 76 30|h 100 18|b 100 25 96 56|l 96 56 98 96|l 96 56 94 96|l 100 30 84 30|z 80 52 5|a 80 66 80 84', 'İki kız ortada onu sıkıştırıyor']
+  };
+  const LIMB_FIG_FIN = { 'Prayer Palms Finish': 'Prayer Palms', 'Tunnel End Finish': 'Endless Tunnel', 'Wrist Pulse Finish': 'Inner Wrist Glide', 'Shoulder Blade Pool': 'Shoulder Blade Squeeze', 'Spine Trail Finish': 'Spine Valley Arch', 'Collarbone Cup': 'Collarbone Hollow', 'Neck Crook Finish': 'Neck Crook', 'Under Chin Finish': 'Chin Tuck', 'Hip Crease Finish': 'Hip Crease', 'Lap Fold Finish': 'Lap Fold', 'Heel Seat Finish': 'Heel Seat', 'Calf Cross Finish': 'Calf Cross', 'Body Map Finish': 'Whole Body Map',
+    'Hug Tighter Finish': 'Heartbeat Hug', 'Koala Finish': 'Koala Hug Sex', 'Heartbeat Finish Hug': 'Heartbeat Hug', 'Pinned Arms Finish': 'Pinned Arms Hug', 'Neck Hug Finish': 'Neck Hug Doggy', 'Slow Dance Finish': 'Slow Dance Hug', 'Welcome Home Finish': 'Welcome Home Hug', 'Between Bellies': 'Belly Sandwich', 'Cleavage Hug Finish': 'Cleavage Hug', 'Thigh Hug Finish': 'Standing Thigh Hug', 'Koala Rub Finish': 'Koala Rub', 'Hug From Above Finish': 'Hug From Above' };
+  const LIMB_CSS = '<style>.lf-p{animation:lfP 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes lfP{50%{transform:scale(1.4);opacity:.35}}@media (prefers-reduced-motion:reduce){.lf-p{animation:none}}</style>';
   function limbFigOf(ev) {
     const f = LIMB_FIG[ev] || LIMB_FIG[LIMB_FIG_FIN[ev]]; if (!f) return '';
-    const parts = f[0].split('|').map(s => s.trim().split(' ')), body = 'stroke="currentColor" stroke-opacity=".55" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"';
-    const svg = parts.map(([k, ...n]) => k === 'h' ? `<circle cx="${n[0]}" cy="${n[1]}" r="7" fill="currentColor" fill-opacity=".55"/>` : k === 'l' ? `<polyline points="${n.join(' ')}" ${body}/>` : `<circle cx="${n[0]}" cy="${n[1]}" r="${+n[2] + 4}" fill="#ff3d7f" fill-opacity=".25"/><circle cx="${n[0]}" cy="${n[1]}" r="${n[2]}" fill="#ff3d7f" fill-opacity=".9"/>`).join('');
-    return `<figure style="margin:8px 0;text-align:center"><svg viewBox="0 0 160 100" width="220" style="max-width:100%;height:auto" role="img" aria-label="${esc(f[1])}">${svg}</svg><figcaption style="font-size:.8rem;opacity:.75">${esc(f[1])} · 🔴 sürtünme yeri</figcaption></figure>`;
+    const exp = s => s.split('|').flatMap(t => { t = t.trim(); return t.startsWith('P ') ? exp(LIMB_POSE[t.slice(2)] || '') : t ? [t] : []; });
+    const tk = exp(f[0]).map(t => t.split(/\s+/).map((v, i) => i && !isNaN(v) ? +v : v));
+    const G = (tk.find(t => t[0] === 'g') || [])[1], xs = [], ys = [], L = { bg: [], pa: [], me: [], top: [] };
+    const box = (x, y, r = 0) => { xs.push(x - r, x + r); ys.push(y - r, y + r); };
+    const PC = 'var(--purple-2,#b57fd6)', SC = 'var(--pink,#ff3d7f)';
+    const col = p => p ? `style="stroke:${PC}" stroke-opacity=".8"` : 'stroke="currentColor" stroke-opacity=".55"';
+    const fil = p => p ? `style="fill:${PC}" fill-opacity=".8"` : 'fill="currentColor" fill-opacity=".55"';
+    const head = (x, y, p) => { box(x, y, 7); (p ? L.pa : L.me).push(`<circle cx="${x}" cy="${y}" r="7" ${fil(p)}/>`); };
+    const line = (pts, w, p) => {
+      for (let i = 0; i < pts.length; i += 2) box(pts[i], pts[i + 1], w / 2);
+      const o = p ? L.pa : L.me; o.push(`<polyline points="${pts.join(' ')}" ${col(p)} stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`);
+      for (let i = 2; i < pts.length - 2; i += 2) o.push(`<circle cx="${pts[i]}" cy="${pts[i + 1]}" r="${w / 2 + 1}" ${fil(p)}/>`);
+    };
+    const mate = (k, x, y, d) => {
+      const g = G || y + 40;
+      if (k === 'ly') { line([x, y, x - d * 48, y], 9, 1); head(x - d * 56, y - 1, 1); line([x, y, x + d * 26, y + 1, x + d * 52, y + 2], 6, 1); return; }
+      head(x, y - 38, 1); line([x, y, x, y - 30], 9, 1); line([x, y - 26, x + d * 8, y - 14, x + d * 14, y - 6], 5, 1);
+      if (k === 'kn') line([x, y, x + d * 4, g, x - d * 20, g], 6, 1);
+      else if (k === 'sit') line([x, y, x + d * 26, y, x + d * 28, g], 6, 1);
+      else { line([x, y, x - 3, (y + g) / 2, x - 5, g], 6, 1); line([x, y, x + 3, (y + g) / 2, x + 5, g], 6, 1); }
+    };
+    const arrow = (x1, y1, x2, y2) => {
+      const a = Math.atan2(y2 - y1, x2 - x1), hd = (x, y, t) => [t - 2.6, t + 2.6].map(u => `${(x + 5 * Math.cos(u)).toFixed(1)},${(y + 5 * Math.sin(u)).toFixed(1)}`);
+      box(x1, y1, 5); box(x2, y2, 5); const [p, q] = hd(x2, y2, a), [r, s] = hd(x1, y1, a + Math.PI);
+      L.top.push(`<g stroke="currentColor" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><polyline points="${p} ${x2},${y2} ${q}"/><polyline points="${r} ${x1},${y1} ${s}"/></g>`);
+    };
+    tk.forEach(([k, ...n]) => {
+      if (k === 'h') head(n[0], n[1]);
+      else if (k === 'b') line(n, 10);
+      else if (k === 'l') line(n, 7);
+      else if (k === 'y') line(n, 5, 1);
+      else if (k === 'Q') mate(n[0], n[1], n[2], n[3]);
+      else if (k === 'a') arrow(...n);
+      else if (k === 's') { for (let i = 0; i < n.length; i += 2) box(n[i], n[i + 1], 2); L.bg.push(`<polyline points="${n.join(' ')}" stroke="currentColor" stroke-opacity=".3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`); }
+      else if (k === 'z') { box(n[0], n[1], n[2] + 4); L.top.unshift(`<circle class="lf-p" cx="${n[0]}" cy="${n[1]}" r="${n[2] + 4}" style="fill:${SC}" fill-opacity=".3"/><circle cx="${n[0]}" cy="${n[1]}" r="${n[2]}" style="fill:${SC}" fill-opacity=".9"/>`); }
+    });
+    if (G != null) ys.push(G + 2);
+    const x0 = Math.min(...xs) - 8, y0 = Math.min(...ys) - 8, w = Math.max(...xs) + 8 - x0, h = Math.max(...ys) + 8 - y0;
+    if (G != null) L.bg.unshift(`<line x1="${x0 + 4}" y1="${G}" x2="${x0 + w - 4}" y2="${G}" stroke="currentColor" stroke-opacity=".25" stroke-width="1.5" stroke-dasharray="4 3"/>`);
+    const cap = esc(f[1]), lbl = f[2] === 't' ? 'temas yeri' : 'sürtünme yeri';
+    return `<figure style="margin:8px 0;text-align:center"><svg viewBox="${x0} ${y0} ${w} ${h}" width="${Math.min(300, Math.round(w * 1.375))}" style="max-width:100%;height:auto" role="img" aria-label="${cap}">${LIMB_CSS}${L.bg.join('')}${L.pa.join('')}${L.me.join('')}${L.top.join('')}</svg><figcaption style="font-size:.8rem;opacity:.75"><span>${cap}</span> · <span>🔴 ${lbl}</span> · <span>🟣 sen</span></figcaption></figure>`;
   }
   BOOKS.push({ id: 'olay', icon: '🎬', title: 'Olay Kitabı', sub: 'Lia her olayı sahneleyerek anlatır', chips: [`${OLAY_BOOK.reduce((n, c) => n + c[4].length, 0)} olay`, '💁‍♀️ Lia anlatıyor'], chapters: [
     { icon: '🎬', title: 'Olay Kitabı nasıl okunur', sub: 'Lia sahneler, sen yaparsın', body: `
@@ -36367,6 +36447,7 @@
     const pinB = () => (MO().pins || []).includes(e.id) ? '⭐ Favoride' : '☆ Favorile';
     const sh = sheet(`${EVW_CSS}<div class="evw"><div class="evw-h"><span class="evw-ic">${esc(e.emojis || c.icon || '📜')}</span><div><b>${esc(e.title)}</b><small>${esc(c.icon || '')} ${esc(c.label || '')}${esc(subTxt(e))}</small></div><button type="button" class="btn ghost sm" data-wx>✕</button></div>
       ${d ? `<p class="about">${esc(d)}</p>` : ''}
+      ${limbFigOf(e.title)}
       ${tg.length ? `<div class="evw-tg">${tg.map(t => `<span>#${esc(t)}</span>`).join('')}</div>` : ''}
       <div class="evw-tip">💡 ${esc(evnTip(e, c))}</div>
       <b>🎯 Nasıl tetiklenir</b><ul>${evbTriggers(e).map(x => `<li>${x}</li>`).join('')}</ul>
@@ -37420,7 +37501,7 @@
   // ortak üst kısım: bütün deneyler arasında sekme + bu deneyin ❓ nasıl kullanılır kutusu
   function labNav(cur) {
     const L = LABS.find(x => x[0] === cur);
-    return `<div class="lab-chips" style="margin:10px 0 0"><a class="lab-chip" href="#/deneyler">🧪 Bütün deneyler</a>${LABS.map(([r, ic, t]) => `<a class="lab-chip${r === cur ? ' on' : ''}" href="#/${r}">${ic} ${esc(t)}</a>`).join('')}</div>
+    return `<div class="lab-chips" style="margin:10px 0 0;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px"><a class="lab-chip" href="#/deneyler" style="flex:none">🧪 Bütün deneyler</a>${LABS.map(([r, ic, t]) => `<a class="lab-chip${r === cur ? ' on' : ''}" href="#/${r}" style="flex:none">${ic} ${esc(t)}</a>`).join('')}</div>
       ${L ? `<details class="card" style="margin-top:10px"><summary style="cursor:pointer"><b>❓ Nasıl kullanılır</b> <small>· ${esc(L[4])}</small></summary>
         <ol>${L[5].map(s => `<li>${s}</li>`).join('')}</ol><p><b>📌 Ne zaman:</b> ${L[6]}</p>${L[7].length ? `<p><b>📚 İlgili:</b> ${L[7].map(labPartLink).filter(Boolean).join(' · ')}</p>` : ''}<small class="lab-hint">Deneyler sohbetlerini ve karakterlerini değiştirmez.</small></details>` : ''}`;
   }
@@ -37449,12 +37530,18 @@
     sidestand: '👤 Yandan duruş', sidearch: '🔥 Yandan kavis', sidesquat: '👤 Yandan çömel', sidekneel: '👤 Yandan diz çök', sidesit: '👤 Yerde yaslan', sidelean: '👤 Yandan eğil',
     back: '🔙 Arkadan bakış', backarch: '🔙 Arkadan kavis', backkneel: '🔙 Arkadan diz çök', three: '↗️ ¾ duruş', threehair: '↗️ ¾ saçta el',
     bendlook: '🙇‍♀️ Eğilip bak', selfiehigh: '🤳 Yukarıdan selfie', mirror: '🪞 Ayna selfiesi', table: '🍽️ Masaya eğil', prone: '🛏️ Yüzüstü uzan', wall: '🧱 Ayağı duvarda' };
+  // 🧪 #/figur poz grupları (grupta olmayan yeni poz ilk gruba eklenir)
+  const FIG_PG = [['🚶 Hareket', ['idle', 'walk', 'wave', 'phone', 'drink', 'dance', 'sit']],
+    ['💁 Jest', ['smile', 'hip', 'hair', 'chin', 'kiss', 'shy', 'cross', 'selfie', 'selfiehigh', 'mirror', 'lean', 'head', 'over', 'twirl', 'blow', 'heart', 'peace', 'laugh', 'think', 'stretch']],
+    ['🧎 Yerde', ['kneel', 'floor', 'lie', 'squat', 'prone', 'bend', 'bendlook', 'table']],
+    ['💋 Seksi', ['pinup', 'arch', 'tease', 'kneelarch', 'lounge', 'bendkiss', 'legup', 'wall']],
+    ['👤 Yandan / arkadan', ['sidestand', 'sidearch', 'sidesquat', 'sidekneel', 'sidesit', 'sidelean', 'back', 'backarch', 'backkneel', 'three', 'threehair']]];
   // 👙 soyunma (lab testleri): çıkarılan yuvalar figure.js outfitOf'ta c.outfit._off ile silinir; bikini = sütyen + tanga yuvasında bikini parçaları
-  const FIG_UND = [['', '👗 Giyinik'], ['top', '👚 Üstünü çıkar'], ['bot', '👖 Altını çıkar'], ['under', '🩲 İç çamaşırı'], ['bikini', '👙 Bikini']];
+  const FIG_UND = [['', '👗 Giyinik'], ['top', '👚 Üstünü çıkar'], ['bot', '👖 Altını çıkar'], ['under', '🩲 İç çamaşırı'], ['bikini', '👙 Bikini'], ['nude', '🫥 Çıplak']];
   const figUnd = (c, k) => {
     if (!c || !k) return c;
     const o = { ...(c.outfit || {}) }, isB = id => /bikini|brezilya|yuksekbel|iplialt|mikroalt|beyazalt|seffafalt|bandeau|halterbikini/.test(id || '');
-    const out = k === 'top' ? { ...o, _off: ['ust', 'elbise'] } : k === 'bot' ? { ...o, _off: ['alt', 'elbise'] } : k === 'under' ? { ...o, _off: ['ust', 'alt', 'elbise'] }
+    const off = o._off || [], out = k === 'nude' ? { corap: o.corap, tasma: o.tasma, shoe: 'barefoot', _bare: 1, _nude: 1 } : k === 'top' ? { ...o, _off: [...off, 'ust', 'elbise'] } : k === 'bot' ? { ...o, _off: [...off, 'alt', 'elbise'] } : k === 'under' ? { ...o, _off: [...off, 'ust', 'alt', 'elbise'] }
       : { sutyen: isB(o.sutyen) ? o.sutyen : 'ucgenbikini', tanga: isB(o.tanga) ? o.tanga : 'iplialt', shoe: 'barefoot', _bare: 1 };
     return { ...c, outfit: out };
   };
@@ -37464,12 +37551,21 @@
   const FIG_FR = { head: '🙂 Baş-omuz', half: '👗 Bel üstü', full: '🧍 Boy' };
   const FIG_SC = { auto: '📍 Bulunduğu yer', studio: '📷 Stüdyo', home: '🏠 Ev', bedroom: '🛏️ Yatak odası', bathroom: '🛁 Banyo', kitchen: '🍳 Mutfak', car: '🚗 Araba', hotel: '🏨 Otel', cafe: '☕ Kafe', office: '🏢 Ofis', school: '🏫 Okul', gym: '🏋️ Spor salonu', spa: '💆 Spa', hospital: '🏥 Hastane', police: '🚓 Karakol',
     mall: '🛍️ AVM', pub: '🍺 Pub', club: '🪩 Gece kulübü', casino: '🎰 Gazino', cinema: '🎬 Sinema', church: '⛪ Kilise', park: '🌳 Park', beach: '🏖️ Sahil', fair: '🎡 Lunapark', farm: '🚜 Çiftlik' };
-  const FIG_HF = [['', '🎲'], ['bangs', 'Kâkül'], ['side', 'Yandan'], ['middle', 'Ortadan']];
+  const FIG_HF = [['', '🎲'], ['-', '—'], ['bangs', 'Kâkül'], ['side', 'Yandan'], ['middle', 'Ortadan']];
   const figCity = v => { try { if (v !== undefined) localStorage.setItem('amor-stories:fig2d', v ? '1' : '0'); return localStorage.getItem('amor-stories:fig2d') !== '0'; } catch (e) { return true; } };
   // ✏️ kendi karakterin (bu tarayıcıda): { traits, colors, male, hamile, hf }
   const figCustom = v => { try { if (v) localStorage.setItem('amor-stories:figcustom', JSON.stringify(v)); return JSON.parse(localStorage.getItem('amor-stories:figcustom')) || null; } catch (e) { return v || null; } };
   const figBlank = () => ({ traits: [], colors: ['#ff6fa8', '#3f51b5'], male: false, hamile: false, hf: '' });
-  const figChar = u => ({ id: 'fig-custom', name: 'Kendi karakterim', traits: u.traits, colors: u.colors, male: u.male, hairFront: u.hf || undefined, fields: { hamile: u.hamile }, outfit: u.outfit || {} });
+  // — (hiçbir şey): özellikte rastgele tahmin yerine nötr değer (ya da hiç), kıyafette o yuva boş, ayakkabıda yalınayak, ön saçta geriye taranmış
+  const FIG_NONE = { Height: 'Average', 'Skin Tone': 'Fair', 'Hair Color': 'Brown', 'Hair Length': 'Shoulder', 'Hair Texture': 'Straight', Hairstyle: 'Loose', 'Eye Color': 'Brown',
+    'Face Shape': 'Oval', 'Eye Shape': 'Almond', Nose: 'Straight', Brows: 'Natural', 'Lip Shape': 'Natural', Style: 'Casual' };
+  const figNoneT = ts => ts.flatMap(x => { const m = /^([^:]+):\s*-$/.exec(x); return !m ? [x] : FIG_NONE[m[1]] ? [`${m[1]}: ${FIG_NONE[m[1]]}`] : []; });
+  // sütyen / külotta "—" (boş) da yok demek: tarzın varsayılan iç çamaşırı eklenmez
+  const figNoneO = o => { const r = {}, off = []; Object.entries(o || {}).forEach(([k, v]) => { if (v !== '-') r[k] = v; else if (k === 'shoe') r.shoe = 'barefoot'; else off.push(k); });
+    ['sutyen', 'tanga'].forEach(k => { if (!r[k]) off.push(k); }); if (off.length) r._off = [...(r._off || []), ...off];
+    // sütyen / külot "—" ise üst / alt çıkınca altında iç çamaşırı belirmez (çıplak)
+    if (!r.sutyen && !r.tanga) r._nude = 1; return r; };
+  const figChar = u => ({ id: 'fig-custom', name: 'Kendi karakterim', traits: figNoneT(u.traits), colors: u.colors, male: u.male, hairFront: u.hf === '-' ? 'slick' : u.hf || undefined, fields: { hamile: u.hamile }, outfit: figNoneO(u.outfit) });
   // 👗 kıyafet: clothes.js yuvaları (c.outfit ile aynı); üst / alt / elbise boşsa 👗 Style'dan, ayakkabı figure.js'den
   const FIG_SLOTS = ['ust', 'alt', 'elbise', 'sutyen', 'tanga', 'corap', 'tasma'];
   const FIG_SHOE = { sneakers: 'Spor ayakkabı', heels: 'Topuklu', boots: 'Bot', flats: 'Babet', barefoot: 'Yalınayak' };
@@ -37478,45 +37574,54 @@
     const F = Stories.Fig, list = chars(), st = ui.fig = ui.fig || { pose: 'walk', dir: 1, id: '', speed: 1, zoom: false };
     let cu = st.cu = st.cu || figCustom() || figBlank();
     if (st.id && !list.some(c => c.id === st.id)) st.id = '';
+    const allP = [...F.POSES, ...F.PORTRAIT.filter(p => !F.POSES.includes(p))], inG = new Set(FIG_PG.flatMap(x => x[1]));
+    const pg = FIG_PG.map(([l, ps], i) => [l, [...ps.filter(p => allP.includes(p)), ...(i ? [] : allP.filter(p => !inG.has(p)))]]);
+    if (st.pg === undefined) st.pg = Math.max(0, pg.findIndex(x => x[1].includes(st.pose)));
     const cur = () => figUnd(st.id ? list.find(c => c.id === st.id) : figChar(cu), st.und);
     const builder = () => `<div class="lab-chips" style="margin:0 0 8px">${[[false, '♀ Kadın'], [true, '♂ Erkek']].map(([m, l]) => `<button type="button" class="lab-chip${!!cu.male === m ? ' on' : ''}" data-fgm="${m ? 1 : 0}">${l}</button>`).join('')}</div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">${figGroups().map(g => { const v = cmTrait({ traits: cu.traits }, figGroup(g)); return `<label class="no-i18n" style="display:flex;flex-direction:column;gap:3px;font-size:12px"><b>${esc(g.label)}</b><select data-fgg="${esc(figGroup(g))}"><option value="">🎲</option>${g.items.map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>`; }).join('')}
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">${figGroups().map(g => { const v = cmTrait({ traits: cu.traits }, figGroup(g)); return `<label class="no-i18n" style="display:flex;flex-direction:column;gap:3px;font-size:12px"><b>${esc(g.label)}</b><select data-fgg="${esc(figGroup(g))}"><option value="">🎲</option><option value="-"${v === '-' ? ' selected' : ''}>—</option>${g.items.map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>`; }).join('')}
         <label style="display:flex;flex-direction:column;gap:3px;font-size:12px"><b>💇 Ön saç</b><select id="fgHf">${FIG_HF.map(([k, l]) => `<option value="${k}"${(cu.hf || '') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
         <label style="display:flex;flex-direction:column;gap:3px;font-size:12px"><b>🧥 Hazır kombin</b><select id="fgCombo"><option value="">—</option>${((Stories.CLOTHES || {}).combos || []).map(c => `<option value="${esc(c.id)}">${c.emoji} ${esc(c.name)}</option>`).join('')}</select></label>
-        ${figClothes().map(([k, l, items]) => `<label style="display:flex;flex-direction:column;gap:3px;font-size:12px"><b>${l}</b><select data-fgo="${k}"><option value="">${['ust', 'alt', 'elbise'].includes(k) ? '👗 Style' : '—'}</option>${items.map(it => `<option value="${esc(it.id)}"${(cu.outfit || {})[k] === it.id ? ' selected' : ''}>${it.emoji} ${esc(it.name)}</option>`).join('')}</select></label>`).join('')}
-        <label style="display:flex;flex-direction:column;gap:3px;font-size:12px"><b>👟 Ayakkabı</b><select data-fgo="shoe"><option value="">👗 Style</option>${Object.entries(FIG_SHOE).map(([v, n]) => `<option value="${v}"${(cu.outfit || {}).shoe === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+        ${figClothes().map(([k, l, items]) => `<label style="display:flex;flex-direction:column;gap:3px;font-size:12px"><b>${l}</b><select data-fgo="${k}"><option value="">${['ust', 'alt', 'elbise'].includes(k) ? '👗 Style' : '—'}</option>${['ust', 'alt', 'elbise'].includes(k) ? `<option value="-"${(cu.outfit || {})[k] === '-' ? ' selected' : ''}>—</option>` : ''}${items.map(it => `<option value="${esc(it.id)}"${(cu.outfit || {})[k] === it.id ? ' selected' : ''}>${it.emoji} ${esc(it.name)}</option>`).join('')}</select></label>`).join('')}
+        <label style="display:flex;flex-direction:column;gap:3px;font-size:12px"><b>👟 Ayakkabı</b><select data-fgo="shoe"><option value="">👗 Style</option><option value="-"${(cu.outfit || {}).shoe === '-' ? ' selected' : ''}>—</option>${Object.entries(FIG_SHOE).map(([v, n]) => `<option value="${v}"${(cu.outfit || {}).shoe === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
         <label style="display:flex;flex-direction:column;gap:3px;font-size:12px"><b>👕 Üst renk</b><input type="color" id="fgC1" value="${esc(cu.colors[0])}"></label>
         <label style="display:flex;flex-direction:column;gap:3px;font-size:12px"><b>👖 Alt renk</b><input type="color" id="fgC2" value="${esc(cu.colors[1])}"></label></div>
       <div class="lab-chips no-i18n" style="margin:10px 0">${FIG_MULTI.map(x => `<button type="button" class="lab-chip${cu.traits.includes(x) ? ' on' : ''}" data-fgx="${esc(x)}">${esc(x)}</button>`).join('')}</div>
       <label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="fgPreg"${cu.hamile ? ' checked' : ''}> 🤰 Hamile</label>
       <div class="lab-chips" style="margin-top:10px"><button type="button" class="lab-chip" id="fgRnd">🎲 Rastgele</button><button type="button" class="lab-chip" id="fgRst">↺ Sıfırla</button></div>`;
-    view.innerHTML = `<div class="page-pad narrow monia">${pageHero('deneyler', '🧍', '2D figür', [`${list.length} karakter`, `${F.POSES.length} poz`, 'deneysel'], '', { back: '#/deneyler' })}${labNav('figur')}
-      <div class="card" style="margin-top:10px">
-        <select id="fgC" class="no-i18n" style="width:100%"><option value="">✏️ Kendi karakterim</option>${list.map(c => `<option value="${esc(c.id)}"${c.id === st.id ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
-        <div class="lab-chips" style="margin:10px 0">${[...F.POSES, ...F.PORTRAIT.filter(p => !F.POSES.includes(p))].map(p => `<button type="button" class="lab-chip${p === st.pose ? ' on' : ''}" data-fgp="${p}">${FIG_POSE[p]}</button>`).join('')}<button type="button" class="lab-chip" id="fgDir">↔</button><button type="button" class="lab-chip${st.zoom ? ' on' : ''}" id="fgZoom">🔍 Yakın</button></div>
-        <div class="lab-chips" style="margin:0 0 6px">${FIG_UND.map(([k, l]) => `<button type="button" class="lab-chip${(st.und || '') === k ? ' on' : ''}" data-fgun="${k}">${l}</button>`).join('')}</div>
-        <div class="lab-chips" style="margin:0 0 6px">${[['anime', '🎌 Anime'], ['real', '📷 Gerçekçi']].map(([k, l]) => `<button type="button" class="lab-chip${figStyle() === k ? ' on' : ''}" data-fgst="${k}">${l}</button>`).join('')}</div>
-        <div class="lab-chips" style="margin:0 0 10px">${['', ...F.EXPRS].map(e => `<button type="button" class="lab-chip${(st.ex || '') === e ? ' on' : ''}" data-fgex="${e}">${e ? FIG_EX[e] : '🎬 Pozun ifadesi'}</button>`).join('')}</div>
-        <canvas id="fgCv" width="640" height="340" style="width:100%;border-radius:14px;display:block"></canvas>
-        <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px">🐢 Hız <input type="range" id="fgSpd" min="0.1" max="2" step="0.05" value="${st.speed}" style="flex:1"> <span id="fgSpdV">${st.speed}×</span></label>
-        <div class="sec-title">🎞️ Bütün pozlar</div>
-        <canvas id="fgAll" width="700" height="150" style="width:100%;border-radius:14px;display:block"></canvas>
-        <p class="about" style="margin:10px 0 4px">Figür bu özelliklerden çizilir; 🎲 olanlar seçilmemiş, karaktere göre sabit tahmin.</p>
-        <div class="lab-chips no-i18n" id="fgInfo"></div>
-        <button type="button" class="btn ghost sm" id="fgEdit" style="margin-top:8px"${st.id ? '' : ' hidden'}>✏️ Bu karakteri düzenle</button></div>
-      <div class="card" style="margin-top:12px"><div class="sec-title" style="margin-top:0">📸 Profil pozu</div>
-        <p class="about">Fotoğraf yerine kullanılacak portre. Kadrajı seç, bir poza dokun: bu karakterin profil pozu olur (bu tarayıcıda). Seçtiğin poz yukarıda canlı da oynar.</p>
-        <div class="lab-chips">${Object.keys(F.FRAMES).map(k => `<button type="button" class="lab-chip" data-fgfr="${k}">${FIG_FR[k]}</button>`).join('')}</div>
-        <div class="lab-chips" style="margin-top:6px">${['auto', ...F.SCENES].map(k => `<button type="button" class="lab-chip" data-fgsc="${k}">${FIG_SC[k]}</button>`).join('')}</div>
-        <div class="lab-chips" style="margin-top:6px">${['auto', ...F.EXPRS].map(k => `<button type="button" class="lab-chip" data-fgpx="${k}">${FIG_EX[k]}</button>`).join('')}</div>
-        <div id="fgPort" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px"></div>
-        <p class="about" style="margin-top:12px">🖼️ Uygulamada fotoğraf yok: profil resimleri, kapak, 📔 Albüm, sohbet fotoğrafları ve kartlar bu portrelerle gösterilir. Arka plan seçilen mekan ya da 📍 karakterin şu an şehirde bulunduğu yer (gece / gündüz şehir saatine göre). Pozu seçilmeyen karakter 😊 Gülümse · 🙂 Baş-omuz kullanır.</p></div>
-      <div class="card" style="margin-top:12px" id="fgBuild"${st.id ? ' hidden' : ''}><div class="sec-title" style="margin-top:0">✏️ Karakter oluştur</div>
-        <p class="about">Her özelliği tek tek değiştir, figürde hemen gör. Kayıtlı karakterlerin değişmez; bu karakter sadece bu tarayıcıda kalır.</p><div id="fgB"></div></div>
-      <div class="card" style="margin-top:12px"><div class="sec-title" style="margin-top:0">🚶 Sokak <button type="button" class="btn ghost sm" id="fgMix" style="float:right">🎲</button></div>
-        <canvas id="fgSt" width="720" height="240" style="width:100%;border-radius:14px;display:block"></canvas></div>
-      <div class="card" style="margin-top:12px"><p class="about" style="margin:0">🏙️ Şehirde karakterler giydikleriyle bu figürlerle, gerçek ölçüde (arabaya göre) yürür, oturur, dans eder. <a href="#/sehir">🏙️ Şehre git ›</a></p></div></div>`;
-    const cv = $('#fgCv'), g = cv.getContext('2d'), ga = $('#fgAll').getContext('2d'), h = $('#fgSt').getContext('2d');
+    // 🎬 Carmen Studio: kaydırmasız tam ekran; üstte karakter, ortada sahne, altta yalnız seçili panel (alt bardaki SITE_NAV.figur → ui.figT)
+    const PK = ui.figT || '', pane = (k, html) => `<div data-fgpane="${k}"${PK === k ? '' : ' hidden'}>${html}</div>`;
+    view.innerHTML = `<div style="display:flex;flex-direction:column;height:calc(100dvh - var(--nav-h) - var(--safe-b) - 12px);min-height:420px;box-sizing:border-box;padding:calc(var(--safe-t) + 8px) 12px 0;gap:8px;max-width:760px;margin:0 auto">
+      <div style="display:flex;gap:8px;align-items:center;flex:none">
+        <a href="#/deneyler" class="btn ghost sm" aria-label="Geri" style="flex:none">‹</a>
+        <b style="flex:none;font-size:17px;letter-spacing:-.3px">Carmen<i style="color:#ff5fa2">Studio</i></b>
+        <select id="fgC" class="no-i18n" style="flex:1;min-width:0"><option value="">✏️ Kendi karakterim</option>${list.map(c => `<option value="${esc(c.id)}"${c.id === st.id ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
+      <div style="position:relative;flex:1 1 auto;min-height:170px;border-radius:16px;overflow:hidden;background:#2b2352;box-shadow:0 6px 20px rgba(40,20,60,.22)">
+        <canvas id="fgCv" width="560" height="440" style="position:absolute;inset:0;width:100%;height:100%;display:block"></canvas>
+        <div style="position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;align-items:center;padding:4px 8px;border-radius:999px;background:rgba(20,12,36,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;font-size:12px">
+          ${[['fgPause', st.pause ? '▶️' : '⏸️', 'Duraklat'], ['fgDir', '↔', 'Yönü çevir'], ['fgZoom', '🔍', 'Yakın']].map(([id, ic, t]) => `<button type="button" id="${id}" title="${t}" aria-label="${t}" style="background:${id === 'fgZoom' && st.zoom ? 'rgba(255,255,255,.3)' : 'none'};border:0;color:inherit;font-size:15px;padding:2px 6px;border-radius:999px;cursor:pointer">${ic}</button>`).join('')}
+          <input type="range" id="fgSpd" min="0.1" max="2" step="0.05" value="${st.speed}" style="flex:1;min-width:0" aria-label="Hız"><span id="fgSpdV" style="min-width:34px;text-align:right">${st.speed}×</span></div></div>
+      <div id="fgPanel" style="flex:none;max-height:${['yap', 'port'].includes(PK) ? 55 : 40}%;overflow-y:auto;overscroll-behavior:contain;padding:2px 0 8px">
+        ${pane('', `<div class="lab-chips" style="margin:0 0 6px;flex-wrap:nowrap;overflow-x:auto">${pg.map(([l], i) => `<button type="button" class="lab-chip${i === st.pg ? ' on' : ''}" data-fgpg="${i}" style="flex:none">${l}</button>`).join('')}</div>
+          ${pg.map(([, ps], i) => `<div class="lab-chips" data-fgpgl="${i}"${i === st.pg ? '' : ' hidden'}>${ps.map(p => `<button type="button" class="lab-chip${p === st.pose ? ' on' : ''}" data-fgp="${p}">${FIG_POSE[p] || p}</button>`).join('')}</div>`).join('')}`)}
+        ${pane('ex', `<div class="lab-chips">${['', ...F.EXPRS].map(e => `<button type="button" class="lab-chip${(st.ex || '') === e ? ' on' : ''}" data-fgex="${e}">${e ? FIG_EX[e] : '🎬 Pozun ifadesi'}</button>`).join('')}</div>`)}
+        ${pane('look', `<div class="lab-chips">${FIG_UND.map(([k, l]) => `<button type="button" class="lab-chip${(st.und || '') === k ? ' on' : ''}" data-fgun="${k}">${l}</button>`).join('')}</div>
+          <div class="lab-chips" style="margin-top:8px">${[['anime', '🎌 Anime'], ['real', '📷 Gerçekçi']].map(([k, l]) => `<button type="button" class="lab-chip${figStyle() === k ? ' on' : ''}" data-fgst="${k}">${l}</button>`).join('')}</div>
+          <p class="about" style="margin:10px 0 4px">Figür bu özelliklerden çizilir; 🎲 olanlar seçilmemiş, karaktere göre sabit tahmin.</p>
+          <div class="lab-chips no-i18n" id="fgInfo"></div>`)}
+        ${pane('yap', `<button type="button" class="btn ghost sm" id="fgEdit"${st.id ? '' : ' hidden'}>✏️ Bu karakteri düzenle</button>
+          <div id="fgBuild"${st.id ? ' hidden' : ''}><p class="about" style="margin-top:0">Her özelliği tek tek değiştir, figürde hemen gör. Kayıtlı karakterlerin değişmez; bu karakter sadece bu tarayıcıda kalır.</p><div id="fgB"></div></div>`)}
+        ${pane('port', `<p class="about" style="margin-top:0">Fotoğraf yerine kullanılacak portre. Kadrajı seç, bir poza dokun: bu karakterin profil pozu olur (bu tarayıcıda). Seçtiğin poz yukarıda canlı da oynar.</p>
+          <div class="lab-chips">${Object.keys(F.FRAMES).map(k => `<button type="button" class="lab-chip" data-fgfr="${k}">${FIG_FR[k]}</button>`).join('')}</div>
+          <div class="lab-chips" style="margin-top:6px">${['auto', ...F.SCENES].map(k => `<button type="button" class="lab-chip" data-fgsc="${k}">${FIG_SC[k]}</button>`).join('')}</div>
+          <div class="lab-chips" style="margin-top:6px">${['auto', ...F.EXPRS].map(k => `<button type="button" class="lab-chip" data-fgpx="${k}">${FIG_EX[k]}</button>`).join('')}</div>
+          <div id="fgPort" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px"></div>
+          <p class="about" style="margin-top:12px">🖼️ Uygulamada fotoğraf yok: profil resimleri, kapak, 📔 Albüm, sohbet fotoğrafları ve kartlar bu portrelerle gösterilir. Arka plan seçilen mekan ya da 📍 karakterin şu an şehirde bulunduğu yer (gece / gündüz şehir saatine göre). Pozu seçilmeyen karakter 😊 Gülümse · 🙂 Baş-omuz kullanır.</p>`)}
+        ${pane('sokak', `<div style="text-align:right;margin-bottom:6px"><button type="button" class="btn ghost sm" id="fgMix">🎲</button></div>
+          <canvas id="fgSt" width="720" height="240" style="width:100%;border-radius:14px;display:block"></canvas>
+          <p class="about" style="margin:10px 0 0">🏙️ Şehirde karakterler giydikleriyle bu figürlerle, gerçek ölçüde (arabaya göre) yürür, oturur, dans eder. <a href="#/sehir">🏙️ Şehre git ›</a></p>`)}
+      </div></div>`;
+    const cv = $('#fgCv'), g = cv.getContext('2d'), h = $('#fgSt').getContext('2d');
     let L = F.look(cur());
     // 📸 portre ızgarası: seçili karakterin her profil pozu; seçim kayıtlı karakterde amor-stories:figpose, kendi karakterinde cu.pp
     const ppOf = () => st.id ? figPoseOf(st.id) : cu.pp || {};
@@ -37537,7 +37642,14 @@
       requestAnimationFrame(step);
       el.querySelectorAll('[data-fgpp]').forEach(b => b.onclick = () => { ppSet({ ...ppOf(), pose: b.dataset.fgpp }); st.from = st.pose; st.at = performance.now() / 1000; st.pose = b.dataset.fgpp; view.querySelectorAll('[data-fgp]').forEach(x => x.classList.toggle('on', x.dataset.fgp === st.pose)); ports(); });
     }, 120); };
-    const info = () => { $('#fgInfo').innerHTML = figInfo(cur() || {}); L = F.look(cur()); ports(); };
+    // ⚡ portre ızgarası yalnız 📸 Portre paneli açıkken çizilir (panele geçince ui.siteNavSwap çizer)
+    const info = () => { $('#fgInfo').innerHTML = figInfo(cur() || {}); L = F.look(cur()); if ((ui.figT || '') === 'port') ports(); };
+    ui.siteNavSwap = () => {
+      const k = ui.figT || '', pn = $('#fgPanel'); if (!pn) return render();
+      view.querySelectorAll('[data-fgpane]').forEach(x => { x.hidden = x.dataset.fgpane !== k; });
+      pn.style.maxHeight = (['yap', 'port'].includes(k) ? 55 : 40) + '%'; pn.scrollTop = 0;
+      if (k === 'port') ports();
+    };
     // ✏️ oluşturucu: her değişiklikte kaydet, figürü ve özellik listesini yenile
     const save = () => { st.cu = cu; figCustom(cu); info(); };
     const setT = (grp, v) => { cu.traits = cu.traits.filter(x => !x.startsWith(grp + ':')); if (v) cu.traits.push(`${grp}: ${v}`); save(); };
@@ -37555,7 +37667,8 @@
       view.querySelectorAll('[data-fgo]').forEach(s => s.onchange = () => {
         const k = s.dataset.fgo, o = { ...(cu.outfit || {}), [k]: s.value };
         delete o.top; delete o.bot;
-        if (k === 'elbise' && s.value) { delete o.ust; delete o.alt; } else if ((k === 'ust' || k === 'alt') && s.value) delete o.elbise;
+        const on = s.value && s.value !== '-';
+        if (k === 'elbise' && on) { delete o.ust; delete o.alt; } else if ((k === 'ust' || k === 'alt') && on) delete o.elbise;
         cu.outfit = o; save(); bindB();
       });
       $('#fgCombo').onchange = e => { const c = ((Stories.CLOTHES || {}).combos || []).find(x => x.id === e.target.value); if (!c) return; cu.outfit = { ...c.parts, shoe: (cu.outfit || {}).shoe }; save(); bindB(); };
@@ -37586,7 +37699,13 @@
       view.querySelectorAll('[data-fgp]').forEach(x => x.classList.toggle('on', x === b));
     });
     $('#fgDir').onclick = () => { st.dir = -st.dir; };
-    $('#fgZoom').onclick = e => { st.zoom = !st.zoom; e.target.classList.toggle('on', st.zoom); };
+    $('#fgZoom').onclick = e => { st.zoom = !st.zoom; e.currentTarget.style.background = st.zoom ? 'rgba(255,255,255,.3)' : 'none'; };
+    $('#fgPause').onclick = e => { st.pause = !st.pause; e.currentTarget.textContent = st.pause ? '▶️' : '⏸️'; };
+    view.querySelectorAll('[data-fgpg]').forEach(b => b.onclick = () => {
+      st.pg = +b.dataset.fgpg;
+      view.querySelectorAll('[data-fgpg]').forEach(x => x.classList.toggle('on', x === b));
+      view.querySelectorAll('[data-fgpgl]').forEach(x => { x.hidden = +x.dataset.fgpgl !== st.pg; });
+    });
     $('#fgSpd').oninput = e => { st.speed = +e.target.value; $('#fgSpdV').textContent = st.speed + '×'; };
     view.querySelectorAll('[data-fgfr]').forEach(b => b.onclick = () => { ppSet({ ...ppOf(), frame: b.dataset.fgfr }); ports(); });
     view.querySelectorAll('[data-fgsc]').forEach(b => b.onclick = () => { ppSet({ ...ppOf(), scene: b.dataset.fgsc }); ports(); });
@@ -37606,19 +37725,40 @@
       for (let i = 0; i < W; i += 70) { const bh = 60 + (i * 37 % 90); c.fillStyle = i % 140 ? '#3b2f5c' : '#45386a'; c.fillRect(i, H - grd - bh, 62, bh); c.fillStyle = 'rgba(255,220,140,.55)'; for (let y = H - grd - bh + 10; y < H - grd - 14; y += 18) for (let x = i + 8; x < i + 54; x += 16) if ((x * y) % 3) c.fillRect(x, y, 7, 9); }
       c.fillStyle = '#5b5068'; c.fillRect(0, H - grd, W, grd); c.fillStyle = '#6e6280'; c.fillRect(0, H - grd, W, 4);
     };
+    // 🎬 sahne kutusu doldurur: tuval gerçek piksel boyunda, çizim 440 birim yükseklikte (LW genişlik orana göre); arka plan boyut değişince bir kez çizilir
+    let SW = 0, SH = 0, LW = 560, stageBg = null;
+    const GY = 400, mkBg = () => {
+      const c = document.createElement('canvas'); c.width = SW; c.height = SH; const x = c.getContext('2d'), k = SH / 440, H = 440; x.scale(k, k);
+      const sk = x.createLinearGradient(0, 0, 0, GY); sk.addColorStop(0, '#2b2352'); sk.addColorStop(1, '#a46aa8'); x.fillStyle = sk; x.fillRect(0, 0, LW, H);
+      const city = document.createElement('canvas'); city.width = LW; city.height = H; bg(city.getContext('2d'), LW, H, H - GY);
+      x.save(); x.globalAlpha = .45; x.filter = 'blur(3px)'; x.drawImage(city, 0, 0, LW, GY, 0, 0, LW, GY); x.restore();
+      const spot = x.createRadialGradient(LW / 2, GY - 120, 10, LW / 2, GY - 120, 260); spot.addColorStop(0, 'rgba(255,230,245,.38)'); spot.addColorStop(1, 'rgba(255,230,245,0)'); x.fillStyle = spot; x.fillRect(0, 0, LW, H);
+      const fl = x.createLinearGradient(0, GY, 0, H); fl.addColorStop(0, '#6a5579'); fl.addColorStop(1, '#3d3049'); x.fillStyle = fl; x.fillRect(0, GY, LW, H - GY);
+      x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(0, GY, LW, 2);
+      const vg = x.createRadialGradient(LW / 2, H / 2, H * .35, LW / 2, H / 2, Math.max(LW, H) * .85); vg.addColorStop(0, 'rgba(10,5,20,0)'); vg.addColorStop(1, 'rgba(10,5,20,.45)'); x.fillStyle = vg; x.fillRect(0, 0, LW, H);
+      return c;
+    };
+    const fit = () => {
+      const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return false;
+      const d = Math.min(2, devicePixelRatio || 1), w = Math.round(r.width * d), hh = Math.round(r.height * d);
+      if (w !== SW || hh !== SH) { SW = cv.width = w; SH = cv.height = hh; LW = 440 * SW / SH; stageBg = mkBg(); }
+      return true;
+    };
     let last = performance.now(), tt = 0, fc = 0;
     const frame = now => {
       if (!cv.isConnected) return;
-      const dt = Math.min(.05, (now - last) / 1000); last = now; tt += dt * st.speed;
+      const dt = Math.min(.05, (now - last) / 1000); last = now; if (!st.pause) tt += dt * st.speed;
       const from = st.from ? { pose: st.from, k: (tsec() - st.at) / (.35 / Math.max(.2, st.speed)) } : null;
-      bg(g, 640, 340, 40);
-      if (st.zoom) F.draw(g, 320, 830, 800, { pose: st.pose, from, t: tt, dir: st.dir, look: L, expr: st.ex || undefined });
-      else F.draw(g, 320, 330, 300, { pose: st.pose, from, t: tt, dir: st.dir, look: L, expr: st.ex || undefined });
-      // ⚡ alt şeritler iki karede bir; ekranda değilse hiç çizilmez (ana figür her karede)
+      if (fit()) {
+        g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(stageBg, 0, 0); g.setTransform(SH / 440, 0, 0, SH / 440, 0, 0);
+        if (st.zoom) F.draw(g, LW / 2, GY + 540, 900, { pose: st.pose, from, t: tt, dir: st.dir, look: L, expr: st.ex || undefined, ol: true });
+        else F.draw(g, LW / 2, GY + 16, 380, { pose: st.pose, from, t: tt, dir: st.dir, look: L, expr: st.ex || undefined, ol: true });
+        g.setTransform(1, 0, 0, 1, 0, 0);
+      }
+      // ⚡ sokak şeridi iki karede bir; paneli kapalıysa hiç çizilmez (ana figür her karede)
       crowd.forEach(a => { a.x += a.v * a.d * dt * st.speed; if (a.x > 760) a.x = -40; if (a.x < -40) a.x = 760; });
       if ((fc = (fc + 1) % 2) === 0) {
         const vis = el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
-        if (vis(ga.canvas)) { ga.fillStyle = '#3b2f5c'; ga.fillRect(0, 0, 700, 150); F.POSES.forEach((p, i) => (F.drawCached || F.draw)(ga, 50 + i * 100, 146, 135, { pose: p, t: tt + i * .3, dir: 1, look: L })); }
         if (vis(h.canvas)) { bg(h, 720, 240, 50); crowd.slice().sort((a, b) => a.v - b.v).forEach((a, i) => (F.drawCached || F.draw)(h, a.x, 232 - (i % 2) * 8, 150, { pose: a.pose, t: tt + i, dir: a.d, look: a.L })); }
       }
       requestAnimationFrame(frame);

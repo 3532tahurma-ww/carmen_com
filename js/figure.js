@@ -9,7 +9,8 @@ Stories.Fig = (() => {
   // 🎌 çizim stili (v1242): 'anime' (varsayılan; iri parlak gözler, cel gölge, kontür, canlı renkler) ya da 'real' (v1238–1241 gerçekçi çizim) · Fig.setStyle
   let FIG_STYLE = 'anime';
   // ⚡ ayrıntı seviyesi (draw her çizimde ayarlar): 0 tam · 1 orta (~170 px altı: saç / kaş / kirpik telleri, iris dokusu, ten ayrıntısı yok) · 2 küçük (~75 px altı, şehir: yumuşak gölge, desen, hacim gölgesi yok, basit yüz / el)
-  let LOD = 0, TT = 0;
+  // HB: küçük tam boy figürde (anime) baş biraz büyür, yüz / ifade okunur kalsın (draw ayarlar; portrede 1)
+  let LOD = 0, TT = 0, HB = 1;
   const SKIN_A = { Pale: '#ffeae2', Fair: '#ffdcc8', Olive: '#f2c294', Tan: '#e0a36e', Brown: '#b9784c', Dark: '#8c5434' };
   const HAIR_A = { Black: '#2a2638', Brown: '#7d4a2c', Blonde: '#ffd65e', Red: '#d8293c', Ginger: '#ff7a2a', Platinum: '#f3f1ff', Dyed: '#d35cf2' };
   const EYE_A = { Brown: '#a35a24', Hazel: '#b98d26', Green: '#22b35c', Blue: '#2f8cff', Black: '#3d2f55', Honey: '#e9a321' };
@@ -50,6 +51,8 @@ Stories.Fig = (() => {
   const HX = .8, FE = 1.12, FM = 1.1, HXS = .9;
   // 🎌 anime baş yatay ölçeği (v1256: .77 → .85, yüz dar / uzun oval görünüyordu)
   const AHX = .85;
+  // 🎌 anime baş ölçeği (boyun ekleminde büyür; ≈ 7 baş boy)
+  const AHS = 1.1;
   // 🙂 Face Shape: [elmacık genişliği, alın, çene hattı, çene boyu, çene ucu düzlüğü] · Chin ekler: [düzlük, boy, çene hattı]
   const FACE = { Oval: [.98, 1, .92, .9, 1.1], Round: [1.04, 1.02, 1.08, -.4, 1.9], Heart: [1, 1.08, .8, 1.2, .45], Square: [1, 1.04, 1.14, .3, 2.8], Long: [.93, .98, .9, 2.8, 1.2], Diamond: [1.05, .88, .8, 1.4, .45] };
   const CHIN = { Pointed: [-.4, .6, -.06], Round: [1, 0, .04], Square: [1.6, 0, .08], Cleft: [.6, 0, 0] };
@@ -158,7 +161,7 @@ Stories.Fig = (() => {
       top, bot,
       // 🦵 bacak / kol kalınlıkları: uyluk üstü kalçaya bağlanır, dize ve bileğe incelir
       sh, ww, hw, bp, br, nk: male ? 3.2 : 2.5,
-      th: Math.max(hw * 1.08, 9.2 * k) * lm, kn: 5 * k, cf: 5.7 * k * (tr('Legs') === 'Toned' ? 1.06 : lm > 1 ? 1.05 : 1), an: 2.9,
+      th: Math.max(hw * 1.08, 9.2 * k) * lm, kn: 5 * k, cf: 5.7 * k * (tr('Legs') === 'Toned' ? 1.06 : lm > 1 ? 1.05 : 1), ak: 2.9,
       ua: (4.1 + (male || body === 'Muscular' ? .8 : 0)) * k, fa: (3.5 + (male ? .5 : 0)) * k,
       legL: tr('Legs') === 'Long' ? 1.04 : 1, h: HGT[tr('Height')] || (male ? 1.06 : 1),
       preg: !!(c.fields && c.fields.hamile), T
@@ -601,7 +604,16 @@ Stories.Fig = (() => {
     const s0 = sw * Math.min(1, L.hl / 30);
     // 🌊 saç zinciri: uzunluk boyunca gecikmeli dalga (kök sabit, uçlar daha geç ve daha çok salınır)
     const wv = u => tight || L.hl < 14 ? 0 : Math.sin(TT * 2.1 - u * 2.8) * u * u * (1.6 + Math.abs(s0) * .3) * Math.min(1, L.hl / 40);
-    const tail = P => { P = P.map((p, i) => { const u = i / (P.length - 1); return [p[0] + Math.sin(TT * 2.4 - u * 2.6) * u * u * 1.1, p[1], p[2]]; }); const Q = limbPts(P, .8); blob(g, Q, shade(hc, -.1)); g.strokeStyle = alpha(shade(hc, .3), .3); g.lineWidth = .35; g.beginPath(); cat(g, P.map(p => [p[0] - p[2] * .15, p[1]]), false); g.stroke();
+    // 🫧 topuz hacmi: sağ-alt yarı koyu (ışık sol üstten), sola sarılan tutam izleri, alt kenarda başa düşen gölge, kontür
+    const bunVol = (x, y, bw, bh) => { if (LOD > 1) return; g.save(); g.beginPath(); g.ellipse(x, y, bw, bh, 0, 0, Math.PI * 2); g.clip();
+      g.fillStyle = shade(hc, -.26); g.beginPath(); g.ellipse(x + bw * .5, y + bh * .45, bw * .95, bh * .85, 0, 0, Math.PI * 2); g.fill();
+      if (!LOD) { g.strokeStyle = alpha(shade(hc, .35), .45); g.lineWidth = .5; g.lineCap = 'round'; for (const k of [.45, .75]) { g.beginPath(); g.ellipse(x - bw * .1, y - bh * .1, bw * k, bh * k * .8, -.3, Math.PI * 1.05, Math.PI * 1.65); g.stroke(); } g.lineCap = 'butt'; }
+      g.restore(); soft(g, x, y + bh * .95, bw * .9, 1.2, '#1a0d14', .25);
+      g.strokeStyle = shade(hc, L.an ? -.5 : -.35); g.lineWidth = L.an ? .5 : .3; g.beginPath(); g.ellipse(x, y, bw, bh, 0, 0, Math.PI * 2); g.stroke(); };
+    // at kuyruğu: dış yarı cel / yumuşak gölge (hacim)
+    const tail = P => { P = P.map((p, i) => { const u = i / (P.length - 1); return [p[0] + Math.sin(TT * 2.4 - u * 2.6) * u * u * 1.1, p[1], p[2]]; }); const Q = limbPts(P, .8); blob(g, Q, shade(hc, -.1));
+      if (LOD < 2) { g.save(); g.beginPath(); cat(g, Q, true); g.closePath(); g.clip(); g.fillStyle = shade(hc, -.28); g.beginPath(); cat(g, limbPts(P.map(p => [p[0] + p[2] * .45, p[1], p[2] * .6]), .8), true); g.closePath(); g.fill(); g.restore(); }
+      g.strokeStyle = alpha(shade(hc, .3), .3); g.lineWidth = .35; g.beginPath(); cat(g, P.map(p => [p[0] - p[2] * .15, p[1]]), false); g.stroke();
       g.strokeStyle = alpha(shade(hc, -.35), .3); g.beginPath(); cat(g, P.map(p => [p[0] + p[2] * .2, p[1]]), false); g.stroke();
       if (L.dye) { const xs = Q.map(p => p[0]), ys = Q.map(p => p[1]); g.save(); g.beginPath(); cat(g, Q, true); g.closePath(); g.clip(); dyeOv(g, L, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)); g.restore(); } };
     // 🫧 balon at kuyruğu: kuyruk lastiklerle boğum boğum balonlara bölünür (her balon cel gölgeli + parlak), aradaki lastikler karakter renginde
@@ -621,12 +633,12 @@ Stories.Fig = (() => {
     if (hs === 'Pigtails') for (const sd of [-1, 1]) { const x = sd * (r + 1.6); tail([[x, cy - 3, 5.5], [x + sd * 2.6 + s0 * .4, cy + L.hl * .35, 5.6 + vol * .4], [x + sd * 2.2 + s0, cy + L.hl * .8, 2.6]]); ell(g, x, cy - 3.4, 2, 1.6, L.top); }
     if (hs === 'High Ponytail') tail([[r * .25, cy - r - 1.5, 6], [r * 1.05 + s0 * .4, cy - r * .2, 6 + vol * .4], [r + 2.5 + s0, cy + L.hl * .7, 2.6]]);
     if (hs === 'Ponytail') tail([[r * .4, cy + 6, 5.5], [r * .62 + s0 * .4, cy + 6 + L.hl * .35, 5.2 + vol * .4], [r * .7 + s0, cy + 6 + L.hl * .7, 2.4]]);
-    if (hs === 'Bun') { const by = cy - r - 2.8, bw = 6.4 + vol * .4; ell(g, 0, by, bw, 5.4 + vol * .3, shade(hc, -.06)); g.strokeStyle = alpha(shade(hc, -.35), .4); g.lineWidth = .4;
+    if (hs === 'Bun') { const by = cy - r - 2.8, bw = 6.4 + vol * .4; ell(g, 0, by, bw, 5.4 + vol * .3, shade(hc, -.06)); bunVol(0, by, bw, 5.4 + vol * .3); g.strokeStyle = alpha(shade(hc, -.35), .4); g.lineWidth = .4;
       for (let i = 0; i < 3; i++) { g.beginPath(); g.ellipse(0, by, bw * (.8 - i * .22), 4.4 - i * 1.2, 0, Math.PI * .1, Math.PI * 1.6); g.stroke(); } soft(g, -2, by - 2, 3, 1.4, shade(hc, .4), .35); }
     if (hs === 'Half-up') { ell(g, r * .15, cy - r - 1.4, 3.4, 2.6, shade(hc, -.1)); soft(g, r * .1, cy - r - 2.2, 1.8, .8, shade(hc, .35), .35); }
     // 🎀 v1261 modeller: yüksek iki yandan (tepenin iki yanından), iki topuz, afro (başı saran yuvarlak bukle kütlesi)
     if (hs === 'Twin Tails') for (const sd of [-1, 1]) { const x = sd * r * .82, y = cy - r * .62; tail([[x, y, 5.8], [sd * (r + 9), cy + 4, 6.4 + vol * .4], [sd * (r + 11) + s0 * .4, cy + L.hl * .4, 6 + vol * .4], [sd * (r + 8) + s0, cy + L.hl * .85, 2.6]]); ell(g, x, y - .4, 2.1, 1.7, L.top); }
-    if (hs === 'Space Buns') for (const sd of [-1, 1]) { const bx = sd * r * .66, by = cy - r + 1.2, bw = 5 + vol * .3; ell(g, bx, by, bw, 4.6 + vol * .25, shade(hc, -.06)); g.strokeStyle = alpha(shade(hc, -.35), .4); g.lineWidth = .4;
+    if (hs === 'Space Buns') for (const sd of [-1, 1]) { const bx = sd * r * .66, by = cy - r + 1.2, bw = 5 + vol * .3; ell(g, bx, by, bw, 4.6 + vol * .25, shade(hc, -.06)); bunVol(bx, by, bw, 4.6 + vol * .25); g.strokeStyle = alpha(shade(hc, -.35), .4); g.lineWidth = .4;
       for (let i = 0; i < 2; i++) { g.beginPath(); g.ellipse(bx, by, bw * (.75 - i * .25), 3.4 - i * 1.1, 0, Math.PI * .1, Math.PI * 1.6); g.stroke(); } soft(g, bx - 1.6, by - 1.8, 2.4, 1.2, shade(hc, .4), .35); }
     if (hs === 'Afro') {
       const ar = r + 7 + Math.min(L.hl, 30) * .1, ay = cy - 5, AP = () => { g.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2, rr = ar + (i % 2 ? 1.2 : -.3), x = Math.cos(a) * rr * 1.06, y = ay + Math.sin(a) * rr * .94; if (i) g.lineTo(x, y); else g.moveTo(x, y); } g.closePath(); };
@@ -933,12 +945,13 @@ Stories.Fig = (() => {
     if (pose === 'walk') { const q = t * .95; return { ph: q % 1, tilt: Math.sin(q * 4 * Math.PI) * .01, hairSw: -1.2 - Math.cos(q * 4 * Math.PI) * .8, eye: [.5, 0, 0], smile: 0 }; }
     const sx = L.sh - 1.7, b = Math.sin(t * 1.7), ws = clamp(Math.sin(t * .28 + L.seed) * 2.2, -1, 1);
     // el hedefi: gövde koordinatı → nominal omuzdan uzaklık
-    const rel = (sd, x, y) => [x - sd * sx, y + 82], rest = sd => [sd * 1.6, 30.2 + b * .15];
-    // 🧍 duruş: ağırlık bir bacakta (kontrapost) — o taraf kalça yukarı, omuz aşağı; boştaki ayak öne ve yana
+    // ✋ dinlenen kollar: dirsek hafif bükük; ağırlık tarafındaki el uyluğun önüne gelir, boştaki kol gevşek sarkar (iki kol aynı durmaz)
+    const rel = (sd, x, y) => [x - sd * sx, y + 82], wt = sd => clamp(sd * ws, 0, 1), rest = sd => [sd * (2 - wt(sd) * 1.4) + Math.sin(t * .9 + sd) * .25, 29.7 - wt(sd) * 1.1 + b * .15];
+    // 🧍 duruş: ağırlık bir bacakta (kontrapost) — o taraf kalça yukarı, omuz aşağı, gövde ters yöne kayar; boştaki ayak öne ve yana
     const M = {
-      shift: ws * 1.3, hipLift: ws * 1.1, shLift: ws * .7, drop: 0, breath: (b + 1) * .3,
-      feet: [[-3 - 1.6 * Math.max(0, ws), -4 + .7 * Math.max(0, ws)], [3 + 1.6 * Math.max(0, -ws), -4 + .7 * Math.max(0, -ws)]],
-      hands: [rest(-1), rest(1)], elb: [[-1, .4], [1, .4]], tilt: Math.sin(t * .6 + L.seed) * .035, hairSw: Math.sin(t * .9) * .6,
+      shift: ws * 2, hipLift: ws * 1.7, shLift: ws * 1.1, drop: 0, breath: (b + 1) * .3,
+      feet: [[-3 - 2.2 * Math.max(0, ws), -4 + .9 * Math.max(0, ws)], [3 + 2.2 * Math.max(0, -ws), -4 + .9 * Math.max(0, -ws)]],
+      hands: [rest(-1), rest(1)], elb: [[-1, .4], [1, .4]], tilt: Math.sin(t * .6 + L.seed) * .035 - ws * .03, hairSw: Math.sin(t * .9) * .6,
       eye: [Math.round(Math.sin(t * .37 + L.seed) * 2) / 2 * .8, 0, 0], smile: 0, sit: 0, sip: 0,
       // yaw baş dönüşü (¾), kneel diz çökme, floor yerde bağdaş, lie uzanma, bow öne eğilme, turn gövde yan dönük, behind eller arkada
       yaw: 0, kneel: 0, floor: 0, lie: 0, bow: 0, fore: 0, turn: 0, behind: 0, squat: 0, legup: 0, back: 0, look: 0, ex: '',
@@ -962,7 +975,7 @@ Stories.Fig = (() => {
           : { hands: [rel(-1, -(L.ww + 3), -59), rel(1, L.ww + 3, -59)], elb: [[-1, -.3], [1, -.3]] };
       Object.assign(M, lerpM(mv(m), mv((m + 1) % 3), ss(((t % 4) - 3.6) / .4)));
     } else if (pose === 'sit') {
-      Object.assign(M, { sit: 1, shift: 0, hipLift: 0, shLift: 0, feet: [[-3.6 + Math.sin(t * 1.6) * .6, -4], [3.6 + Math.sin(t * 1.6 + 1.7) * .6, -4]], hands: [rel(-1, -4.3, -50.5), rel(1, 4.3, -50.5)], elb: [[-1, .2], [1, .2]] });
+      Object.assign(M, { sit: 1, shift: 0, hipLift: 0, shLift: 0, feet: [[-4.6 + Math.sin(t * 1.6) * .6, -4], [4.6 + Math.sin(t * 1.6 + 1.7) * .6, -4]], hands: [rel(-1, -2.6, -47.5), rel(1, 3.4, -49)], elb: [[-1, .2], [1, .2]], tilt: .05 });
     }
     // 📸 profil pozları: kameraya bakar, nefes ve göz kırpma sürer
     // ¾ dönen başta gözler kameraya döner (bakış yaw'ın tersine)
@@ -1143,8 +1156,9 @@ Stories.Fig = (() => {
     if (male) { O.bra = null; if (!O.top && !O.dress) O.top = col(GARM.tisort, top); }
     // önü açık ceket (trençkot, alt katı yok) göğsü / kalçayı örtmez
     const cov = O.dress && O.dress.k !== 'harness' && !(O.dress.k === 'coat' && O.dress.open && !O.dress.under), chest = cov || O.top, hips = cov || O.bot;
-    if (!male && !chest && (!O.bra || O.bra.k === 'none')) O.bra = { k: 'band', c: '#2b2730' };
-    if (!hips && (!O.pan || O.pan.k === 'none')) O.pan = { k: 'brief', c: '#2b2730' };
+    // açıkta kalan göğüs / kalçaya sade iç çamaşırı — c.outfit._nude (Studio: 🫥 Çıplak ya da sütyen / külot "—") ise eklenmez
+    if (!raw._nude && !male && !chest && (!O.bra || O.bra.k === 'none')) O.bra = { k: 'band', c: '#2b2730' };
+    if (!raw._nude && !hips && (!O.pan || O.pan.k === 'none')) O.pan = { k: 'brief', c: '#2b2730' };
     if (O.dress && O.dress.k === 'mermaid') O.bra = { k: 'tri', c: O.dress.c2, gl: 1 };
     const g = O.dress || O.top;
     O.sl = g ? { k: ['cat', 'wrap', 'coat', 'robe'].includes(g.k) ? 'long' : g.sl || 'none', c: g.k === 'coat' ? g.c : g.c, sh: g.sh, pat: g.pat, st: g.st, knit: g.knit, lace: g.lace, gl: g.gl } : { k: 'none' };
@@ -1290,7 +1304,8 @@ Stories.Fig = (() => {
     if (!L.an) soft(g, W[0], W[1], 1.2, 1.2, '#3a1a10', .1);
     if (sl && sl.k !== 'none') {
       const sc = dk ? shade(sl.c, dk) : sl.c; g.save(); if (sl.sh) g.globalAlpha = sl.sh;
-      const Q = sl.k === 'long' ? limbPts(P.slice(0, 7).concat([[W[0] - d[0] * .6, W[1] - d[1] * .6, 2.9]]).map(p => [p[0], p[1], p[2] * 1.1]), .1)
+      // uzun kol omuzda dar (dikiş omuz başında; kabarık görünmesin), aşağıda bol
+      const Q = sl.k === 'long' ? limbPts(P.slice(0, 7).concat([[W[0] - d[0] * .6, W[1] - d[1] * .6, 2.9]]).map((p, j) => [p[0], p[1], p[2] * (j < 2 ? .96 : 1.1)]), .1)
         : sl.k === 'short' ? limbPts(P.slice(0, 3).map(p => [p[0], p[1], p[2] * 1.18]), .1)
         // 🎀 balon kol: omuzda kabarık, pazının ortasında büzgülü bantla biter
         : sl.k === 'puff' ? limbPts([P[0], P[1], lerp2(P[1], P[2], .55).concat(P[2][2]), P[2]].map((p, j) => [p[0], p[1], p[2] * [1.55, 1.9, 1.6, 1.15][j]]), .25) : limbPts(P.slice(0, 2).map(p => [p[0], p[1], p[2] * 1.15]), .1);
@@ -1524,6 +1539,10 @@ Stories.Fig = (() => {
       for (const s of [-1, 1]) crv([s * .5, -45.3], [s * L.hw * .45, -44.2], [s * (L.hw - 1.2), -46], ink, .35);
       return;
     }
+    // 🌸 meme ucu / areola ve kasık kıvrımı: kıyafetten önce çizilir (giyinikte örtülür, çıplakta görünür)
+    if (L.br) { const bu = bustOf(L), r = bu.r, ar = /^#[0-9a-f]{6}$/i.test(L.skin) ? mix(L.skin, '#b0505e', .38) : L.skin;
+      for (const s of [-1, 1]) { const p = V.tf(s * bu.x, bu.y + r * .18); ell(g, p[0], p[1], r * .24, r * .22, ar); ell(g, p[0], p[1], r * .085, r * .08, shade(ar, -.12)); soft(g, p[0] - r * .03, p[1] - r * .04, r * .05, r * .05, W, .35); } }
+    if (!L.male) crv([0, -46.4], [0, -45.4], [0, -44.6], alpha(shade(L.skin, -.4), .45), .25);
     // 🎌 anime: yumuşak lekeler yerine birkaç ince çizgi — köprücük, göğüs arası, kaslıda karın
     if (L.an) {
       const ink = alpha(shade(L.skin, -.45), .55);
@@ -1673,6 +1692,13 @@ Stories.Fig = (() => {
     if (bare && !sd && !V.back) { const n = V.tf(0, -60.2); soft(g, n[0], n[1] - .4, .8, .45, '#3a1a10', .25); ell(g, n[0], n[1], .32, .5, shade(L.skin, -.4)); soft(g, n[0] - .1, n[1] + .6, .5, .35, '#ffffff', .25); if (L.T.has('Navel Piercing')) ell(g, n[0], n[1] + .8, .45, .45, '#e8c35a'); }
   }
   // 👗 etek, elbise eteği, sabahlık, önlük açık uzun önlük (doktor), deniz kızı kuyruğu, önlük (hizmetçi)
+  // etek yolu: yanlar ve bel yumuşak eğri, etek ucu köşeli (kapalı eğri ucu balon gibi yuvarlıyordu); uç orta noktadan geçen yay
+  const skirtPath = (g, W) => {
+    if (W.length < 7) { cat(g, W, true); return; }
+    const a = W[2], m = W[3], b = W[4];
+    cat(g, [b, W[5], W[6], W[0], W[1], a], false);
+    g.quadraticCurveTo(2 * m[0] - (a[0] + b[0]) / 2, 2 * m[1] - (a[1] + b[1]) / 2, b[0], b[1]);
+  };
   function wearSkirt(g, L, O, V) {
     const D = O.dress, B = O.bot, sd = V.side;
     const sk = D && (!D.k || D.k === 'dress' || D.k === 'robe' || D.k === 'coat' && D.under) ? { c: D.k === 'coat' ? D.under : D.c2 || D.c, h: D.k === 'coat' ? -40 : D.h, fl: D.k === 'coat' ? 1 : D.fl || 0, pleat: D.pleat, slit: D.slit, pat: D.pat, gl: D.gl, lace: D.lace, sh: D.sh, knit: D.knit, tulle: D.tulle, ruffle: D.ruffle, petti: D.petti }
@@ -1680,11 +1706,11 @@ Stories.Fig = (() => {
     if (sk) {
       const W = V.skirt(sk.h, sk.fl || 0), xs = W.map(p => p[0]), ys = W.map(p => p[1]);
       // 🎀 etek altı dantel (petticoat): etek ucunun altından beyaz fistolu kenar görünür · 💍 tül: ana eteğin altında daha geniş iki yarı saydam kat
-      if (sk.petti) { const Q = V.skirt(sk.h + 2.4, (sk.fl || 0) + .8); g.beginPath(); cat(g, Q, true); g.closePath(); g.fillStyle = '#f7f3f5'; g.fill(); if (L.an) { g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = .3; g.stroke(); }
+      if (sk.petti) { const Q = V.skirt(sk.h + 2.4, (sk.fl || 0) + .8); g.beginPath(); skirtPath(g, Q); g.closePath(); g.fillStyle = '#f7f3f5'; g.fill(); if (L.an) { g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = .3; g.stroke(); }
         if (LOD < 2) { g.fillStyle = '#f7f3f5'; const a = Q[2], b = Q[4], n = Math.max(4, Math.round(Math.abs(b[0] - a[0]) / 1.6)); for (let i = 0; i < n; i++) { const u = (i + .5) / n, x = a[0] + (b[0] - a[0]) * u, y = a[1] + (b[1] - a[1]) * u + Math.sin(u * Math.PI) * (Q[3][1] - (a[1] + b[1]) / 2); ell(g, x, y, Math.abs(b[0] - a[0]) / n * .55, .7, '#f7f3f5'); } } }
-      if (sk.tulle) for (const [dh, df, a] of [[1, 3.4, .35], [.4, 1.6, .5]]) { const Q = V.skirt(sk.h + dh, (sk.fl || 0) + df); g.save(); g.globalAlpha = a; g.beginPath(); cat(g, Q, true); g.closePath(); g.fillStyle = shade(sk.c, -.03); g.fill(); g.restore(); }
-      g.save(); if (sk.sh) g.globalAlpha = sk.sh; g.beginPath(); cat(g, W, true); g.closePath(); g.fillStyle = sk.c; g.fill(); g.globalAlpha = 1;
-      g.beginPath(); cat(g, W, true); g.closePath(); g.clip(); texture(g, sk, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
+      if (sk.tulle) for (const [dh, df, a] of [[1, 3.4, .35], [.4, 1.6, .5]]) { const Q = V.skirt(sk.h + dh, (sk.fl || 0) + df); g.save(); g.globalAlpha = a; g.beginPath(); skirtPath(g, Q); g.closePath(); g.fillStyle = shade(sk.c, -.03); g.fill(); g.restore(); }
+      g.save(); if (sk.sh) g.globalAlpha = sk.sh; g.beginPath(); skirtPath(g, W); g.closePath(); g.fillStyle = sk.c; g.fill(); g.globalAlpha = 1;
+      g.beginPath(); skirtPath(g, W); g.closePath(); g.clip(); texture(g, sk, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
       if (sk.pleat) { g.strokeStyle = alpha(shade(sk.c, -.3), .5); g.lineWidth = .3; const t = V.tf(0, -62); for (let x = -16; x <= 16; x += 2) line(g, t[0] + x * .6, t[1], t[0] + x, Math.max(...ys)); }
       if (sk.wrap) { g.strokeStyle = alpha(shade(sk.c, -.3), .6); g.lineWidth = .5; const t = V.tf(4, -61); line(g, t[0], t[1], t[0] - 6, Math.max(...ys)); }
       // 🌗 etek hacmi: sağda cel gölge, belden etek ucuna açılan kıvrım gölgeleri (pliseli değilse), bel altı gölge, solda ışık şeridi
@@ -1706,7 +1732,7 @@ Stories.Fig = (() => {
         if (!LOD && sk.lace && !sd && W.length >= 7) { g.fillStyle = alpha(shade(sk.c, .3), .5); const a = W[2], b = W[4]; for (let x = a[0]; x < b[0]; x += 1.2) { const u = (x - a[0]) / (b[0] - a[0] || 1), yy = a[1] + (b[1] - a[1]) * u + Math.sin(u * Math.PI) * (W[3][1] - (a[1] + b[1]) / 2); g.beginPath(); g.arc(x + .6, yy - .9, .5, 0, Math.PI * 2); g.fill(); } } }
       if (sk.slit && !sd && !V.back) { const leg = V.legLine(1); g.fillStyle = L.skin; g.beginPath(); g.moveTo(leg[0] - .8, Math.max(...ys)); g.lineTo(leg[0] + .4, Math.max(...ys) - (Math.max(...ys) - V.tf(0, -46)[1]) * .7); g.lineTo(leg[0] + 2.6, Math.max(...ys)); g.closePath(); g.fill(); }
       g.restore();
-      if (L.an && LOD < 2) { g.strokeStyle = shade(sk.c, -.45); g.lineWidth = .35; g.beginPath(); cat(g, W, true); g.closePath(); g.stroke(); }
+      if (L.an && LOD < 2) { g.strokeStyle = shade(sk.c, -.45); g.lineWidth = .35; g.beginPath(); skirtPath(g, W); g.closePath(); g.stroke(); }
       // 💃 fırfır katları: etek ucundan yukarı dalgalı (fistolu) bantlar; her kat etek kenarına göre genişler, altta taşar
       if (sk.ruffle && W.length >= 7) for (let k = sk.ruffle - 1; k >= 0; k--) {
         const hy = (W[2][1] + W[4][1]) / 2, ty = Math.min(W[1][1], W[5][1]), yk = hy - k * (hy - ty) * .26, at = (p, q) => { const t = clamp((yk - p[1]) / ((q[1] - p[1]) || 1), 0, 1.2); return p[0] + (q[0] - p[0]) * t; };
@@ -1758,7 +1784,7 @@ Stories.Fig = (() => {
           g.save(); g.beginPath(); cat(g, W, true); g.closePath(); g.clip(); texture(g, B, Math.min(...W.map(p => p[0])), Math.min(...W.map(p => p[1])), Math.max(...W.map(p => p[0])), Math.max(...W.map(p => p[1])));
           at(0, 2.6, e); if (!LOD) at(1.8, .17, B.seam ? alpha('#d9a441', .75) : alpha(shade(B.c, -.45), .5), [.45, .3]); g.restore(); } }
       // 🪬 şalvar (harem): baştan sona bol, bilekte büzgülü · sh: yarı saydam kumaş
-      else { const Q = V.leg(i, B.w || 1.04).map((p, j, a) => B.harem ? [p[0], p[1], j === a.length - 1 ? L.an * 1.5 : Math.max(p[2], L.th * (j > a.length - 3 ? .95 : 1.15))] : B.flare ? [p[0], p[1], Math.max(p[2], 4 + j * .9)] : p); g.save(); if (B.sh) g.globalAlpha = B.sh; blob(g, limbPts(Q, .2), col(B.c)); g.globalAlpha = 1;
+      else { const Q = V.leg(i, B.w || 1.04).map((p, j, a) => B.harem ? [p[0], p[1], j === a.length - 1 ? L.ak * 1.5 : Math.max(p[2], L.th * (j > a.length - 3 ? .95 : 1.15))] : B.flare ? [p[0], p[1], Math.max(p[2], 4 + j * .9)] : p); g.save(); if (B.sh) g.globalAlpha = B.sh; blob(g, limbPts(Q, .2), col(B.c)); g.globalAlpha = 1;
         if (B.harem && LOD < 2) { const W = limbPts(Q); g.save(); g.beginPath(); cat(g, W, true); g.closePath(); g.clip(); g.strokeStyle = alpha(shade(B.c, -.4), .35); g.lineWidth = .25; for (let j = 1; j < Q.length - 1; j++) { const p = Q[j], q = Q[j + 1]; for (const k of [-.25, .15]) { g.beginPath(); g.moveTo(p[0] + k * p[2], p[1]); g.quadraticCurveTo((p[0] + q[0]) / 2 + k * p[2] * 1.4, (p[1] + q[1]) / 2, q[0] + k * q[2], q[1]); g.stroke(); } } g.restore(); } const W = limbPts(Q), xs = W.map(p => p[0]), ys = W.map(p => p[1]); g.beginPath(); cat(g, W, true); g.closePath(); g.clip(); texture(g, B, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
         if (B.seam || B.crease) { g.strokeStyle = alpha(B.seam ? '#d9a441' : shade(B.c, -.3), .55); g.lineWidth = .25; g.beginPath(); cat(g, Q.map(p => [p[0], p[1]]), false); g.stroke(); }
         // 👖 diz arkası / kasık kırışıkları, paça ucunda koyu band (taytta yok)
@@ -1897,7 +1923,7 @@ Stories.Fig = (() => {
     const kx = 1 - Math.min(1, Math.abs(M.turn || 0)) * .2; g.save(); g.scale(kx, 1);
     // gövde noktası → dünya: kalça kayar / eğilir, göğüs ters eğilir, nefesle göğüs kalkar; bow: üst gövde öne eğilir (önden kısalır, iner)
     // fore: gövde kameraya doğru eğilir — kalça üstü dikeyde kısalır, göğüs / omuz genişler, baş büyür (yaklaşır)
-    const fo = M.fore || 0, hs = 1 + fo * .2;
+    const fo = M.fore || 0, hs = (1 + fo * .2) * (L.an ? AHS : 1) * HB;
     const tf = (x0, y0) => {
       const f = fo ? 1 - ss((y0 + 52) / 6) : 0, x = x0 * (1 + fo * .16 * f), y = y0 - (y0 + 49.5) * fo * f;
       const wP = ss((y0 + 64) / 8), wC = 1 - ss((y0 + 76) / 7);
@@ -1915,16 +1941,20 @@ Stories.Fig = (() => {
       // çömelme: dizler yana ve öne açık, baldırlar dik · bacak kaldırma: sağ diz yana-yukarı, ayak diğer dizin hizasında
       if (squat) return [h[0] + sd * 7.2, h[1] + 5.5];
       if (legup && i === 1) return [h[0] + 7, h[1] + 12.5];
+      // oturma: uyluk kameraya doğru (kısalır), dizler birbirine yakın ve kalçanın biraz altında öne çıkar
+      if (M.sit > .5) return [h[0] - sd * .6, h[1] + 3.4];
       if (sit) return [h[0] + sd * 1.2, h[1] + 1.6];
       const d = Math.hypot(a[0] - h[0], a[1] - h[1]), tt = l1 / (l1 + l2), k0 = lerp2(h, a, tt), z = Math.sqrt(Math.max(0, l1 * l1 - (d * tt) ** 2));
       return [k0[0] + sd * z * .16, k0[1]];
     });
     const legP = (i, w) => { const sd = i ? 1 : -1, h = H[i], k = K[i], a = A[i], c = lerp2(k, a, .3);
-      return [[h[0], h[1], L.th * w], [...lerp2(h, k, .42), L.th * .83 * w], [...lerp2(h, k, .86), L.kn * 1.12 * w], [k[0], k[1], L.kn * w], [c[0] + sd * .35, c[1], L.cf * w], [...lerp2(k, a, .72), L.cf * .7 * w], [a[0], a[1], L.an * w]]; };
+      return [[h[0], h[1], L.th * w], [...lerp2(h, k, .42), L.th * .83 * w], [...lerp2(h, k, .86), L.kn * 1.12 * w], [k[0], k[1], L.kn * w], [c[0] + sd * .35, c[1], L.cf * w], [...lerp2(k, a, .72), L.cf * .7 * w], [a[0], a[1], L.ak * w]]; };
     const V = { side: false, back, tf, leg: legP, thighIdx: 1, kneeIdx: 3, legLine: i => K[i], hem: h => Math.min(h + up, sit ? K[0][1] + 1.5 : 1e9),
       // çömelmede etek dizler arasında gergin: kenarlar dizlere, orta hafif sarkık (oturuyor gibi görünmesin)
       skirt: (h, fl) => { if (squat) { const hy = Math.min(h + up, K[0][1] + 2), mid = Math.min(h + up, H[0][1] + 6.5); return [tf(-L.ww - .3, -62.5), tf(-L.hw - .5, -51), [K[0][0] - 1.6, hy], [M.shift * .6, mid], [K[1][0] + 1.6, hy], tf(L.hw + .5, -51), tf(L.ww + .3, -62.5)]; }
-        const hy = Math.min(h + up, sit ? K[0][1] + 1.5 : 1e9), sh = M.shift * .6, W = L.hw + 1.6 + fl; return [tf(-L.ww - .3, -62.5), tf(-L.hw - .5, -51), [-W + sh, hy], [sh, hy + 1], [W + sh, hy], tf(L.hw + .5, -51), tf(L.ww + .3, -62.5)]; } };
+        // etek ucu kalçayla eğilir (kalkan kalça tarafı yukarı), adımda / nefeste hafif salınır
+        const hy = Math.min(h + up, sit ? K[0][1] + 1.5 : 1e9), sh = M.shift * .6, W = L.hw + 1.6 + fl, sw = sit ? 0 : Math.sin(t * 1.7) * .35 + M.shift * .3, tl = sit ? 0 : M.hipLift * .45;
+        return [tf(-L.ww - .3, -62.5), tf(-L.hw - .5, -51), [-W + sh + sw, hy + tl], [sh + sw * .6, hy + 1], [W + sh + sw, hy - tl], tf(L.hw + .5, -51), tf(L.ww + .3, -62.5)]; } };
     if (Dsit) { g.fillStyle = '#5e4c40'; g.fillRect(-9.5, -54, 19, 27); g.fillStyle = '#6d5a4c'; g.fillRect(-11, -27.5, 22, 3.2); g.fillRect(-10, -24.3, 2.2, 24.3); g.fillRect(7.8, -24.3, 2.2, 24.3); }
     if (!back) accBack(g, L, O, V);
     if (!back) { g.save(); headT(); hairBack(g, L, -81, 16 * ((L.face || {}).cw || 1), M.hairSw); g.restore(); }
@@ -1939,6 +1969,8 @@ Stories.Fig = (() => {
       const P = legP(i, 1), sd = i ? 1 : -1, k = P[3], a = P[6], D = '#3a1a10';
       limb2(g, P, 3, L.skin, (L.an ? shade(L.skin, -.45) : 'rgba(60,30,20,.1)'), L.an ? .45 : .3);
       if (back) soft(g, k[0], k[1] + .4, L.kn * .45, .6, D, .14); else soft(g, k[0] - .2, k[1] - 1.2, L.kn * .45, L.kn * .55, '#ffffff', .1);
+      // 🪑 oturunca: diz kapağı öne çıkar (ışık), altında baldıra düşen gölge, uyluk üstü ışıklı
+      if (M.sit > .5 && !back) { soft(g, k[0], k[1] - .6, L.kn * .7, L.kn * .6, '#ffffff', .2); soft(g, k[0], k[1] + L.kn * .9, L.cf * .8, 2.2, D, .22); }
       soft(g, k[0] - sd * L.kn * .4, k[1] - .3, .7, 2.2, D, .06);
       const t = P[1]; soft(g, t[0] - sd * L.th * .32, t[1] + 2, L.th * .16, 5, D, .12);
       soft(g, a[0] - sd * .9, a[1] - .4, .55, .6, '#ffffff', .16);
@@ -2009,7 +2041,7 @@ Stories.Fig = (() => {
     if (back) {
       // 🔙 arkadan: saç sırta dökülür; M.look (±1) → omzunun üstünden profil baş, yoksa başın arkası (saç)
       g.save(); headT(); hairBack(g, L, -81, 16 * ((L.face || {}).cw || 1), M.hairSw); g.restore();
-      if (M.look) { g.save(); g.translate(N[0], N[1]); g.rotate(M.tilt); g.scale(.39 * HXS * (M.look < 0 ? -1 : 1) / kx, .39); g.translate(0, 63.4); headSide(g, L, t, M.eye, !!((E || M.E || {}).sm > .4), M.hairSw); accHead(g, L, O, true); g.restore(); }
+      if (M.look) { g.save(); g.translate(N[0], N[1]); g.rotate(M.tilt); g.scale(.39 * hs * HXS * (M.look < 0 ? -1 : 1) / kx, .39 * hs); g.translate(0, 63.4); headSide(g, L, t, M.eye, !!((E || M.E || {}).sm > .4), M.hairSw); accHead(g, L, O, true); g.restore(); }
       else { g.save(); headT(); headPath(g, -81, 16, L.an ? { ...(L.face || {}), an: 1 } : L.face, 0); g.fillStyle = L.an ? L.hair : shade(L.hair, -.08); g.fill(); if (L.an) { g.strokeStyle = shade(L.hair, -.5); g.lineWidth = .55; g.stroke(); } accHead(g, L, O, false, true); g.restore(); }
     } else { g.save(); headT(); headFront(g, L, t, [M.eye[0], M.eye[1], M.eye[2] > .5], E || M.E, M.hairSw, M.yaw || 0); accHead(g, L, O, false); g.restore(); }
     if (front) arm(1);
@@ -2026,8 +2058,9 @@ Stories.Fig = (() => {
   function gait(ph) {
     const R = Math.PI / 180;
     return {
-      hip: (10 + 23 * Math.cos(2 * Math.PI * (ph - .02))) * R,
-      kn: (4 + 13 * gauss(ph, .14, .07) + 58 * gauss(ph, .72, .13) + 58 * gauss(ph, -.28, .13)) * R,
+      // adım boyu doğal: kalça ±18°, salınan dizin bükümü 46° (arka ayak tekme gibi yükselmesin)
+      hip: (8 + 18 * Math.cos(2 * Math.PI * (ph - .02))) * R,
+      kn: (4 + 11 * gauss(ph, .14, .07) + 46 * gauss(ph, .72, .12) + 46 * gauss(ph, -.28, .12)) * R,
       an: (-6 * gauss(ph, .04, .04) + 10 * gauss(ph, .42, .14) - 22 * gauss(ph, .62, .07) + 6 * gauss(ph, .86, .08)) * R
     };
   }
@@ -2049,7 +2082,7 @@ Stories.Fig = (() => {
       // uyluk üstü kalça çıkıntısına (bp) bağlanır: merkez geriye kayar, genişler
       const top = lerp2(H, K, .12), bb = L.bp * (1 - Math.min(1, Math.max(0, Math.sin(G.b + .3)) * .6));
       // diz uyluk ve baldırdan çok dar olmasın (yandan boğum gibi görünüyordu): uyluk dize yumuşakça incelir
-      return [[H[0] - bb * .45, H[1], (L.th * .92 + bb * .9) * w], [top[0] - bb * .3, top[1], (L.th * .86 + bb * .6) * w], [...lerp2(H, K, .45), L.th * .74 * w], [...lerp2(H, K, .8), Math.max(L.kn * 1.2, L.th * .6) * w], [K[0], K[1], L.kn * 1.12 * w], [c[0] + bk[0] * .8, c[1] + bk[1] * .8, L.cf * 1.05 * w], [...lerp2(K, A, .72), L.cf * .7 * w], [A[0], A[1], L.an * w]];
+      return [[H[0] - bb * .45, H[1], (L.th * .92 + bb * .9) * w], [top[0] - bb * .3, top[1], (L.th * .86 + bb * .6) * w], [...lerp2(H, K, .45), L.th * .74 * w], [...lerp2(H, K, .8), Math.max(L.kn * 1.2, L.th * .6) * w], [K[0], K[1], L.kn * 1.12 * w], [c[0] + bk[0] * .8, c[1] + bk[1] * .8, L.cf * 1.05 * w], [...lerp2(K, A, .72), L.cf * .7 * w], [A[0], A[1], L.ak * w]];
     };
     const Gs = [far, near], bj = Math.sin(4 * Math.PI * p + 1.2) * .25, B = L.br * 1.05 + .3, bp = L.bp, belly = L.preg ? 5.5 : L.male ? .6 : 0;
     const V = { side: true, tf: rot, leg: (i, w) => legShape(Gs[i], w), thighIdx: 2, kneeIdx: 4, legLine: i => W(Gs[i], 'K'), hem: h => h + oy,
@@ -2069,14 +2102,14 @@ Stories.Fig = (() => {
       if (S.heel) { const a1 = G.at(-2.3, 3.2), a2 = G.at(-.9, 3.5), hx = H[0] + (a1[0] + a2[0]) / 2, hy = H[1] + Math.max(a1[1], a2[1]), gy = Math.min(Math.max(0, hy + .6), hy + 3.2);
         g.fillStyle = shade(shoe, -.2); g.beginPath(); g.moveTo(H[0] + a1[0], H[1] + a1[1]); g.lineTo(H[0] + a2[0], H[1] + a2[1]); g.lineTo(hx + .2, gy); g.lineTo(hx - .35, gy); g.closePath(); g.fill(); }
     };
-    // ✋ kol: yakın kolun tersi bacakla salınır (±12°), dirsek öndeyken daha çok bükülür
-    const armGeo = (ph, i) => { const c = Math.cos(2 * Math.PI * (ph - .02)), am = M.arms && M.arms[i], a = am ? am[0] * R + lean : (-12 * c + 1) * Math.PI / 180, e = am ? am[1] * R : (12 + 14 * Math.max(0, -c)) * Math.PI / 180, Sa = rot(-.3, -81.8);
+    // ✋ kol: yakın kolun tersi bacakla salınır (±19°), dirsek öndeyken daha çok bükülür
+    const armGeo = (ph, i) => { const c = Math.cos(2 * Math.PI * (ph - .02)), am = M.arms && M.arms[i], a = am ? am[0] * R + lean : (-19 * c + 2) * Math.PI / 180, e = am ? am[1] * R : (14 + 22 * Math.max(0, -c)) * Math.PI / 180, Sa = rot(-.3, -81.8);
       const E = [Sa[0] + Math.sin(a) * ARM[0], Sa[1] + Math.cos(a) * ARM[0]]; return [Sa, E, [E[0] + Math.sin(a + e) * ARM[1], E[1] + Math.cos(a + e) * ARM[1]]]; };
     const armSide = (ph, dk, i) => { const [Sa, E, Wr] = armGeo(ph, i); armDraw(g, L, Sa, E, Wr, dk ? shade(L.skin, dk) : L.skin, O.sl, dk, (M.hg || [])[i]); if (O.acc.includes('pompom')) pompom(g, Wr, (O.top || {}).c || L.top); };
     accBack(g, L, O, V);
     // 🙂 sabit yan pozda yüz bize döner (¾ baş, headFront): arka saç gövdenin arkasında kalır; yürürken profil (headSide)
-    const faceOn = !!M.legs, NH = rot(.5, -87.2), HS = .39 * (L.an ? AHX : HX);
-    if (faceOn) { g.save(); g.translate(NH[0], NH[1]); g.rotate(M.tilt); g.scale(HS, .39); g.translate(0, 63.4); hairBack(g, L, -81, 16 * ((L.face || {}).cw || 1), M.hairSw); g.restore(); }
+    const faceOn = !!M.legs, NH = rot(.5, -87.2), HK = .39 * (L.an ? AHS : 1) * HB, HS = HK * (L.an ? AHX : HX);
+    if (faceOn) { g.save(); g.translate(NH[0], NH[1]); g.rotate(M.tilt); g.scale(HS, HK); g.translate(0, 63.4); hairBack(g, L, -81, 16 * ((L.face || {}).cw || 1), M.hairSw); g.restore(); }
     armSide(p + .5, -.18, 0);
     legDraw(0, -.18);
     // 👕 gövde profili: göğüs öne (Boob Size), kalça arkaya (Butt Size), bel çukuru (lordoz); adımda hafif sekme
@@ -2087,6 +2120,8 @@ Stories.Fig = (() => {
     const tg = g.createLinearGradient(-6, 0, 8, 0); tg.addColorStop(0, shade(L.skin, -.12)); tg.addColorStop(.6, L.skin); tg.addColorStop(1, shade(L.skin, .06));
     g.beginPath(); cat(g, P, true); g.closePath(); g.fillStyle = tg; g.fill();
     g.save(); g.beginPath(); cat(g, P, true); g.closePath(); g.clip();
+    // 🌸 yandan meme ucu (göğüs ucunda; kıyafet örter)
+    if (L.br && !LOD && /^#[0-9a-f]{6}$/i.test(L.skin)) { const q = rot(5.3 + B * .96, -73.4 + bj), ar = mix(L.skin, '#b0505e', .38); ell(g, q[0], q[1], .55, B * .2 + .4, ar); ell(g, q[0] + .25, q[1], .3, .32, shade(ar, -.12)); }
     wearTorso(g, L, O, V);
     if (L.br) { g.strokeStyle = 'rgba(0,0,0,.16)'; g.lineWidth = .5; const a = rot(5.2 + B * .7, -70.9 + bj), b = rot(4.9, -69.8); line(g, a[0], a[1], b[0], b[1]); }
     // 🌗 yandan gövde hacmi: sırt ve ön kenar koyu, ortada ışık; göğüs üstü ve kalça ışığı, bel çukuru gölgesi
@@ -2106,15 +2141,39 @@ Stories.Fig = (() => {
     soft(g, N[0] + 1.4, N[1] - .6, 2.2, 1.2, '#2a1410', .3);
     wearNeck(g, L, O, V);
     if (M.nb) armSide(p, 0, 1);
-    if (faceOn) { g.save(); g.translate(N[0], N[1]); g.rotate(M.tilt); g.scale(HS, .39); g.translate(0, 63.4); headFront(g, L, t, [-.7, 0, 0], M.E, M.hairSw, .5); accHead(g, L, O, false); g.restore(); }
-    else { g.save(); g.translate(N[0], N[1]); g.rotate(M.tilt); g.scale(.39 * HXS, .39); g.translate(0, 63.4); headSide(g, L, t, M.eye, !!(M.E && M.E.sm > .4), M.hairSw); accHead(g, L, O, true); g.restore(); }
+    if (faceOn) { g.save(); g.translate(N[0], N[1]); g.rotate(M.tilt); g.scale(HS, HK); g.translate(0, 63.4); headFront(g, L, t, [-.7, 0, 0], M.E, M.hairSw, .5); accHead(g, L, O, false); g.restore(); }
+    else { g.save(); g.translate(N[0], N[1]); g.rotate(M.tilt); g.scale(HK * HXS, HK); g.translate(0, 63.4); headSide(g, L, t, M.eye, !!(M.E && M.E.sm > .4), M.hairSw); accHead(g, L, O, true); g.restore(); }
     if (!M.nb) armSide(p, 0, 1);
   }
+  /* ✒️ dış kontur (o.ol: true ya da renk): figür ayrı katmana çizilir, siluet 8 yöne kaydırılıp koyu renkle altına basılır (arka plandan ayrışır).
+   * Katman tam piksele hizalı (bulanıklık yok); gölge elipsi kontursuz ana bağlama çizilir */
+  const OL_COL = 'rgba(52,24,46,.88)', OLC = [];
+  function drawOl(g, x, y, s, o) {
+    draw(g, x, y, s, { ...o, ol: 0, _shOnly: 1 });
+    const L = o.look || look(null), TF = g.getTransform(), m = Math.hypot(TF.a, TF.b), px = s * L.h * m;
+    const dx = TF.a * x + TF.c * y + TF.e, dy = TF.b * x + TF.d * y + TF.f, W = Math.ceil(px * 2.3) + 10, H = Math.ceil(px * 1.4) + 10;
+    const bx = Math.floor(dx - W / 2), by = Math.floor(dy - px * 1.22 - 5);
+    if (!OLC.length) OLC.push(document.createElement('canvas'), document.createElement('canvas'));
+    const [a, b] = OLC;
+    if (a.width < W || a.height < H) { a.width = b.width = Math.max(a.width, W); a.height = b.height = Math.max(a.height, H); }
+    const ca = a.getContext('2d'), cb = b.getContext('2d');
+    ca.setTransform(1, 0, 0, 1, 0, 0); ca.clearRect(0, 0, W, H);
+    ca.setTransform(TF.a, TF.b, TF.c, TF.d, TF.e - bx, TF.f - by);
+    draw(ca, x, y, s, { ...o, ol: 0, ring: null, _noSh: 1 });
+    cb.setTransform(1, 0, 0, 1, 0, 0); cb.globalCompositeOperation = 'copy'; cb.drawImage(a, 0, 0, W, H, 0, 0, W, H);
+    cb.globalCompositeOperation = 'source-in'; cb.fillStyle = o.ol === true ? OL_COL : o.ol; cb.fillRect(0, 0, W, H); cb.globalCompositeOperation = 'source-over';
+    const r = clamp(px / 230, .8, 2.6);
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+    for (let i = 0; i < 8; i++) { const an = i * Math.PI / 4; g.drawImage(b, 0, 0, W, H, bx + Math.cos(an) * r, by + Math.sin(an) * r, W, H); }
+    g.drawImage(a, 0, 0, W, H, bx, by, W, H);
+    g.restore();
+  }
   function draw(g, x, y, s, o = {}) {
+    if (o.ol && !o._noSh && !o._shOnly && typeof document !== 'undefined' && g.getTransform) return drawOl(g, x, y, s, o);
     const L = o.look || look(null), pose = o.pose || 'idle', t = o.t || 0, k = s * L.h / 100, side = q => SIDE.has(q);
     // gerçek piksel boyu = birim boy × bağlamın ölçeği (şehir dünyayı ölçekleyerek çizer)
     const TF = g.getTransform && g.getTransform(), m = TF && TF.a !== undefined ? Math.hypot(TF.a, TF.b) : 1, px = k * 100 * m;
-    LOD = o.lod !== undefined ? o.lod : px < 75 ? 2 : px < 170 ? 1 : 0; TT = t;
+    LOD = o.lod !== undefined ? o.lod : px < 75 ? 2 : px < 170 ? 1 : 0; TT = t; HB = L.an ? 1 + clamp((480 - px) / 300, 0, 1) * .09 : 1;
     const fp = o.from && o.from.pose !== pose ? o.from.pose : null, kk = fp ? ss(o.from.k) : 1;
     let cur = pose, M, sq = 1;
     // önden ↔ yandan geçişte figür döner (yatayda daralıp genişler)
@@ -2128,8 +2187,9 @@ Stories.Fig = (() => {
     // 🛏️ uzanma: figür sırtüstü, baş solda (ayak ortası x, y'de kalır)
     const lie = M.lie > .5;
     if (lie) g.rotate(-Math.PI / 2);
-    else { g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(0, 0, 12, 3, 0, 0, Math.PI * 2); g.fill(); }
+    else if (!o._noSh) { g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(0, 0, 12, 3, 0, 0, Math.PI * 2); g.fill(); }
     if (o.ring && !lie) { g.strokeStyle = o.ring; g.lineWidth = 1.6; g.beginPath(); g.ellipse(0, 0, 13, 3.5, 0, 0, Math.PI * 2); g.stroke(); }
+    if (o._shOnly) { g.restore(); return; }
     if (side(cur)) drawSide(g, L, t, M); else drawFront(g, L, M, t, prop, M.E);
     g.restore();
   }
@@ -2144,7 +2204,7 @@ Stories.Fig = (() => {
     let lid = SPR_LOOK.get(L); if (!lid) SPR_LOOK.set(L, lid = ++sprN);
     const pose = o.pose || 'idle', t = o.t || 0, fps = pose === 'dance' ? 8 : 4;
     const fr = pose === 'walk' ? Math.floor((((t * .95) % 1) + 1) % 1 * 12) : Math.floor(t * fps) % (fps * 8), tq = pose === 'walk' ? fr / 12 / .95 : fr / fps;
-    const S = Math.max(4, Math.round(px)), key = lid + '|' + pose + '|' + fr + '|' + (o.dir || 1) + '|' + S + '|' + FIG_STYLE;
+    const S = Math.max(4, Math.round(px)), key = lid + '|' + pose + '|' + fr + '|' + (o.dir || 1) + '|' + S + '|' + FIG_STYLE + (o.ol ? '|o' : '');
     let c = SPR.get(key);
     if (c) { SPR.delete(key); SPR.set(key, c); }
     else {
@@ -2281,6 +2341,7 @@ Stories.Fig = (() => {
   const SEED_BG = ['home', 'bedroom', 'cafe', 'park', 'beach', 'kitchen', 'office', 'mall', 'pub', 'spa', 'hotel', 'fair', 'car', 'gym'];
   const seedScene = s => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) | 0; return SEED_BG[Math.abs(h) % SEED_BG.length]; };
   // o.expr: ifade (EXPRS) · o.t: animasyon anı (öpücük gönderirken kalp havadayken)
+  const PFL = [];
   function portrait(L, o = {}) {
     const size = o.size || 256, cv = o.canvas || document.createElement('canvas'), pose = o.pose || 'smile';
     cv.width = cv.height = size; const g = cv.getContext('2d');
@@ -2288,16 +2349,43 @@ Stories.Fig = (() => {
     sceneCached(g, size, sk, !!o.night && OUTDOOR.concat(['office', 'home', 'hotel', 'cafe', 'bedroom', 'car']).includes(sk), L);
     const F = FRAMES[o.frame] || FRAMES.half, u = size / (F[1] - F[0]) / L.h, t = o.t !== undefined ? o.t : pose === 'drink' ? .79 : pose === 'blow' ? 1.75 : pose === 'stretch' ? 2 : 2;
     const D = { pose, t, look: L, dir: o.dir || 1, expr: o.expr || undefined };
+    // figür ayrı katmana çizilir (💡 sceneLight sahne ışığını figüre uygular)
+    if (!PFL.length) PFL.push(document.createElement('canvas'));
+    const fl = PFL[0]; fl.width = fl.height = size; const fg = fl.getContext('2d');
     if (pose === 'lie' || pose === 'lounge') {
       // yatay: kadraj aralığı soldan sağa (baş solda), gövde ekranın ortasından biraz aşağıda
-      const k = size / (F[1] - F[0]); draw(g, -F[0] * k, size * .56, 100 * k / L.h, D);
+      const k = size / (F[1] - F[0]); draw(fg, -F[0] * k, size * .56, 100 * k / L.h, D);
     } else if (pose === 'prone') {
-      const [cx, cy, r] = PRONE_F[o.frame] || PRONE_F.half, k = size / r, d = D.dir; draw(g, size / 2 - cx * k * d, size / 2 - cy * k, 100 * k / L.h, D);
+      const [cx, cy, r] = PRONE_F[o.frame] || PRONE_F.half, k = size / r, d = D.dir; draw(fg, size / 2 - cx * k * d, size / 2 - cy * k, 100 * k / L.h, D);
     } else {
       const off = o.frame !== 'full' ? POSE_OFF[pose] || 0 : 0;
-      draw(g, size / 2, (-F[0] - off) * u * L.h, 100 * u, D);
+      draw(fg, size / 2, (-F[0] - off) * u * L.h, 100 * u, D);
     }
+    sceneLight(g, fl, size, sk, !!o.night);
     return cv;
+  }
+  /* 💡 sahne ışığı (portre): figür arka plana yapıştırılmış görünmesin — kenar ışığı (rim) ve ortam rengi figürün üstüne,
+   * kenar karartma tüm kareye. [renk, ışığın geldiği yan -1 sol / 1 sağ, güç] */
+  const SC_LIGHT = { studio: ['#ffffff', -1, .1], home: ['#ffd8a8', -1, .12], bedroom: ['#ffc6a0', 1, .14], bathroom: ['#dff4ff', -1, .1], kitchen: ['#fff0c8', -1, .1], car: ['#cfe3ff', 1, .12],
+    hotel: ['#ffd49a', 1, .14], cafe: ['#ffc58a', -1, .14], office: ['#e6f0ff', -1, .1], school: ['#fff4d6', -1, .1], gym: ['#e8f4ff', 1, .12], spa: ['#ffe6d4', -1, .12], hospital: ['#e8fbff', -1, .1],
+    police: ['#9cc4ff', 1, .16], mall: ['#fff2dc', -1, .1], pub: ['#ff9a4a', 1, .18], club: ['#d06bff', 1, .22], casino: ['#ffcf5a', 1, .18], cinema: ['#7fb2ff', -1, .18], church: ['#ffe3a8', -1, .16],
+    park: ['#fff1b8', 1, .14], beach: ['#ffd48a', 1, .18], fair: ['#ff9ad0', -1, .16], farm: ['#ffe2a0', 1, .14] };
+  const LIT = [];
+  // fl: yalnız figürün çizildiği saydam katman. Figüre ortam rengi + ışık yanının tersinde hafif gölge, ışık yanındaki kenarına renkli ışık şeridi; sonra sahnenin üstüne basılır, kareye vinyet
+  function sceneLight(g, fl, size, sk, night) {
+    const [c0, sd, k0] = SC_LIGHT[sk] || SC_LIGHT.studio, c = night && OUTDOOR.includes(sk) ? '#8fb0ff' : c0, k = night ? k0 * 1.25 : k0, fg = fl.getContext('2d');
+    fg.save(); fg.globalCompositeOperation = 'source-atop';
+    const sg = fg.createLinearGradient(0, 0, size, 0); sg.addColorStop(sd > 0 ? 0 : 1, 'rgba(25,10,35,' + (k * .9).toFixed(3) + ')'); sg.addColorStop(.55, 'rgba(25,10,35,0)'); sg.addColorStop(sd > 0 ? 1 : 0, alpha(c, k * .6));
+    fg.fillStyle = sg; fg.fillRect(0, 0, size, size); fg.fillStyle = alpha(c, k * .35); fg.fillRect(0, 0, size, size); fg.restore();
+    if (!LIT.length) LIT.push(document.createElement('canvas'));
+    const b = LIT[0]; b.width = b.height = size; const lg = b.getContext('2d'), r = Math.max(1.5, size / 110);
+    // kenar = figür ∖ (figür, ışığın tersine r kaydırılmış): yalnız ışığa bakan kenar kalır
+    lg.drawImage(fl, 0, 0); lg.globalCompositeOperation = 'source-in'; lg.fillStyle = alpha(c, Math.min(.85, .35 + k * 2.5)); lg.fillRect(0, 0, size, size);
+    lg.globalCompositeOperation = 'destination-out'; lg.drawImage(fl, -sd * r, 0); lg.globalCompositeOperation = 'source-over';
+    g.drawImage(fl, 0, 0);
+    g.save(); g.globalCompositeOperation = 'screen'; if (g.filter !== undefined) g.filter = `blur(${(r * .35).toFixed(2)}px)`; g.drawImage(b, 0, 0); g.restore();
+    const vg = g.createRadialGradient(size / 2, size * .45, size * .3, size / 2, size * .5, size * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(15,5,25,' + (.16 + (night ? .12 : 0)) + ')');
+    g.fillStyle = vg; g.fillRect(0, 0, size, size);
   }
   // 🏞️ yalnız sahne (figürsüz; sohbet / sahne arka planı): w × h, kare sahne ortadan kırpılır
   function backdrop(key, w, h, night) {

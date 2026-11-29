@@ -320,5 +320,8 @@ Stories.I18n.add({
   'Arkadan bakış': 'Back, looking over shoulder', 'Arkadan kavis': 'Back arch', 'Arkadan diz çök': 'Back kneel', '¾ duruş': '¾ pose', '¾ saçta el': '¾ hand in hair', 'Eğilip bak': 'Lean in and look', 'Yukarıdan selfie': 'High-angle selfie', 'Ayna selfiesi': 'Mirror selfie', 'Masaya eğil': 'Lean on the table', 'Yüzüstü uzan': 'Lying on stomach', 'Ayağı duvarda': 'Foot on the wall', 'Yarım toplu': 'Half-up', 'İki yandan': 'Pigtails', 'İnce örgüler': 'Box braids', 'İki topuz': 'Space buns', 'Yüksek iki yandan': 'Twin tails', 'Yandan at kuyruğu': 'Side ponytail',
   'Burgu bukleler': 'Drill curls', 'Taç örgü': 'Crown braid', 'Balık sırtı örgü': 'Fishtail braid', 'Hime kesim': 'Hime cut', 'Wolf cut': 'Wolf cut', 'Balon at kuyruğu': 'Bubble ponytail',
   'Islak, geriye taranmış': 'Wet, slicked back', 'Çubuklu dağınık topuz': 'Messy bun with sticks', 'Ombre uçlar': 'Ombre ends', 'İki renkli saç': 'Two-tone hair', 'Alt katı boyalı': 'Peekaboo color',
-  'Renkli röfle': 'Color streaks', 'Saç kurdelesi': 'Hair ribbon', 'Saçta çiçek': 'Flower in hair', 'Saç firketeleri': 'Hairpins'
+  'Renkli röfle': 'Color streaks', 'Saç kurdelesi': 'Hair ribbon', 'Saçta çiçek': 'Flower in hair', 'Saç firketeleri': 'Hairpins',
+  'Poz': 'Pose', 'İfade': 'Expression', 'Kıyafet': 'Outfit', 'Stil': 'Style', 'Hareket': 'Moving', 'Jest': 'Gestures', 'Yerde': 'On the floor', 'Seksi': 'Sexy',
+  'Yandan / arkadan': 'Side / back', 'Duraklat': 'Pause', 'Yönü çevir': 'Flip direction', 'Poza dokun': 'Tap a pose', 'Portre': 'Portrait',
+  '2D figür stüdyosu: karakterlerini çizilmiş figür olarak gör; poz, ifade, kıyafet ve çizim stilini alttaki butonlarla değiştir, kendi karakterini oluştur, profil portresini seç.': '2D figure studio: see your characters as drawn figures; change pose, expression, outfit and drawing style with the buttons below, build your own character, pick a profile portrait.'
 });
