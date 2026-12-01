@@ -89,10 +89,10 @@
   const FIG_UND_SLOTS = ['elbise', 'ust', 'alt', 'sutyen', 'tanga', 'corap'];
   function figDressed(c) {
     try {
-      const th = c && c.id && mainThread(c), u = th && th.undress && th.undress[c.id];
-      if (!u) return c;
-      const off = FIG_UND_SLOTS.filter(s => slotOff(u, s));
-      return off.length ? { ...c, outfit: { ...(c.outfit || {}), _off: off } } : c;
+      const th = c && c.id && mainThread(c), u = th && th.undress && th.undress[c.id], wt = th ? wetOf(th) : 0;
+      // 💧 v1300 ıslaklık: ıslanınca şeffaflaşan parçalar (figure.js outfitOf _wet)
+      const off = u ? FIG_UND_SLOTS.filter(s => slotOff(u, s)) : [];
+      return off.length || wt ? { ...c, outfit: { ...(c.outfit || {}), ...(off.length ? { _off: off } : {}), ...(wt ? { _wet: wt } : {}) } } : c;
     } catch (e) { return c; }
   }
   const figAvatar = (c, css) => { const p = figPoseOf(c.id); return figShot(figDressed(c), { pose: p.pose || figDefPose(c), frame: p.frame || 'head', scene: p.scene, size: figPx(css || 64), expr: figExpr(c, p) }); };
@@ -1460,6 +1460,39 @@
   // 📰 Lia'nın haberleri (en yeni üstte); href → ilgili kitap bölümü / sayfa
   // [simge, başlık, özet, bağlantı, (detay bölümleri [[ara başlık, metin]…]), (kategori)] · ilk haber manşet olur
   const HOME_NEWS = [
+    ['🛠️', 'Kıyafet çizimleri düzeldi', 'Hazır kombinler ve "Hepsini çıkar" artık avatarda doğru görünüyor: plaj ve iç çamaşırı kombinlerinin üstüne tarzın kıyafeti çizilmiyor. Dantel sütyenlerin dokusu tene taşmıyor, göbek normal bel pantolon ve eteğin altında kalıyor.', '#/figur', [
+      ['👙 Kombinler', 'Plaj · …, Kalp bantlar, Altın zincirler gibi üstü / altı boş kombinlerde avatar artık bikini ya da iç çamaşırıyla çiziliyor; önceden tarzına göre bir üst giydiriliyordu. 🫣 Hepsini çıkar da iç çamaşırıyla gösteriyor.'],
+      ['🎲 Rastgele kıyafet', 'Gardırobunda üst ya da alt kalmayan karakter rastgele kombinde elbise giyiyor; o da yoksa tarzına göre giyinik kalıyor, iç çamaşırıyla kalmıyor.'],
+      ['🧵 Dantel ve göbek', 'Dantel sütyenlerin deseni fincan kenarında bitiyor. Göbek ve göbek piercing yalnız bel açıkken (alt giyim yok ya da alçak bel) görünüyor.'],
+      ['💧 Islak kumaş', 'Sırılsıklamken şeffaflaşan parçalar artık tamamen kaybolmuyor; kumaş hafifçe görünüyor.']], 'Düzeltme', [
+      'Onu Plaj · O-halka kombiniyle giydiriyorsun; avatarında artık turuncu bikinisi ve altın halkaları var, üstünde tişört yok.',
+      'Kot giymişken göbek piercing\'i kotun altında kalıyor; alçak bel kotta ise sallantısı görünüyor.']],
+    ['💎', 'Yeni takılar', 'Oluştur → 👓 Accessory ve ✨ Marks\'a 19 takı geldi ve hepsi figürde çiziliyor: sallantılı ve inci küpe, kulak kafesi, kıkırdak piercing; inci, harf ve katmanlı kolyeler, kalp madalyon, gösterişli gerdanlık; septum, dudak ve kaş piercing; göbek zinciri, sallantılı göbek piercing; meme ucu halkası ve zinciri.', '#/figur', [
+      ['👂 Kulak', 'Sallantılı damla küpe (yürürken sallanır), inci küpe, kulak kafesi, kıkırdak piercing dizisi.'],
+      ['📿 Boyun', 'İnci kolye, harf kolye (adının baş harfi), kalp madalyon, katmanlı zincir, taşlı gösterişli gerdanlık.'],
+      ['👃 Yüz', 'Septum halkası, dudak piercing, kaş piercing. Dil piercing de artık dilini çıkarınca görünüyor.'],
+      ['🌟 Bel', 'İki sıra göbek zinciri (alt giyim yokken), sallantılı göbek piercing (alçak bel kotla da görünür). Göbek artık normal bel pantolon ve eteğin altında kalıyor.'],
+      ['🔥 İddialı', 'Meme ucu halkası, iki halka arası zincir; Meme piercing de artık çiziliyor. Kıyafet örter, çıplakken ya da şeffaf kıyafette görünür.']], 'Yeni özellik', [
+      'Yürürken sallantılı küpeleri hafifçe sallanıyor.',
+      'Boynundaki harf kolyede adının baş harfi parlıyor.',
+      'Şeffaf gecelikten meme ucu zinciri seçiliyor.']],
+    ['🔥', '22 parça daha iddialı', 'Gardırobun en cesur rafı: ıslanınca şeffaflaşan beyaz tişört, gömlek ve yazlık elbise; göğüs altı kesik, yanları bağcıklı, sırtı kalçaya kadar açık elbiseler; whale tail kot, chaps, kemer etek; açık göğüslü ve jartiyerli body, göğüs ve uyluk harness.', '#/figur', [
+      ['💧 Islanınca şeffaf', 'Beyaz ince tişört, beyaz erkek gömleği ve beyaz yazlık elbise sohbetteki ıslaklıkla (💧 1–3) avatarda giderek şeffaflaşıyor.'],
+      ['👗 Elbiseler', 'Göğüs altı kesik, yanları açık bağcıklı, sırtı kalçaya kadar açık, altın zincir örgü mini, kurdele sargı, çift yırtmaçlı maksi, şeffaf panelli lateks.'],
+      ['👚 Üst ve alt', 'Mikro crop, önden düğümlü gömlek, kol oyukları derin tank top; kemer etek, alçak bel kot (tanga ipleri görünür), arkası ve önü açık deri chaps.'],
+      ['🩱 Body ve aksesuar', 'Yüksek kesim 80\'ler body, açık göğüslü dantel body, jartiyerli body, arkası dikişli uyluk çorabı, deri uyluk harness, deri göğüs harness.'],
+      ['🧥 Hazır kombinler', 'Islak tişört, Senin gömleğin, Beyaz yazlık, Underboob gecesi, Açık sırt, Whale tail, Kemer etek, Kovboy gecesi, 80\'ler aerobik, Açık göğüslü body, Jartiyerli body, Deri harness.']], 'Yeni özellik', [
+      'Senin beyaz gömleğinle duştan çıkıyor; ıslak kumaş göğsüne yapışmış, avatarında her şey belli.',
+      'Arkasını dönüyor; lacivert elbisenin sırtı kalçasının başına kadar açık.',
+      'Alçak bel kotunun üstünden tangasının ipleri kalçalarına doğru çıkıyor.']],
+    ['👙', '12 sütyen, 13 bikini', 'İç çamaşırı çekmecesi doldu: straplez, plunge, kafes, longline, raf sütyen, kalp göğüs ucu bantları, altın zincir sütyen ve daha fazlası. Plajda tek omuz, O-halkalı, underboob, tığ işi, holografik, zincirli bikiniler ve suya girince şeffaflaşan beyaz bikini var.', '#/figur', [
+      ['👙 Sütyenler', 'Straplez, derin V (plunge), saten, ön kopçalı push-up, kafes, longline dantel, açık uçlu raf sütyen, kalp göğüs ucu bantları, altın zincir sütyen, leopar, tığ işi bralet, fırfırlı bralet.'],
+      ['🏖️ Bikiniler', 'Tek omuz, çapraz bantlı, O-halkalı, underboob, tığ işi, fırfırlı, leopar, holografik, tokalı, zincir askılı, retro yüksek bel, şeffaf PVC; çoğunun kendi altı var. Hepsi plaj olaylarının bikini kapılarından geçiyor.'],
+      ['💧 Islak beyaz bikini', 'Kuruyken masum beyaz bir bikini. Sohbette ıslandıkça (💧 1–3) avatarda giderek şeffaflaşıyor.'],
+      ['🧥 Hazır kombinler', '13 plaj kombini (Plaj · tek omuz … Plaj · ıslak beyaz) ve 4 iç çamaşırı kombini: Kalp bantlar, Raf ve jartiyer, Longline gece, Altın zincirler. Profil → 👗 Giydir\'de.']], 'Yeni özellik', [
+      'Onu plaja çağırıyorsun; beyaz bikinisiyle denize giriyor, çıktığında kumaş tenine yapışmış, avatarında her şey belli.',
+      'Ön kopçalı sütyeninin kopçasına parmağını koyuyorsun; tek tıkla iki kupa iki yana açılıyor.',
+      'Altın zincir sütyeninin sarkan zincirleri her adımında şıngırdıyor.']],
     ['💋', '22 iddialı ve transparan parça', 'Gardıroba 10 iddialı ve 12 transparan parça daha geldi: bandaj elbise, halter bluz, deri hot pants, bağcıklı tayt, altın vücut zinciri; pullu çıplak elbise, file body, şeffaf PVC yağmurluk, şeffaf pijama ve daha fazlası. Saydam kumaşların altındaki iç çamaşırı çizimde görünüyor.', '#/figur', [
       ['💋 İddialı parçalar', 'Bandaj elbise, tek omuz mini elbise, korse elbise, halter yaka sırtı açık bluz, mikro mini etek, deri mini şort, kesik paça kot şort, yanları bağcıklı deri tayt, kırmızı vinil mini etek, altın vücut zinciri.'],
       ['🫧 Transparan parçalar', 'Pullu çıplak elbise, çiçek işlemeli tül elbise, şifon gecelik ve sabahlık, şeffaf plaj kaftanı, file body, file crop top, fiyonklu organze bluz, şeffaf dantel tayt, şeffaf PVC mini etek, şeffaf PVC yağmurluk, şeffaf saten pijama, fiyonklu tül külot.'],
@@ -3390,14 +3423,16 @@
   const wPick = (w, r) => { let x = r * w.reduce((a, b) => a + b, 0); const i = w.findIndex(v => (x -= v) < 0); return i < 0 ? w.length - 1 : i; };
   // kökene göre sabit (id hash'li) değer: map dizi ise değerin kendisi, nesne ise Türkçe karşılığı; köken yoksa ''
   const cmLookV = (c, g, map) => { const w = lookW(c, g); if (!w) return ''; const ks = Array.isArray(map) ? map : Object.keys(map), k = ks[wPick(w, cmNum(c, 'lk' + g, 1000) / 1000)]; return Array.isArray(map) ? k : map[k]; };
-  const CM_MARKS = { Freckles: 'Çil', Dimples: 'Gamze', 'Beauty Mark': 'Güzellik beni', Tattoo: 'Dövme', 'Nose Piercing': 'Burun piercing', 'Navel Piercing': 'Göbek piercing', 'Nipple Piercing': 'Meme piercing', 'Tongue Piercing': 'Dil piercing', Glasses: 'Gözlük', Braces: 'Diş teli' };
+  const CM_MARKS = { Freckles: 'Çil', Dimples: 'Gamze', 'Beauty Mark': 'Güzellik beni', Tattoo: 'Dövme', 'Nose Piercing': 'Burun piercing', 'Navel Piercing': 'Göbek piercing', 'Nipple Piercing': 'Meme piercing', 'Tongue Piercing': 'Dil piercing', 'Septum Piercing': 'Septum piercing', 'Lip Piercing': 'Dudak piercing', 'Eyebrow Piercing': 'Kaş piercing', 'Cartilage Piercing': 'Kıkırdak piercing', Glasses: 'Gözlük', Braces: 'Diş teli' };
   const CM_LIPS = { Thin: 'İnce', Natural: 'Doğal', Full: 'Dolgun', Plump: 'Etli', 'Heart-shaped': 'Kalp şeklinde', Wide: 'Yayvan', Filler: 'Dolgulu' };
   const CM_LEGS = { Slim: 'İnce', Toned: 'Fit', 'Thick Thighs': 'Kalın butlu', Long: 'Uzun' };
   const CM_WAIST = { Tiny: 'Daracık', Slim: 'İnce', Average: 'Normal', Wide: 'Kalın' };
   const CM_STYLE = { Casual: 'Gündelik', Elegant: 'Şık', Sporty: 'Sportif', Goth: 'Gotik', Girly: 'Feminen', Business: 'İş kadını' };
   // 👁️👓💅🚬 (traits.js eyecolor / accessory / care / habit)
   const CM_EYE_T = { Brown: 'Kahverengi', Hazel: 'Ela', Green: 'Yeşil', Blue: 'Mavi', Black: 'Siyah', Honey: 'Bal rengi' };
-  const CM_ACC = { Earrings: 'Küpe', 'Hoop Earrings': 'Halka küpe', Necklace: 'Kolye', Choker: 'Choker', Bracelet: 'Bilezik', Anklet: 'Halhal', Rings: 'Yüzükler', Watch: 'Kol saati', 'Hair Clip': 'Saç tokası', 'Hair Ribbon': 'Saç kurdelesi', 'Hair Flower': 'Saçta çiçek', Hairpins: 'Saç firketeleri' };
+  const CM_ACC = { Earrings: 'Küpe', 'Hoop Earrings': 'Halka küpe', 'Drop Earrings': 'Sallantılı küpe', 'Pearl Earrings': 'İnci küpe', 'Ear Cuff': 'Kulak kafesi', Necklace: 'Kolye', 'Pearl Necklace': 'İnci kolye', 'Initial Necklace': 'Harf kolye',
+    Locket: 'Kalp madalyon', 'Layered Chains': 'Katmanlı zincir', 'Statement Necklace': 'Gösterişli gerdanlık', Choker: 'Choker', Bracelet: 'Bilezik', Anklet: 'Halhal', Rings: 'Yüzükler', Watch: 'Kol saati',
+    'Belly Chain': 'Göbek zinciri', 'Navel Dangle': 'Sallantılı göbek piercing', 'Nipple Rings': 'Meme ucu halkası', 'Nipple Chain': 'Meme ucu zinciri', 'Hair Clip': 'Saç tokası', 'Hair Ribbon': 'Saç kurdelesi', 'Hair Flower': 'Saçta çiçek', Hairpins: 'Saç firketeleri' };
   const CM_CARE = { Manicure: 'Manikürlü', 'Long Nails': 'Uzun tırnak', 'Natural Nails': 'Doğal tırnak', 'Heavy Makeup': 'Yoğun makyaj', 'Light Makeup': 'Hafif makyaj', 'No Makeup': 'Makyajsız', 'Lash Extensions': 'Kirpik uzatma', 'Skincare Routine': 'Cilt bakımı', 'Perfume Lover': 'Parfüm tutkunu' };
   const CM_HABIT = { Smoker: 'Sigara içer', Vaper: 'Elektronik sigara', 'Social Drinker': 'Sosyal içici', 'Non-Drinker': 'İçki içmez', 'Coffee Addict': 'Kahve bağımlısı', 'Gym Regular': 'Spor salonu müdavimi', Gamer: 'Oyun sever', Bookworm: 'Kitap kurdu', 'Party Lover': 'Parti sever', 'Early Bird': 'Sabahçı', 'Night Owl': 'Gece kuşu' };
   const cmMulti = (c, map) => (c.traits || []).filter(t => map[t]).map(t => map[t]).join(' · ');
@@ -28745,8 +28780,11 @@
   function randOutfit(c) {
     const w = (c.wardrobe || []).map(clItem).filter(x => x && x.style !== 'k'), of = s => { const xs = w.filter(x => x.slot === s); return xs.length ? pickOne(xs).id : ''; };
     const dress = !!of('elbise') && Math.random() < .35;
-    return { ust: dress ? '' : of('ust'), alt: dress ? '' : of('alt'), elbise: dress ? of('elbise') : '', sutyen: of('sutyen'), tanga: of('tanga'), corap: Math.random() < .5 ? of('corap') : '',
+    const r = { ust: dress ? '' : of('ust'), alt: dress ? '' : of('alt'), elbise: dress ? of('elbise') : '', sutyen: of('sutyen'), tanga: of('tanga'), corap: Math.random() < .5 ? of('corap') : '',
       ...Object.fromEntries(ACC_SLOTS.map(s => [s, Math.random() < .3 ? of(s) : ''])) };
+    // v1301: gardıropta üst / alt yoksa elbise; o da yoksa dış yuvalar yazılmaz (figür boş yazılmış yuvayı "bilerek çıkarılmış" sayar, yazılmamışı tarzdan giydirir)
+    if (!r.ust && !r.alt && !r.elbise) { r.elbise = of('elbise'); if (!r.elbise) { delete r.ust; delete r.alt; delete r.elbise; } }
+    return r;
   }
   const outfitOf = c => c.outfit || {};
   const outfitItems = c => WEAR_ORDER.map(s => clItem(outfitOf(c)[s])).filter(Boolean);
@@ -30470,6 +30508,8 @@
       <p><b>👗 Giyim</b>: karakterin "genelde giydikleri" (üst, alt, elbise, sütyen, tanga / külot, çorap / jartiyer; günlük ve 🔥 iddialı) Oluştur'da rastgele gelir. Profil → 👗 Giyim ya da sohbetteki 📊 kartta 👗 çipiyle istediğin gibi giydirirsin. Karakter giydiğine göre konuşur: "ne giyiyorsun?" sorusuna, Show Tits / Show Ass'te ("Gömleğimin üst düğmelerini açtım…"), ilk sevişmede soyunurken ("Mini eteğimi belime kadar sıyırdım"), "sütyenini çıkar", "tanga mı giydin" gibi mesajlarda.</p>
       <p>✨ Yeni parçalar: 🔥 iddialı dar mini elbise, kruvaze elbise, pul payetli parti elbisesi, kesikli body, şeffaf dantel teddy, babydoll gecelik (dantel kupa, şeffaf etek), örgü bacak ısıtıcı ve çizgili diz üstü çorap. 🫧 Transparan: tül gece elbisesi, file mini elbise, şeffaf dantel sabahlık, şeffaf tül etek, şeffaf gömlek ve file tulum; altındaki iç çamaşırı çizimde görünür. 🎭 Kostümler: kimono, denizci üniforması, hanbok, sari, dirndl, idol sahne kostümü, bale mayosu ve tütü, buz pateni elbisesi, Noel Baba kostümü, kunoichi, kayak tulumu ve sarı yağmurluk. Hazır kombinler: Parti gecesi, Babydoll gecesi, Şeffaf gece, File ve tül, Kimono, Denizci üniforması, İdol sahnesi, Bale, Noel hediyesi, Kayak evi.</p>
       <p>✨ Daha fazlası: 🔥 bandaj elbise, tek omuz mini elbise, korse elbise, halter yaka sırtı açık bluz, mikro mini etek, deri mini şort, kesik paça kot şort, yanları bağcıklı deri tayt, kırmızı vinil mini etek ve ⛓️ altın vücut zinciri (tasma yuvasında; soyununca da kalır). 🫧 Transparan: pullu çıplak elbise, çiçek işlemeli tül elbise, şifon gecelik ve sabahlık, şeffaf plaj kaftanı, file body, file crop top, fiyonklu organze bluz, şeffaf dantel tayt, şeffaf PVC mini etek, şeffaf PVC yağmurluk, şeffaf saten pijama ve fiyonklu tül külot. Hazır kombinler: Çıplak elbise, Bandaj gecesi, Korse elbise, Kulüp, File gece, Kesik şort, Plaj kaftanı, Şeffaf pijama, PVC yağmurluk.</p>
+      <p>👙 Sütyenler: straplez, derin V (plunge), saten, ön kopçalı push-up, kafes, longline dantel, açık uçlu raf sütyen, kalp göğüs ucu bantları, altın zincir sütyen, leopar, tığ işi ve fırfırlı bralet. 🏖️ Bikiniler: tek omuz, çapraz bantlı, O-halkalı, underboob, tığ işi, fırfırlı, leopar, holografik, tokalı, zincir askılı, retro yüksek bel, şeffaf PVC ve ıslak beyaz; çoğunun kendi altı var ve hepsi plaj olaylarının bikini kapılarından geçer. 💧 Islak beyaz bikini sohbetteki ıslaklığa (💧 1–3) göre avatarda giderek şeffaflaşır. Hazır kombinler: 13 plaj kombini ve Kalp bantlar, Raf ve jartiyer, Longline gece, Altın zincirler.</p>
+      <p>🔥 En iddialılar: 💧 ıslanınca şeffaflaşan beyaz tişört, beyaz erkek gömleği ve beyaz yazlık elbise; göğüs altı kesik, yanları açık bağcıklı, sırtı kalçaya kadar açık, altın zincir örgü, kurdele sargı, çift yırtmaçlı ve şeffaf panelli lateks elbise; mikro crop, düğümlü gömlek, kol oyukları derin tank top; kemer etek, alçak bel kot (tanga ipleri görünür), chaps; yüksek kesim, açık göğüslü ve jartiyerli body; arkası dikişli uyluk çorabı, uyluk ve göğüs harness. Hazır kombinler: Islak tişört, Senin gömleğin, Beyaz yazlık, Underboob gecesi, Açık sırt, Whale tail, Kemer etek, Kovboy gecesi, 80'ler aerobik, Açık göğüslü body, Jartiyerli body, Deri harness.</p>
       <p><b>🎼 Moda göre müzik</b>: Mode olayı olunca uygun parça çalar (Gentle → Pembe Rüya, Rough → Tutku…). <b>🔔 Efekt sesleri</b>: eşleşme, orgazm, hamilelik ve doğumda kısa sesler. İkisi de ⋯ Diğer'den kapatılır.</p>
       <p><b>👆 Uzun bas</b>: olay kartında 🔁 bir daha / 📌 kısayola sabitle / ✏️ düzenle; karakterin avatarında profil, 📔 günlük, 🧬 klonla, 📤 paylaş; diğer mesajlarda hızlı tepki.</p>
       <p><b>📭 Eksik cevaplar</b>: bot modunda karakterin anlamadığı mesajlar 🧪 Bot deneyinde listelenir; en çok tekrarlananı yazarak başla.</p>
@@ -32744,7 +32784,7 @@
           <li><b>💦 Bitişler</b> sadece aynı mekânın pozisyonundan sonra eşleşir; Jacuzzi, Underwater, Cove ve Sunset Creampie korunmaya göre hamilelik ihtimali taşır.</li>
           <li><b>👀 Riskli olanlar</b> (Night Swim Sex, Cabana Reverse, Lifeguard Chair, Sand Dune Doggy, Beach Hut Standing, Nude Beach Sex, Beach Shower Sex) Uyarılma'yı fazladan artırır.</li>
           <li><b>🌹 İlanlar</b>: Carmen.com ilanlarında her 3 kızdan biri yeni Havuz ya da Plaj olaylarından 2'sini ❤️ sever.</li>
-          <li>👙 Bikini ve 💧 ıslaklık: plajda 20 yeni mayo / bikini, her seks olayı 🍑 vajinal ya da 🍩 anal olarak işaretli ve ıslaklık sayacı var. <a href="#/kitap/yaz/3">👙 Bikini ve mayo</a>, <a href="#/kitap/yaz/4">💧 Islaklık</a>, <a href="#/kitap/yaz/5">🎬 Plaj sahneleri</a>.</li></ul>
+          <li>👙 Bikini ve 💧 ıslaklık: plajda 20 + 23 yeni mayo / bikini parçası (ıslanınca şeffaflaşan beyaz bikini dahil), her seks olayı 🍑 vajinal ya da 🍩 anal olarak işaretli ve ıslaklık sayacı var. <a href="#/kitap/yaz/3">👙 Bikini ve mayo</a>, <a href="#/kitap/yaz/4">💧 Islaklık</a>, <a href="#/kitap/yaz/5">🎬 Plaj sahneleri</a>.</li></ul>
         ${bkChat('🏝️ Örnek', [['ev', '📜 🌅💏 Sunset Missionary'], ['her', 'Gökyüzü turuncu, gözlerin bende 🌅'], ['ev', '📜 🌅💦 Sunset Creampie'], ['her', 'Sarıl, batışı izleyelim 🌅']])}`;
     } },
     { icon: '🏖️', title: 'Pool', sub: 'merdiven, duvar, jakuzi, şişme yatak, kabana, cankurtaran kulesi', get body() {
@@ -32754,7 +32794,7 @@
       return ghPlace('c:mvbeach01x', 'plaj', 'r_ev_be_', '🏝️ Issız bir koy, kum tepeleri, soyunma kabinleri ve açıkta bir tekne. Sunset Missionary ve Bonfire Spoon Samimiyet\'i daha çok artırır; Nude Beach Sex en riskli olanıdır.');
     } },
     // 👙 v1208: yeni mayo / bikiniler, delik kuralı, kıyafet kapısı (clothes.js + system.js'ten canlı)
-    { icon: '👙', title: 'Bikini ve mayo', sub: '20 yeni parça, 10 fantezi bikini, 🍑 / 🍩 kuralı', get body() {
+    { icon: '👙', title: 'Bikini ve mayo', sub: '43 yeni parça, 10 fantezi bikini, 13 yeni plaj kombini, 🍑 / 🍩 kuralı', get body() {
       const NEW = ['kurdelebikini', 'beyazbikini', 'seffafbikini', 'sporbikini', 'beyazalt', 'seffafalt', 'cheeky', 'gstringbikini', 'kafesmayo', 'slingshot', 'denizkizi', 'kabukbikini', 'incibikini', 'cankurtaran', 'cicekbikini', 'deribikini', 'altinbikini', 'neonbikini', 'yildizbikini', 'boyabikini'];
       const C = Stories.CLOTHES || { items: [], combos: [], slots: [] }, slot = s => ((C.slots || []).find(x => x.id === s) || {}).label || s, sty = { g: 'günlük', i: 'iddialı', k: '✨ fantezi' };
       const it = C.items.filter(x => NEW.includes(x.id)), cb = C.combos.filter(x => /^plaj([6-9]|1\d)$/.test(x.id)), nm = id => (C.items.find(x => x.id === id) || {}).name || id;
@@ -32767,6 +32807,12 @@
           <li>🏐 Beach Volley Bet bahsi: o kazanırsa ödül Beach Towel Sex 🍑, kaybederse ceza Oil Slide 🍩.</li></ul>
         <h4>👗 Kıyafet kapısı</h4><p>Bu olaylar sadece uygun parça üstündeyken açılır; değilse olay seçicide nedeni yazar.</p>
         <table class="bk-t"><tr><th>Olay</th><th>Ne giymeli</th></tr>${wr.map(e => `<tr><td>${bkEv(e.title)}</td><td>${e.wear.length > 6 ? (e.wear.includes('bikinialt') ? 'bikini altı ya da mayo' : 'bikini üstü') : e.wear.map(nm).map(esc).join(', ')}</td></tr>`).join('')}</table>
+        ${(() => { // 👙 v1300: 13 bikini üstü + 10 alt, plaj kombinleri bk01–13; hepsi kıyafet kapılarında geçerli
+          const N2 = ['tekomuzbikini', 'caprazbikini', 'halkabikini', 'underboobbikini', 'tigbikini', 'firfirbikini', 'leoparbikini', 'holobikini', 'tokabikini', 'zincirbikini', 'retrobikini', 'pvcbikini', 'islakbikini', 'halkaalt', 'tigalt', 'firfiralt', 'leoparalt', 'holoalt', 'tokaalt', 'zinciralt', 'retroalt', 'pvcalt', 'islakalt'];
+          const it2 = C.items.filter(x => N2.includes(x.id)), cb2 = C.combos.filter(x => /^bk\d+$/.test(x.id));
+          return `<h4>🏖️ Yeni bikiniler</h4><p>13 bikini üstü ve 10 alt daha: tek omuz, çapraz bantlı, O-halkalı, underboob, tığ işi, fırfırlı, leopar, holografik, tokalı, zincirli, retro, şeffaf PVC ve ıslak beyaz. Hepsi yukarıdaki 👗 kıyafet kapılarından geçer. 💧 Islak beyaz bikini avatarda ıslaklıkla şeffaflaşır.</p>
+            <table class="bk-t"><tr><th>Parça</th><th>Yuva</th><th>Tarz</th></tr>${it2.map(x => `<tr><td>${x.emoji} <b>${esc(x.name)}</b></td><td>${esc(slot(x.slot))}</td><td>${sty[x.style] || ''}</td></tr>`).join('')}</table>
+            <table class="bk-t"><tr><th>Kombin</th><th>Parçalar</th></tr>${cb2.map(x => `<tr><td>${x.emoji} <b>${esc(x.name)}</b></td><td>${Object.values(x.parts).map(nm).map(esc).join(' + ')}</td></tr>`).join('')}</table>`; })()}
         ${bkChat('👙 Örnek', [['ev', '👗 Plaj · beyaz bikini'], ['her', 'Bembeyaz bikini… denize girmesem iyi olur 🤍'], ['ev', `📜 ${bkEv('Wet White Bikini')}`], ['her', 'Bikinim şeffaflaştı, değil mi? 😳'], ['ev', `📜 ${bkEv('Inside Bikini Bottom')}`], ['her', 'Bikinimi yerine bırakıyorum 🫣']])}`;
     } },
     // 💧 v1209: ıslaklık sayacı th.wet (WET_LV, wetOf, olay alanları wet / wetFx / wetMin)
@@ -32780,7 +32826,8 @@
         <ul><li>⏳ Kuruma: her 6 mesajda (yaklaşık 3 karşılıklı yazışmada) bir seviye düşer.</li>
           <li>⚡ Kısayollar: ıslakken ıslaklık olayları öne çıkar (💧 Islak); sırılsıklamken Wet White Bikini ayrıca 🤍 Bikinisi şeffaf puanı alır.</li>
           <li>💬 Cümleler: Islak ve Sırılsıklamken arada kendi balonunda "saçlarımdan hâlâ su damlıyor" gibi şeyler söyler.</li>
-          <li>🔒 Seviyesi yetmeyen olay kilitli kalır ve nedenini yazar: "önce ıslanmalı".</li></ul>
+          <li>🔒 Seviyesi yetmeyen olay kilitli kalır ve nedenini yazar: "önce ıslanmalı".</li>
+          <li>🖼️ Avatar: ıslak beyaz bikini, beyaz ince tişört, beyaz erkek gömleği ve beyaz yazlık elbise seviyeye göre giderek şeffaf çizilir (Nemli → Islak → Sırılsıklam); kurudukça yeniden opaklaşır.</li></ul>
         ${grp.map(([h, f]) => { const xs = ev.filter(f); return xs.length ? `<h4>${h}</h4><table class="bk-t"><tr><th>Olay</th><th></th><th>Etki / kapı</th></tr>${xs.map(e => `<tr><td>${bkEv(e.title)}</td><td>${hole(e)}</td><td>${eff(e)}</td></tr>`).join('')}</table>` : ''; }).join('')}
         ${bkChat('💧 Örnek', [['ev', `📜 ${bkEv('Wave Hit')}`], ['note', '💧 Kuru → Sırılsıklam'], ['her', 'Bikinim nereye gitti? 🙈'], ['ev', `📜 ${bkEv('Slippery Anal')}`], ['her', 'Elinden kayıyorum 😆'], ['ev', `📜 ${bkEv('Towel Dry')}`], ['note', '💧 Sırılsıklam → Nemli']])}`;
     } },
@@ -35493,9 +35540,9 @@
         <tr><td>🦵 Legs</td><td>Slim, Toned, Thick Thighs, Long</td></tr>
         <tr><td>⏳ Waist</td><td>Tiny, Slim, Average, Wide</td></tr>
         <tr><td>👗 Style</td><td>Casual, Elegant, Sporty, Goth, Girly, Business</td></tr>
-        <tr><td>✨ Marks <small>(çoklu)</small></td><td>Freckles, Dimples, Beauty Mark, Tattoo, Nose / Navel / Nipple / Tongue Piercing, Glasses, Braces</td></tr>
+        <tr><td>✨ Marks <small>(çoklu)</small></td><td>Freckles, Dimples, Beauty Mark, Tattoo, Nose / Navel / Nipple / Tongue / Septum / Lip / Eyebrow / Cartilage Piercing, Glasses, Braces</td></tr>
         <tr><td>👁️ Eye Color</td><td>Brown, Hazel, Green, Blue, Black, Honey</td></tr>
-        <tr><td>👓 Accessory <small>(çoklu)</small></td><td>Earrings, Hoop Earrings, Necklace, Choker, Bracelet, Anklet, Rings, Watch, Hair Clip, Hair Ribbon, Hair Flower, Hairpins</td></tr>
+        <tr><td>👓 Accessory <small>(çoklu)</small></td><td>Earrings, Hoop / Drop / Pearl Earrings, Ear Cuff, Necklace, Pearl / Initial / Statement Necklace, Locket, Layered Chains, Choker, Bracelet, Anklet, Rings, Watch, Belly Chain, Navel Dangle, Nipple Rings, Nipple Chain, Hair Clip, Hair Ribbon, Hair Flower, Hairpins</td></tr>
         <tr><td>💅 Care <small>(çoklu)</small></td><td>Manicure, Long Nails, Natural Nails, Heavy / Light / No Makeup, Lash Extensions, Skincare Routine, Perfume Lover</td></tr>
         <tr><td>🚬 Habit <small>(çoklu)</small></td><td>Smoker, Vaper, Social Drinker, Non-Drinker, Coffee Addict, Gym Regular, Gamer, Bookworm, Party Lover, Early Bird, Night Owl</td></tr></table>
       <p>👓💅🚬 Çelişenler birlikte seçilemez: Heavy Makeup varken Light ya da No Makeup, Light Makeup varken No Makeup, Manicure ya da Long Nails varken Natural Nails, Social Drinker varken Non-Drinker, Party Lover varken Early Bird, Early Bird varken Night Owl olmaz. Profil kartında 👓 Aksesuar, 💅 Bakım ve 🚬 Alışkanlık satırı olarak görünürler. Sohbette bunlara ve 💼 mesleğine göre 💭 derin sorular sorar, evliyse kocası da bunlara laf atar: "Bugün kaçıncı kahve?", "Nöbetin kaçta bitiyor?"</p>
@@ -35505,6 +35552,7 @@
       <p><b>Uyum</b>: Chubby / Overweight karakter Petite, Athletic, Toned ya da Muscular olamaz; Very Thin Hourglass, Pear ya da Muscular olamaz; Tall / Very Tall Petite olamaz. Very Thin / Thin karakterin bacağı Thick Thighs, beli Wide olamaz; Chubby / Overweight karakterin bacağı Slim, beli Tiny olamaz (Overweight'in Slim de olamaz). 🎲 Rastgele bunları hiç seçmez.</p>
       <p><b>💍 Relationship</b> (Single, Has Boyfriend, Married, Divorced) ve <b>🎂 Age</b> (18–21, 22–25, 26–30, 31–35, 36+) de geldi. Married, 💍 Evli anahtarı ve 🏠 Kocasıyla Yaşıyor ile birbirine bağlıdır: Married seçersen evli olur, Evli'yi kapatırsan Married kalkar; kocasıyla yaşayan Single, Has Boyfriend ya da Divorced olamaz. 🎲 Rastgele yaş aralığını yaşına uygun seçer, Age seçiliyken yaşı rastgelersen o aralıktan gelir.</p>
       <p><b>Profil kartında</b> boy seçilen aralıktan cm olarak, vücut tipi kilonun yerine, saç, saç boyu, ten, 💋 dudak, 🦵 bacak, ⏳ bel, 👗 tarz ve ✨ detaylar seçtiğin gibi görünür. Seçmediklerin eskisi gibi karaktere özel rastgele kalır.</p>
+      <p>💎 Takılar figürde çizilir: küpeler (halka, sallantılı, inci), kulak kafesi ve kıkırdak piercing kulakta; kolye, inci kolye, harf kolye (adının baş harfi), kalp madalyon, katmanlı zincir ve gerdanlık boyunda; burun, septum, dudak ve kaş piercing yüzde (dil piercing dilini çıkarınca); göbek piercing, sallantılı göbek piercing ve göbek zinciri bel açıkken; meme piercing, meme ucu halkası ve zinciri yalnız çıplakken ya da şeffaf kıyafette görünür.</p>
       <p>🎭 Çizilmiş yüz: Face Shape, Eye Shape ve Chin farkları çizimde belirgindir (Round göz iri, Upturned çekik, Monolid ince, Long yüz uzun, Square çene köşeli). Bunların üstüne her karakterin kendine özgü küçük farkları vardır: göz aralığı, yüksekliği, boyu ve eğimi, kaş açısı ve kalınlığı, ağız eni ve yeri, burun yeri, çene boyu. Göz parlaması (klasik, çift nokta, yıldız, kalp, dikey oval), kirpik (alt kirpik, uzun kanat), ben ve çillerin yeri, ön saç (Kâkül, Yandan, Ortadan, Perde kâkül, Yana tarama, Seyrek kâkül) ve bazı kızlarda ahoge de karaktere göre seçilir; aynı kız her açılışta aynı görünür. 💫 Kişiliği nötr pozlarda yüzüne yansır: Neşeli hafif gülümser, Utangaç kızarır, Alaycı yarım güler, Soğuk ve Flörtöz göz kapaklarını indirir, Meraklı kaşlarını kaldırır, Asi kaşlarını çatar.</p>
       <p>🌍 <b>Köken</b>: ten rengi, saç rengi ve göz rengi memleketiyle uyumlu gelir. 🎲 Rastgele, Skin Tone, Hair Color ve Eye Color'ı memleketine göre ağırlıklı seçer; profil kartında seçilmemiş ten, saç ve göz de aynı ağırlıkla gelir. Yine de her köken her rengi alabilir, yalnızca bazıları daha sık:</p>
       <table class="bk-t"><tr><th>Memleket</th><th>Ten</th><th>Saç</th><th>Göz</th></tr>
@@ -37641,7 +37689,7 @@
   /* 🧍 2D figür deneyi (#/figur): js/figure.js Stories.Fig; 🏙️ anahtarı localStorage amor-stories:fig2d (city.js okur) */
   // figürü belirleyen özellik grupları (traits.js id) ve kullanılan çoklu özellikler; olmayan "🎲" (id'ye göre sabit tahmin)
   const FIG_GS = ['height', 'bodytype', 'weight', 'boob', 'butt', 'waist', 'legs', 'skin', 'haircolor', 'hairlength', 'hairtexture', 'hairstyle', 'hairdye', 'eyecolor', 'faceshape', 'eyeshape', 'nose', 'brows', 'cheeks', 'chin', 'lips', 'fashion'];
-  const FIG_MULTI = ['Breast Implants', 'Butt Implants', 'Freckles', 'Dimples', 'Beauty Mark', 'Tattoo', 'Nose Piercing', 'Navel Piercing', 'Glasses', 'Braces', 'Earrings', 'Hoop Earrings', 'Necklace', 'Choker', 'Bracelet', 'Watch', 'Hair Clip', 'Hair Ribbon', 'Hair Flower', 'Hairpins', 'Heavy Makeup', 'Light Makeup', 'No Makeup', 'Lash Extensions'];
+  const FIG_MULTI = ['Breast Implants', 'Butt Implants', 'Freckles', 'Dimples', 'Beauty Mark', 'Tattoo', 'Nose Piercing', 'Navel Piercing', 'Nipple Piercing', 'Septum Piercing', 'Lip Piercing', 'Eyebrow Piercing', 'Cartilage Piercing', 'Glasses', 'Braces', 'Earrings', 'Hoop Earrings', 'Drop Earrings', 'Pearl Earrings', 'Ear Cuff', 'Necklace', 'Pearl Necklace', 'Initial Necklace', 'Locket', 'Layered Chains', 'Statement Necklace', 'Choker', 'Bracelet', 'Watch', 'Belly Chain', 'Navel Dangle', 'Nipple Rings', 'Nipple Chain', 'Hair Clip', 'Hair Ribbon', 'Hair Flower', 'Hairpins', 'Heavy Makeup', 'Light Makeup', 'No Makeup', 'Lash Extensions'];
   const figGroup = g => g.label.replace(/^[^\p{L}\p{N}]+/u, '').trim();
   const figGroups = () => FIG_GS.map(id => Stories.Traits.groups.find(g => g.id === id)).filter(Boolean);
   const figInfo = c => `${figGroups().map(g => { const v = cmTrait(c, figGroup(g)); return `<span class="lab-chip${v ? ' on' : ''}">${esc(figGroup(g))}: ${esc(v || '🎲')}</span>`; }).join('')}${(c.traits || []).filter(x => FIG_MULTI.includes(x)).map(x => `<span class="lab-chip on">${esc(x)}</span>`).join('')}${Object.values(c.outfit || {}).map(id => ((Stories.CLOTHES || { items: [] }).items.find(i => i.id === id))).filter(Boolean).map(i => `<span class="lab-chip on">${i.emoji} ${esc(i.name)}</span>`).join('')}`;
@@ -37663,7 +37711,7 @@
   const FIG_UND = [['', '👗 Giyinik'], ['top', '👚 Üstünü çıkar'], ['bot', '👖 Altını çıkar'], ['under', '🩲 İç çamaşırı'], ['bikini', '👙 Bikini'], ['nude', '🫥 Çıplak']];
   const figUnd = (c, k) => {
     if (!c || !k) return c;
-    const o = { ...(c.outfit || {}) }, isB = id => /bikini|brezilya|yuksekbel|iplialt|mikroalt|beyazalt|seffafalt|bandeau|halterbikini/.test(id || '');
+    const o = { ...(c.outfit || {}) }, isB = id => /bikini|brezilya|yuksekbel|alt$|bandeau|halterbikini/.test(id || '');
     const off = o._off || [], out = k === 'nude' ? { corap: o.corap, tasma: o.tasma, shoe: 'barefoot', _bare: 1, _nude: 1 } : k === 'top' ? { ...o, _off: [...off, 'ust', 'elbise'] } : k === 'bot' ? { ...o, _off: [...off, 'alt', 'elbise'] } : k === 'under' ? { ...o, _off: [...off, 'ust', 'alt', 'elbise'] }
       : { sutyen: isB(o.sutyen) ? o.sutyen : 'ucgenbikini', tanga: isB(o.tanga) ? o.tanga : 'iplialt', shoe: 'barefoot', _bare: 1 };
     return { ...c, outfit: out };
@@ -37684,7 +37732,8 @@
     'Face Shape': 'Oval', 'Eye Shape': 'Almond', Nose: 'Straight', Brows: 'Natural', 'Lip Shape': 'Natural', Style: 'Casual' };
   const figNoneT = ts => ts.flatMap(x => { const m = /^([^:]+):\s*-$/.exec(x); return !m ? [x] : FIG_NONE[m[1]] ? [`${m[1]}: ${FIG_NONE[m[1]]}`] : []; });
   // sütyen / külotta "—" (boş) da yok demek: tarzın varsayılan iç çamaşırı eklenmez
-  const figNoneO = o => { const r = {}, off = []; Object.entries(o || {}).forEach(([k, v]) => { if (v !== '-') r[k] = v; else if (k === 'shoe') r.shoe = 'barefoot'; else off.push(k); });
+  // v1301: '' (🎲) yazılmaz — figür yazılmış boş yuvayı "bilerek çıkarılmış" sayar, 🎲 tarzdan gelsin
+  const figNoneO = o => { const r = {}, off = []; Object.entries(o || {}).forEach(([k, v]) => { if (v === '') return; if (v !== '-') r[k] = v; else if (k === 'shoe') r.shoe = 'barefoot'; else off.push(k); });
     ['sutyen', 'tanga'].forEach(k => { if (!r[k]) off.push(k); }); if (off.length) r._off = [...(r._off || []), ...off];
     // sütyen / külot "—" ise üst / alt çıkınca altında iç çamaşırı belirmez (çıplak)
     if (!r.sutyen && !r.tanga) r._nude = 1; return r; };

@@ -1725,7 +1725,7 @@ Stories.BOT_RULES = {
         "Üstüne çıkınca küpelerim şıngırdasın mı? 😏"
       ],
       "traits": [
-        "Hoop Earrings|Earrings"
+        "Hoop Earrings|Earrings|Drop Earrings|Pearl Earrings"
       ],
       "chars": [],
       "note": "evet → Swinging Hoops"
@@ -107839,8 +107839,8 @@ Stories.BOT_RULES = {
         "Onlarsız çıkmam: {bd:Aksesuar} 😌"
       ],
       "traits": [
-        "Earrings|Hoop Earrings|Necklace|Choker|Bracelet|Anklet|Rings|Watch|Hair Clip",
-        "Earrings|Hoop Earrings|Necklace|Choker|Bracelet|Anklet|Rings|Watch|Hair Clip"
+        "Earrings|Hoop Earrings|Drop Earrings|Pearl Earrings|Ear Cuff|Necklace|Pearl Necklace|Initial Necklace|Locket|Layered Chains|Statement Necklace|Choker|Bracelet|Anklet|Rings|Watch|Hair Clip|Belly Chain|Navel Dangle|Nipple Rings|Nipple Chain",
+        "Earrings|Hoop Earrings|Drop Earrings|Pearl Earrings|Ear Cuff|Necklace|Pearl Necklace|Initial Necklace|Locket|Layered Chains|Statement Necklace|Choker|Bracelet|Anklet|Rings|Watch|Hair Clip|Belly Chain|Navel Dangle|Nipple Rings|Nipple Chain"
       ],
       "chars": [],
       "note": "👓 Accessory · {bd:Aksesuar}"

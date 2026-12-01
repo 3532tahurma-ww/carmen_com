@@ -162,7 +162,7 @@ Stories.Traits = (() => {
     // çoklu seçim: değer olduğu gibi saklanır ("Freckles")
     {
       id: 'marks', label: '✨ Marks',
-      items: ['Freckles', 'Dimples', 'Beauty Mark', 'Tattoo', 'Nose Piercing', 'Navel Piercing', 'Nipple Piercing', 'Tongue Piercing', 'Glasses', 'Braces']
+      items: ['Freckles', 'Dimples', 'Beauty Mark', 'Tattoo', 'Nose Piercing', 'Navel Piercing', 'Nipple Piercing', 'Tongue Piercing', 'Septum Piercing', 'Lip Piercing', 'Eyebrow Piercing', 'Cartilage Piercing', 'Glasses', 'Braces']
     },
     // 👁️ sıra app.js CM_EYE / ORIGIN_LOOK eye ağırlıklarıyla aynı (🎲 rastgele memlekete göre)
     {
@@ -172,7 +172,8 @@ Stories.Traits = (() => {
     // 👓💅🚬 çoklu: profil kartı (app.js cmBody) + 💭 derin sorular (life.js DEEP tr) + 💍 koca sohbeti (HB_TOPICS tr)
     {
       id: 'accessory', label: '👓 Accessory',
-      items: ['Earrings', 'Hoop Earrings', 'Necklace', 'Choker', 'Bracelet', 'Anklet', 'Rings', 'Watch', 'Hair Clip', 'Hair Ribbon', 'Hair Flower', 'Hairpins']
+      items: ['Earrings', 'Hoop Earrings', 'Drop Earrings', 'Pearl Earrings', 'Ear Cuff', 'Necklace', 'Pearl Necklace', 'Initial Necklace', 'Locket', 'Layered Chains', 'Statement Necklace', 'Choker', 'Bracelet', 'Anklet', 'Rings', 'Watch',
+        'Belly Chain', 'Navel Dangle', 'Nipple Rings', 'Nipple Chain', 'Hair Clip', 'Hair Ribbon', 'Hair Flower', 'Hairpins']
     },
     {
       id: 'care', label: '💅 Care',
