@@ -279,7 +279,7 @@ Stories.I18n.add({
   '✏️ Kendi karakterim: cinsiyet, her özellik, ön saç, kıyafet renkleri, izler / aksesuarlar ve 🤰 hamileliği tek tek seç; 🎲 Rastgele ya da ↺ Sıfırla. Kayıtlı bir karakteri seçip ✏️ Bu karakteri düzenle ile kopyasından başlayabilirsin.': '✏️ My own character: pick gender, every trait, front hair, outfit colors, marks / accessories and 🤰 pregnancy one by one; 🎲 Random or ↺ Reset. Pick a saved character and use ✏️ Edit this character to start from a copy.',
   'Yakın': 'Close', 'Hız': 'Speed', 'Bütün pozlar': 'All poses', 'Bu karakteri düzenle': 'Edit this character', 'Karakter oluştur': 'Create a character',
   'Her özelliği tek tek değiştir, figürde hemen gör. Kayıtlı karakterlerin değişmez; bu karakter sadece bu tarayıcıda kalır.': 'Change every trait one by one and see it on the figure right away. Your saved characters do not change; this character stays in this browser only.',
-  'Kadın': 'Woman', 'Erkek': 'Man', 'Ön saç': 'Front hair', 'Kâkül': 'Bangs', 'Yandan': 'Side part', 'Ortadan': 'Middle part', 'Üst renk': 'Top color', 'Alt renk': 'Bottom color',
+  'Kadın': 'Woman', 'Erkek': 'Man', 'Ön saç': 'Front hair', 'Kâkül': 'Bangs', 'Yandan': 'Side part', 'Ortadan': 'Middle part', 'Perde kâkül': 'Curtain bangs', 'Yana tarama': 'Side-swept', 'Seyrek kâkül': 'Wispy bangs','Üst renk': 'Top color', 'Alt renk': 'Bottom color',
   'Hamile': 'Pregnant', 'Rastgele': 'Random', 'Sıfırla': 'Reset',
   'Üst': 'Top', 'Alt': 'Bottom', 'Ayakkabı': 'Shoes', 'Tişört': 'T-shirt', 'Askılı': 'Tank top', 'Crop': 'Crop top', 'V yaka bluz': 'V-neck blouse', 'Blazer': 'Blazer', 'Balıkçı yaka': 'Turtleneck',
   'Pantolon': 'Pants', 'Tayt': 'Leggings', 'Şort': 'Shorts', 'Mini etek': 'Mini skirt', 'Kloş etek': 'Flared skirt', 'Kalem etek': 'Pencil skirt', 'Elbise': 'Dress',
@@ -322,6 +322,9 @@ Stories.I18n.add({
   'Islak, geriye taranmış': 'Wet, slicked back', 'Çubuklu dağınık topuz': 'Messy bun with sticks', 'Ombre uçlar': 'Ombre ends', 'İki renkli saç': 'Two-tone hair', 'Alt katı boyalı': 'Peekaboo color',
   'Renkli röfle': 'Color streaks', 'Saç kurdelesi': 'Hair ribbon', 'Saçta çiçek': 'Flower in hair', 'Saç firketeleri': 'Hairpins',
   'Poz': 'Pose', 'İfade': 'Expression', 'Kıyafet': 'Outfit', 'Stil': 'Style', 'Hareket': 'Moving', 'Jest': 'Gestures', 'Yerde': 'On the floor', 'Seksi': 'Sexy',
+  'Hikâyeler': 'Stories', 'GTA gibi oynanan hikâyeler: görevler 🏙️ şehirde başlar, sahneler kızlarla 💬 sohbette akar. Görev günlüğü aşağıda.': 'Stories played like GTA: quests start in the 🏙️ city, scenes play out with the girls in 💬 chat. The quest log is below.',
+  "Taréque, kadınların çoğunlukta olduğu Carmen'e üniversite okumaya geldi.": 'Taréque came to study at university in Carmen, a city where women are the majority.',
+  '{}/{} görev': '{}/{} quests', 'Devam et': 'Continue', 'Görev seç': 'Pick a quest', 'Nasıl oynanır': 'How to play',
   'Yandan / arkadan': 'Side / back', 'Duraklat': 'Pause', 'Yönü çevir': 'Flip direction', 'Poza dokun': 'Tap a pose', 'Portre': 'Portrait',
   '2D figür stüdyosu: karakterlerini çizilmiş figür olarak gör; poz, ifade, kıyafet ve çizim stilini alttaki butonlarla değiştir, kendi karakterini oluştur, profil portresini seç.': '2D figure studio: see your characters as drawn figures; change pose, expression, outfit and drawing style with the buttons below, build your own character, pick a profile portrait.'
 });

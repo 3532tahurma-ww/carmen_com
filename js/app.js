@@ -1460,6 +1460,31 @@
   // 📰 Lia'nın haberleri (en yeni üstte); href → ilgili kitap bölümü / sayfa
   // [simge, başlık, özet, bağlantı, (detay bölümleri [[ara başlık, metin]…]), (kategori)] · ilk haber manşet olur
   const HOME_NEWS = [
+    ['💋', '22 iddialı ve transparan parça', 'Gardıroba 10 iddialı ve 12 transparan parça daha geldi: bandaj elbise, halter bluz, deri hot pants, bağcıklı tayt, altın vücut zinciri; pullu çıplak elbise, file body, şeffaf PVC yağmurluk, şeffaf pijama ve daha fazlası. Saydam kumaşların altındaki iç çamaşırı çizimde görünüyor.', '#/figur', [
+      ['💋 İddialı parçalar', 'Bandaj elbise, tek omuz mini elbise, korse elbise, halter yaka sırtı açık bluz, mikro mini etek, deri mini şort, kesik paça kot şort, yanları bağcıklı deri tayt, kırmızı vinil mini etek, altın vücut zinciri.'],
+      ['🫧 Transparan parçalar', 'Pullu çıplak elbise, çiçek işlemeli tül elbise, şifon gecelik ve sabahlık, şeffaf plaj kaftanı, file body, file crop top, fiyonklu organze bluz, şeffaf dantel tayt, şeffaf PVC mini etek, şeffaf PVC yağmurluk, şeffaf saten pijama, fiyonklu tül külot.'],
+      ['✏️ Çizimde', 'Halter yaka boyna bağlanıyor, kot şortun paçası saçaklı, taytın yanındaki bağcıklardan ten görünüyor, vücut zinciri göğüslerin arasından bele iniyor. Şeffaf yağmurluğun altından giydikleri görünüyor.'],
+      ['🧥 Hazır kombinler', 'Çıplak elbise, Bandaj gecesi, Korse elbise, Kulüp, File gece, Kesik şort, Plaj kaftanı, Şeffaf pijama, PVC yağmurluk. Profil → 👗 Giydir\'de.']], 'Yeni özellik', [
+      'Ona Kulüp kombinini giydiriyorsun: sırtı açık halter bluz, ışıkta parlayan kırmızı vinil etek ve file çoraplar.',
+      'Şeffaf PVC yağmurluğunu giymiş kapıda duruyor; plastiğin altından dantel iç çamaşırları ve jartiyeri görünüyor.',
+      'Çıplak elbisesinin pulları ışıkta parlıyor; ten rengi tülün altında yalnızca altın zinciri seçiliyor.']],
+    ['👗', '26 yeni kıyafet', 'Gardırop büyüdü: 8 iddialı parça, 6 transparan parça ve 12 kostüm geldi. Babydoll geceliğin eteği, tül elbise, file tulum ve şeffaf gömlek çizimde de şeffaf; altındaki iç çamaşırı görünüyor. Kimono, hanbok, sari, dirndl, idol, bale, Noel Baba ve kayak tulumu gibi kostümler de var.', '#/figur', [
+      ['💋 İddialı', 'Dar mini elbise, kruvaze elbise, pul payetli parti elbisesi, kesikli body, şeffaf dantel teddy, babydoll gecelik, örgü bacak ısıtıcı, çizgili diz üstü çorap.'],
+      ['🫧 Transparan', 'Tül gece elbisesi, file mini elbise, şeffaf dantel sabahlık, şeffaf tül etek, şeffaf gömlek, file tulum. Saydam kumaşın altındaki iç çamaşırı figürde görünüyor.'],
+      ['🎭 Kostümler', 'Kimono, denizci üniforması, hanbok, sari, dirndl, idol sahne kostümü, bale mayosu ve tütü, buz pateni elbisesi, Noel Baba kostümü, kunoichi, kayak tulumu, sarı yağmurluk.'],
+      ['🧥 Hazır kombinler', 'Parti gecesi, Babydoll gecesi, Şeffaf gece, File ve tül, Kimono, Denizci üniforması, İdol sahnesi, Bale, Noel hediyesi, Kayak evi. Profil → 👗 Giydir\'de.']], 'Yeni özellik', [
+      'Ona babydoll\'unu giydiriyorsun; dantel kupaların altında tül etek ışıkta saydamlaşıyor.',
+      'Noel hediyesi kombinini seçiyorsun: kırmızı kürklü elbise, sivri şapka ve altında kırmızı jartiyer.',
+      'Carmen Studio\'da hanbok\'u deniyorsun; kısa pembe ceketin altında kocaman kırmızı etek yere kadar iniyor.']],
+    ['🎭', 'Her kızın kendi yüzü', 'Yüzler artık birbirine benzemiyor. Her karakterin göz aralığı, göz boyu ve eğimi, kaşları, ağzı ve burnu kendine özgü; yüz şekli ve göz şekli farkları daha belirgin. Göz parlaması, kirpik, kâkül ve dinlenme ifadesi de kızdan kıza değişiyor.', '#/figur', [
+      ['🎭 Kendine özgü yüz', 'Göz aralığı, göz yüksekliği, göz boyu ve eğimi, kaş açısı ve kalınlığı, ağız eni ve yeri, burun yeri ve çene boyu her karakterde biraz farklı. Seçtiğin özellikler aynen kalıyor, bunlar üstüne ekleniyor; aynı kız her açılışta aynı görünüyor.'],
+      ['🙂 Belirgin özellikler', 'Round gözler gerçekten iri ve yuvarlak, Upturned gözler çekik, Monolid ince; Long yüz uzun, Round yüz dolgun, Square çene köşeli.'],
+      ['✨ Ayrıntılar', 'Göz parlaması klasik, çift nokta, yıldız, kalp ya da dikey oval; bazı kızlarda alt kirpik ya da uzun kanat var. Ben ve çillerin yeri de kızdan kıza değişiyor.'],
+      ['💫 Dinlenme ifadesi', 'Kişiliği yüzüne yansıyor: Neşeli hafif gülümser, Utangaç kızarır, Alaycı yarım güler, Soğuk ve Flörtöz göz kapaklarını indirir, Meraklı kaşlarını kaldırır.'],
+      ['💇 Kâkül ve ahoge', 'Yeni ön saçlar: Perde kâkül, Yana tarama, Seyrek kâkül. Bazı kızların tepesinde yukarı kıvrılan bir tutam (ahoge) var. Carmen Studio → Oluştur\'da ön saçtan seçebilirsin.']], 'Yeni özellik', [
+      'Rehberi açıyorsun; avatarlara bakınca kimin kim olduğunu saçından önce yüzünden tanıyorsun.',
+      'Utangaç kızın yanakları sen daha yazmadan pembe; alaycı olan dudağının bir köşesiyle gülüyor.',
+      'Carmen Studio\'da ön saçı Perde kâkül yapıyorsun; tutamlar ortadan ayrılıp şakaklarına kıvrılıyor.']],
     ['📸', 'Fotoğraflar artık çizim', 'Sohbette gelen fotoğraflar artık yazı değil, çizim: karakter kendi görünüşüyle, türe göre pozda, mekana göre sahnede. Anlatım kaybolmadı; köşedeki ⓘ\'ye dokununca açılıyor. CarmenFans gönderileri de aynı, videoların listede canlı önizlemesi var.', '#/fotodeney', [
       ['💬 Sohbette', 'Fotoğraf kartında çizilmiş kare, altında mekan · 🔥 seviye ve başlık. ⓘ dekoru, pozu ve bedeni anlatır. Açık seviyeler çizimde iç çamaşırı, bikini ya da bornozla örtülü.'],
       ['🫦 CarmenFans', 'Gönderilerde ⓘ "📸 ne yapıyorum" satırını ve anlatımı açar; foto setleri de aynı düzende. Videoların yanında küçük canlı önizleme oynuyor, dokununca izlersin.'],
@@ -1695,7 +1720,7 @@
       'Şehrin en sessiz sitesi açıldı ama içinden en çok ses çıkan o. DeepHugging, mesajları tek cümleyle geçiştirmeyenler için bir atölye: her kalıp yuvalı bir cümle, her seferinde parçaları yeniden seçiliyor.',
       'Boşalma artık "geldim" diye bitmiyor: ilk dalga, ikinci atım, içinin dolması, taşan sıcaklık. Kollar sımsıkı kilitleniyor ya da her atımda biraz daha sıkılaşıyor. Aletin sertleşmesi, onun darlığı, zevkten titreyen bacaklar ve odayı dolduran çığlıklar.',
       'Beğendiğin kalıp daha sık geliyor, kapattığın hiç gelmiyor. Atölyede ürettiğini kaydedersen sohbette önce o deneniyor.']],
-    ['📚', 'Hikâye Bölüm II: Vize Haftası', 'Dört yeni kadın Taréque\'nin hayatına giriyor: fotoğrafçı Clara, Lyon\'dan Erasmus öğrencisi Viola, çatı katını yenileyen iç mimar Liberta ve Salma\'nın sırdaşı Alisa. 9 görev, 14 sahne; vizeler, gece mesaileri ve ilk geceler.', '#/me/gorev', [
+    ['📚', 'Hikâye Bölüm II: Vize Haftası', 'Dört yeni kadın Taréque\'nin hayatına giriyor: fotoğrafçı Clara, Lyon\'dan Erasmus öğrencisi Viola, çatı katını yenileyen iç mimar Liberta ve Salma\'nın sırdaşı Alisa. 9 görev, 14 sahne; vizeler, gece mesaileri ve ilk geceler.', '#/me/hikaye', [
       ['🏫 Okul kolu', 'Bonjour, Carmen: Viola\'yla "bisou" dersi ve mum ışığında telaffuz. Çatı Katı: gece yarısı matkap ve yeni sıvanmış bir duvar. Sabaha Kadar: Elisa kütüphanede kucağında. Leire Kayıp: dünkü elbise ve Viola\'nın bedeli.'],
       ['💼 İş kolu', 'Fazla Mesai: 23. katta boş ofis ve Salma\'nın bozulan kuralı. Kahvaltıda Misafir: anahtarla gelen Alisa, Vinoteca\'nın mahzeninde gözü bağlı şarap tadımı.'],
       ['🏠 Ev ve sanat kolu', 'Gece Vardiyası: şafakta hastane, kapıda Andrés, küvette Marte. Karanlık Oda: sahilde fotoğraf, kırmızı ışıkta Clara\'nın itirafı ve aynanın önünde May.'],
@@ -1704,11 +1729,11 @@
       'Ekim geldi ve Carmen kalabalıklaştı. Seçmeli Fransızca dersinde bir kız listedeki adının üstüne kalp çiziyor. Gece yarısı tavandan matkap sesi geliyor ve çatı katında tulumlu bir kadın "duvarlar gece daha dürüst" diyor.',
       'Vize haftası herkesi sınıyor. Elisa kütüphanede ilk kez bir şeyden emin olmamayı seviyor, Leire dünkü elbisesiyle kanepede uyanıyor, Salma 23. katta gece yarısı "bu olmadı" diyor. Ertesi sabah mutfağın kapısı anahtarla açılıyor.',
       'Bir karanlık odada kırmızı ışık altında fotoğraflar beliriyor ve her karede biri başka birine bakıyor. Sonra herkes aynı masada, Vinoteca\'da. Gece bitmeden telefonun üç kez titreyecek.']],
-    ['📜', 'Hikâye Modu geldi: Carmen\'e Hoş Geldin', 'Taréque, kadınların çoğunlukta olduğu Carmen\'e üniversite okumaya geldi. Bir komşu, bir İK uzmanı, iki sınıf arkadaşı ve bir ressam. Prolog ve Bölüm I yayında: 8 görev, 10 sahne; görevler şehirde başlar, sahneler sohbette akar, her seçimde 💗 yakınlık ve 🔥 arzu.', '#/me/gorev', [
+    ['📜', 'Hikâye Modu geldi: Carmen\'e Hoş Geldin', 'Taréque, kadınların çoğunlukta olduğu Carmen\'e üniversite okumaya geldi. Bir komşu, bir İK uzmanı, iki sınıf arkadaşı ve bir ressam. Prolog ve Bölüm I yayında: 8 görev, 10 sahne; görevler şehirde başlar, sahneler sohbette akar, her seçimde 💗 yakınlık ve 🔥 arzu.', '#/me/hikaye', [
       ['🧳 Prolog: Bavul ve Anahtar', 'Gar, dar bir merdiven ve karşı kapıdaki gece vardiyalı hemşire Marte. Ertesi sabah Café Lumière\'de dökülen bir kahve ve İK uzmanı Salma. Akşam oryantasyon partisinde Elisa ve Leire.'],
       ['🌆 Bölüm I: Yeni Şehir, Yeni Ben', 'Elisa\'nın kırık maketi, Salma\'nın masa altındaki topuğu, gece yarısı kaçan kedi Pimiento ve Marte\'yle alçak balkon duvarı, ressam May\'in atölyesi ve Bar Medusa\'da kilitli bir kapı.'],
       ['💗🔥 Yakınlık ve arzu', 'Her kızın ayrı yakınlık (0–10) ve arzu (Yabancı → Bağ) değeri var. Geri çekilmek kalbi, ileri gitmek bedeni ısıtır. İlk öpücükler bir şeyle kesilir; Bölüm I\'de arzu en fazla 💋 Öpücük\'e çıkar.'],
-      ['🏙️ GTA gibi', 'Görev günlüğü Ben → 🗺️ Görevler\'de. Bir görevi takip et; şehirde sarı 📜 işaret ve hedef şeridi çıkar, dokununca rota çizilir. Varınca sahne o kızla sohbette başlar; seçimler ve 🎬 olaylar sohbet çubuğunda. Bazı görevlerin saati var.'],
+      ['🏙️ GTA gibi', 'Görev günlüğü Ben → 📜 Hikâyeler\'de. Bir görevi takip et; şehirde sarı 📜 işaret ve hedef şeridi çıkar, dokununca rota çizilir. Varınca sahne o kızla sohbette başlar; seçimler ve 🎬 olaylar sohbet çubuğunda. Bazı görevlerin saati var.'],
       ['🎓 CarmenEvents', 'Yeni 📜 Hikâye bölümü: görevler, şehir adımları, sahneler, seçimler ve olay teklifleri.'],
       ['📚 Kitap', 'Yeni 📜 Hikâye Kitabı: nasıl oynanır, karakterler, Prolog ve Bölüm I.']], 'Yeni özellik', [
       'Tren Carmen Garı\'na girdiğinde peron kadınlarla dolu: takım elbiseliler, spor taytlılar, kahkahalarla geçen öğrenciler. Taréque\'nin elinde bir bavul, cebinde dördüncü katta bir dairenin anahtarı var. Merdiven o kadar dar ki karşı kapıdaki Marte\'yle yan yana sığamıyorlar.',
@@ -30443,6 +30468,8 @@
       <p><b>📱 Rastgele kesintiler</b>: pozisyondan sonra bazen telefon çalar, kapı çalınır, komşu duvara vurur, mesaj gelir (%6). Cheating fantezisi sürüyorsa daha sık (%22) ve "Sevgilim arıyor", "biri eve geliyor!" gibi yakalanma anları gelir. Karakter ona göre panikler ya da güler.</p>
       <p><b>📍 Mekan</b>: son mekan kartına göre (🚗 araba, 🚿 duş, 🎬 sinema, ☕ kafe…) bazı pozisyonlar olmaz ("Arabada ayağa kalkacak yer yok") ve karakter mekana özel konuşur. Lia o mekanda olamayacakları önermez.</p>
       <p><b>👗 Giyim</b>: karakterin "genelde giydikleri" (üst, alt, elbise, sütyen, tanga / külot, çorap / jartiyer; günlük ve 🔥 iddialı) Oluştur'da rastgele gelir. Profil → 👗 Giyim ya da sohbetteki 📊 kartta 👗 çipiyle istediğin gibi giydirirsin. Karakter giydiğine göre konuşur: "ne giyiyorsun?" sorusuna, Show Tits / Show Ass'te ("Gömleğimin üst düğmelerini açtım…"), ilk sevişmede soyunurken ("Mini eteğimi belime kadar sıyırdım"), "sütyenini çıkar", "tanga mı giydin" gibi mesajlarda.</p>
+      <p>✨ Yeni parçalar: 🔥 iddialı dar mini elbise, kruvaze elbise, pul payetli parti elbisesi, kesikli body, şeffaf dantel teddy, babydoll gecelik (dantel kupa, şeffaf etek), örgü bacak ısıtıcı ve çizgili diz üstü çorap. 🫧 Transparan: tül gece elbisesi, file mini elbise, şeffaf dantel sabahlık, şeffaf tül etek, şeffaf gömlek ve file tulum; altındaki iç çamaşırı çizimde görünür. 🎭 Kostümler: kimono, denizci üniforması, hanbok, sari, dirndl, idol sahne kostümü, bale mayosu ve tütü, buz pateni elbisesi, Noel Baba kostümü, kunoichi, kayak tulumu ve sarı yağmurluk. Hazır kombinler: Parti gecesi, Babydoll gecesi, Şeffaf gece, File ve tül, Kimono, Denizci üniforması, İdol sahnesi, Bale, Noel hediyesi, Kayak evi.</p>
+      <p>✨ Daha fazlası: 🔥 bandaj elbise, tek omuz mini elbise, korse elbise, halter yaka sırtı açık bluz, mikro mini etek, deri mini şort, kesik paça kot şort, yanları bağcıklı deri tayt, kırmızı vinil mini etek ve ⛓️ altın vücut zinciri (tasma yuvasında; soyununca da kalır). 🫧 Transparan: pullu çıplak elbise, çiçek işlemeli tül elbise, şifon gecelik ve sabahlık, şeffaf plaj kaftanı, file body, file crop top, fiyonklu organze bluz, şeffaf dantel tayt, şeffaf PVC mini etek, şeffaf PVC yağmurluk, şeffaf saten pijama ve fiyonklu tül külot. Hazır kombinler: Çıplak elbise, Bandaj gecesi, Korse elbise, Kulüp, File gece, Kesik şort, Plaj kaftanı, Şeffaf pijama, PVC yağmurluk.</p>
       <p><b>🎼 Moda göre müzik</b>: Mode olayı olunca uygun parça çalar (Gentle → Pembe Rüya, Rough → Tutku…). <b>🔔 Efekt sesleri</b>: eşleşme, orgazm, hamilelik ve doğumda kısa sesler. İkisi de ⋯ Diğer'den kapatılır.</p>
       <p><b>👆 Uzun bas</b>: olay kartında 🔁 bir daha / 📌 kısayola sabitle / ✏️ düzenle; karakterin avatarında profil, 📔 günlük, 🧬 klonla, 📤 paylaş; diğer mesajlarda hızlı tepki.</p>
       <p><b>📭 Eksik cevaplar</b>: bot modunda karakterin anlamadığı mesajlar 🧪 Bot deneyinde listelenir; en çok tekrarlananı yazarak başla.</p>
@@ -35478,6 +35505,7 @@
       <p><b>Uyum</b>: Chubby / Overweight karakter Petite, Athletic, Toned ya da Muscular olamaz; Very Thin Hourglass, Pear ya da Muscular olamaz; Tall / Very Tall Petite olamaz. Very Thin / Thin karakterin bacağı Thick Thighs, beli Wide olamaz; Chubby / Overweight karakterin bacağı Slim, beli Tiny olamaz (Overweight'in Slim de olamaz). 🎲 Rastgele bunları hiç seçmez.</p>
       <p><b>💍 Relationship</b> (Single, Has Boyfriend, Married, Divorced) ve <b>🎂 Age</b> (18–21, 22–25, 26–30, 31–35, 36+) de geldi. Married, 💍 Evli anahtarı ve 🏠 Kocasıyla Yaşıyor ile birbirine bağlıdır: Married seçersen evli olur, Evli'yi kapatırsan Married kalkar; kocasıyla yaşayan Single, Has Boyfriend ya da Divorced olamaz. 🎲 Rastgele yaş aralığını yaşına uygun seçer, Age seçiliyken yaşı rastgelersen o aralıktan gelir.</p>
       <p><b>Profil kartında</b> boy seçilen aralıktan cm olarak, vücut tipi kilonun yerine, saç, saç boyu, ten, 💋 dudak, 🦵 bacak, ⏳ bel, 👗 tarz ve ✨ detaylar seçtiğin gibi görünür. Seçmediklerin eskisi gibi karaktere özel rastgele kalır.</p>
+      <p>🎭 Çizilmiş yüz: Face Shape, Eye Shape ve Chin farkları çizimde belirgindir (Round göz iri, Upturned çekik, Monolid ince, Long yüz uzun, Square çene köşeli). Bunların üstüne her karakterin kendine özgü küçük farkları vardır: göz aralığı, yüksekliği, boyu ve eğimi, kaş açısı ve kalınlığı, ağız eni ve yeri, burun yeri, çene boyu. Göz parlaması (klasik, çift nokta, yıldız, kalp, dikey oval), kirpik (alt kirpik, uzun kanat), ben ve çillerin yeri, ön saç (Kâkül, Yandan, Ortadan, Perde kâkül, Yana tarama, Seyrek kâkül) ve bazı kızlarda ahoge de karaktere göre seçilir; aynı kız her açılışta aynı görünür. 💫 Kişiliği nötr pozlarda yüzüne yansır: Neşeli hafif gülümser, Utangaç kızarır, Alaycı yarım güler, Soğuk ve Flörtöz göz kapaklarını indirir, Meraklı kaşlarını kaldırır, Asi kaşlarını çatar.</p>
       <p>🌍 <b>Köken</b>: ten rengi, saç rengi ve göz rengi memleketiyle uyumlu gelir. 🎲 Rastgele, Skin Tone, Hair Color ve Eye Color'ı memleketine göre ağırlıklı seçer; profil kartında seçilmemiş ten, saç ve göz de aynı ağırlıkla gelir. Yine de her köken her rengi alabilir, yalnızca bazıları daha sık:</p>
       <table class="bk-t"><tr><th>Memleket</th><th>Ten</th><th>Saç</th><th>Göz</th></tr>
         <tr><td>Türk</td><td>Beyaz, Buğday</td><td>Kahverengi, Siyah</td><td>Kahverengi, Ela</td></tr>
@@ -35940,8 +35968,8 @@
     return `<table class="bk-t"><tr><th>Görev</th><th>Kiminle</th><th>Adımlar</th></tr>${D.QUESTS.filter(q => q.ch === ch).map(q => `<tr><td>${q.ic} <b>${esc(q.t)}</b><br><small>${esc(q.d)}</small></td><td>${esc((D.CHARS[q.who] || {}).n || '')}</td><td>${q.steps.map(s => s.go ? `🗺️ ${esc(s.t)}${s.hn ? ` <small>⏰ ${esc(s.hn)}</small>` : ''}` : `💬 ${(D.SCENES[s.sc] || {}).ic || ''} ${esc((D.SCENES[s.sc] || {}).t || s.sc)}`).join('<br>')}</td></tr>`).join('')}</table>`; };
   BOOKS.push({ id: 'hikaye', icon: '📜', title: 'Hikâye Kitabı', sub: 'Hikâye Modu: Taréque\'nin Carmen\'deki ilk dönemi', chips: ['📜 yeni', '💗 yakınlık', '🔥 arzu', 'Prolog + Bölüm I'], chapters: [
     { icon: '📖', title: 'Hikâye Modu nasıl oynanır', sub: 'görevler, şehir, sohbet, seçimler', get body() {
-      return `<p>📜 <b>Hikâye Modu</b> GTA gibi oynanır: görevler 🏙️ şehirde başlar, sahneler kızlarla 💬 sohbette akar. Görev günlüğü <a href="#/me/gorev">Ben → 🗺️ Görevler</a>'in en üstündedir.</p>
-        <ul><li><b>⭐ Takip et</b>: Görevler'de bir görev seç. Şehirde üstte sarı hedef şeridi çıkar; dokununca hedefe rota çizilir ve yürürsün (arabadaysan sürersin).</li>
+      return `<p>📜 <b>Hikâye Modu</b> GTA gibi oynanır: görevler 🏙️ şehirde başlar, sahneler kızlarla 💬 sohbette akar. Görev günlüğü <a href="#/me/hikaye">Ben → 📜 Hikâyeler</a>'dedir.</p>
+        <ul><li><b>⭐ Takip et</b>: Hikâyeler'de bir görev seç. Şehirde üstte sarı hedef şeridi çıkar; dokununca hedefe rota çizilir ve yürürsün (arabadaysan sürersin).</li>
           <li><b>📜 İşaret</b>: hedef binanın üstünde sarı bir elmas; takip ettiğinin üstünde ışık sütunu, ekran dışındaysa kenarda ok. Oraya varınca ya da binaya girince sahne başlar.</li>
           <li><b>⏰ Saat</b>: bazı görevler belli saatte başlar (Marte gece döner, Bar Medusa gece açılır). Erken gelirsen işaret gri olur; şehirde saati ilerlet.</li>
           <li><b>💬 Sahne</b>: o kızın 📜 Hikâye sohbetinde (birden çok kız varsa hikâye grubunda) mesaj mesaj akar. ❔ Seçimler sohbet çubuğundadır; seçtiğin cümle senin mesajın olur.</li>
@@ -35955,7 +35983,7 @@
       return `<p>Her kızın iki değeri vardır. <b>💗 Yakınlık</b> (0–10) kalbi, <b>🔥 Arzu</b> bedeni ölçer. Geri çekilmek, dinlemek, nazik olmak yakınlığı; ileri gitmek, bakmak, dokunmak arzuyu artırır. Bazı kızlar birini ötekinden çok ödüllendirir.</p>
         <table class="bk-t"><tr><th>Basamak</th><th>Arzu</th></tr>${D.HEAT.map(([n, ic], i) => `<tr><td>${i}</td><td>${ic} ${esc(n)}</td></tr>`).join('')}</table>
         <p>Her bölümün bir üst sınırı var: ${D.CH.filter(c => c.cap != null).map(c => `<b>${esc(c.n)}</b> ${(D.HEAT[c.cap] || [''])[0]}`).join(', ')}. İlk öpücükler çoğu zaman bir şeyle kesilir: telefon, kapı, bir arkadaş.</p>
-        <p>Değerler <a href="#/me/gorev">Ben → 🗺️ Görevler</a>'deki 💞 Karakterler listesinde görünür; seçim yaptığında sohbete kısa bir not düşer (💗 Marte +1 · ✨ Kıvılcım).</p>`;
+        <p>Değerler <a href="#/me/hikaye">Ben → 📜 Hikâyeler</a>'deki 💞 Karakterler listesinde görünür; seçim yaptığında sohbete kısa bir not düşer (💗 Marte +1 · ✨ Kıvılcım).</p>`;
     } },
     { icon: '💞', title: 'Karakterler', sub: 'Marte, Salma, Elisa, Leire, May, Clara, Viola, Liberta, Alisa', get body() {
       const D = Stories.STORY || { CHARS: {} };
@@ -37646,7 +37674,7 @@
   const FIG_FR = { head: '🙂 Baş-omuz', half: '👗 Bel üstü', full: '🧍 Boy' };
   const FIG_SC = { auto: '📍 Bulunduğu yer', studio: '📷 Stüdyo', home: '🏠 Ev', bedroom: '🛏️ Yatak odası', bathroom: '🛁 Banyo', kitchen: '🍳 Mutfak', car: '🚗 Araba', hotel: '🏨 Otel', cafe: '☕ Kafe', office: '🏢 Ofis', school: '🏫 Okul', gym: '🏋️ Spor salonu', spa: '💆 Spa', hospital: '🏥 Hastane', police: '🚓 Karakol',
     mall: '🛍️ AVM', pub: '🍺 Pub', club: '🪩 Gece kulübü', casino: '🎰 Gazino', cinema: '🎬 Sinema', church: '⛪ Kilise', park: '🌳 Park', beach: '🏖️ Sahil', fair: '🎡 Lunapark', farm: '🚜 Çiftlik' };
-  const FIG_HF = [['', '🎲'], ['-', '—'], ['bangs', 'Kâkül'], ['side', 'Yandan'], ['middle', 'Ortadan']];
+  const FIG_HF = [['', '🎲'], ['-', '—'], ['bangs', 'Kâkül'], ['side', 'Yandan'], ['middle', 'Ortadan'], ['curtain', 'Perde kâkül'], ['swept', 'Yana tarama'], ['wispy', 'Seyrek kâkül']];
   const figCity = v => { try { if (v !== undefined) localStorage.setItem('amor-stories:fig2d', v ? '1' : '0'); return localStorage.getItem('amor-stories:fig2d') !== '0'; } catch (e) { return true; } };
   // ✏️ kendi karakterin (bu tarayıcıda): { traits, colors, male, hamile, hf }
   const figCustom = v => { try { if (v) localStorage.setItem('amor-stories:figcustom', JSON.stringify(v)); return JSON.parse(localStorage.getItem('amor-stories:figcustom')) || null; } catch (e) { return v || null; } };
@@ -37773,7 +37801,7 @@
       $('#fgRnd').onclick = () => {
         const one = a => a[Math.floor(Math.random() * a.length)];
         cu = { ...figBlank(), male: cu.male, traits: [...figGroups().map(g => `${figGroup(g)}: ${one(g.items)}`), ...FIG_MULTI.filter(x => !/Makeup/.test(x) && Math.random() < .15), one(['Heavy Makeup', 'Light Makeup', 'No Makeup'])],
-          colors: one(Stories.Traits.colors).slice(), hf: one(['bangs', 'side', 'middle']), outfit: (() => { const C = Stories.CLOTHES, it = s => one(C.items.filter(i => i.slot === s && i.style !== 'k')).id, sh = one(Object.keys(FIG_SHOE));
+          colors: one(Stories.Traits.colors).slice(), hf: one(['bangs', 'side', 'middle', 'curtain', 'swept', 'wispy']), outfit: (() => { const C = Stories.CLOTHES, it = s => one(C.items.filter(i => i.slot === s && i.style !== 'k')).id, sh = one(Object.keys(FIG_SHOE));
             if (Math.random() < .4 && C.combos.length) return { ...one(C.combos).parts, shoe: sh };
             return { ...(Math.random() < .35 ? { elbise: one(C.items.filter(i => i.slot === 'elbise')).id } : { ust: it('ust'), alt: it('alt') }), sutyen: it('sutyen'), tanga: it('tanga'), ...(Math.random() < .3 ? { corap: it('corap') } : {}), shoe: sh }; })() };
         save(); bindB();
@@ -38843,7 +38871,7 @@
     if (!host) requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
   }
 
-  const ME_TABS = [['profil', '👤 Profil'], ['ozet', '📊 Özet'], ['gorev', '🗺️ Görevler'], ['ses', '🎵 Ses'], ['ayar', '⚙️ Ayarlar'], ['veri', '💾 Veri'], ['yardim', '❓ Yardım']];
+  const ME_TABS = [['profil', '👤 Profil'], ['ozet', '📊 Özet'], ['gorev', '🗺️ Görevler'], ['hikaye', '📜 Hikâyeler'], ['ses', '🎵 Ses'], ['ayar', '⚙️ Ayarlar'], ['veri', '💾 Veri'], ['yardim', '❓ Yardım']];
   const MU = Stories.Music;
   // 🕘 geçmiş (bu tarayıcıda): son 15 sayfa + site başına ziyaret sayısı (🧭 Gezgin rozeti)
   function meHist(v) { try { if (v) localStorage.setItem('amor-stories:hist', JSON.stringify(v)); const s = JSON.parse(localStorage.getItem('amor-stories:hist') || '{}') || {}; return { list: s.list || [], sites: s.sites || {} }; } catch (e) { return { list: [], sites: {} }; } }
@@ -39071,7 +39099,6 @@
         .qs-num, .qs-pay { font-size: 11px; white-space: nowrap; }
         .qs-ok { font-size: 18px; }
       </style>
-      ${(() => { try { return hkQuestCard(); } catch (e) { console.warn('hikaye', e); return ''; } })()}
       <div class="card">
         <div class="sec-title" style="margin-top:0">🗺️ Görevler <small>· ${nDone}/${QUESTS.length}</small></div>
         <div class="about">Görevler olayları ve uygulamadaki her şeyi denemen için. Bir görevi bitirince altındaki dallar açılır. Olayları sohbette # ile ya da 💡 Lia önerileriyle başlatabilirsin.</div>
@@ -39220,6 +39247,7 @@
         <section class="me-sec" data-sec="ozet">${meSummary()}</section>
 
         <section class="me-sec" data-sec="gorev">${meQuests()}</section>
+        <section class="me-sec" data-sec="hikaye">${(() => { try { return meStories(); } catch (e) { console.warn('hikayeler', e); return ''; } })()}</section>
 
         <section class="me-sec" data-sec="ses">
           <div class="card music-card">
@@ -39539,7 +39567,7 @@
   /* ---------- 📜 Hikâye Modu (js/data/story.js Stories.STORY): Taréque'nin Carmen'deki ilk dönemi ----------
    * GTA gibi: görev adımları şehirde (go → city.js 📜 işareti, varınca api.questIn = hkCityIn) ve sohbette (sc → th.site.k 'hk', SITE_CHAT.hk) ilerler.
    * Hikâye karakterleri gerçek karakterdir (c.story = id, ilk sahnede hkChar ile oluşur); sahne onunla sohbette (2+ kişi: hikâye grubu) akar.
-   * Görev günlüğü Ben → 🗺️ Görevler (hkQuestCard), dersleri CarmenEvents → 📜 Hikâye (renderEventsStory).
+   * Görev günlüğü Ben → 📜 Hikâyeler (hkQuestCard), dersleri CarmenEvents → 📜 Hikâye (renderEventsStory).
    * Durum: S().user.story { done, at (görev → adım), sc (izlenen sahne), aff, heat, flags, pics, ids (hikâye id → karakter id), track, live } */
   const HK = () => Stories.STORY || { CHARS: {}, HEAT: [], CH: [], QUESTS: [], SCENES: {} };
   function hkSt() {
@@ -39703,7 +39731,7 @@
   }
   function hkAct(th, a, v, api) {
     const S = th.site;
-    if (a === 'info') { location.hash = '#/me/gorev'; return; }
+    if (a === 'info') { location.hash = '#/me/hikaye'; return; }
     if (a === 'chain') { const n = S.chain; S.done = 1; save(); hkStart(n); return; }
     if (a === 'pick' && S.wait) {
       const o = S.wait.o[+v];
@@ -39759,15 +39787,47 @@
     const tr = hkTracked(), s = tr && hkStepOf(tr);
     if (s && s.sc) hkStart(s.sc); else location.hash = '#/sehir';
   }
-  // #/hikaye/t-<görev> takip et → şehir · #/hikaye/go kaldığın yer · gerisi → Ben → 🗺️ Görevler
+  // #/hikaye/t-<görev> takip et → şehir · #/hikaye/go kaldığın yer · gerisi → Ben → 📜 Hikâyeler
   function renderStory(id) {
     const r = String(id || '');
     if (r.startsWith('t-') && hkQ(r.slice(2))) { hkSt().track = r.slice(2); save(); location.replace('#/sehir'); return; }
     if (r === 'go') { const tr = hkTracked(), s = tr && hkStepOf(tr); if (!s || s.go) location.replace('#/sehir'); else hkCityGo(); return; }
-    ui.meTab = 'gorev';
-    location.replace('#/me/gorev');
+    ui.meTab = 'hikaye';
+    location.replace('#/me/hikaye');
   }
-  // 🗺️ Ben → Görevler: hikâye görev günlüğü
+  // 📜 Ben → Hikâyeler: hikâye kapakları + altında görev günlüğü (hkQuestCard)
+  function meStories() {
+    const D = HK(), st = hkSt(), tr = hkTracked(), n = D.QUESTS.length, nDone = D.QUESTS.filter(q => st.done[q.id]).length;
+    const ts = tr && hkStepOf(tr), go = tr ? '#/hikaye/go' : '#/me/hikaye', toLog = `onclick="document.getElementById('hkLog').scrollIntoView({ behavior: 'smooth' })"`;
+    return `<style>
+        .me-body[data-tab="hikaye"] .me-sec[data-sec="hikaye"] { display: block; }
+        .st-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+        .st-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--chip); }
+        .st-cover { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: cover; background: #1a0620; }
+        .st-body { display: flex; flex-direction: column; gap: 6px; padding: 12px; }
+        .st-body small { color: var(--muted); }
+      </style>
+      <div class="card" style="margin-bottom:12px">
+        <div class="sec-title" style="margin-top:0">📜 Hikâyeler</div>
+        <div class="about">GTA gibi oynanan hikâyeler: görevler 🏙️ şehirde başlar, sahneler kızlarla 💬 sohbette akar. Görev günlüğü aşağıda.</div>
+      </div>
+      <div class="st-list">
+        <div class="st-card">
+          <a href="${go}"${tr ? '' : ` ${toLog}`}><img class="st-cover" src="icons/hikaye-1-kapak.jpg" alt="Carmen'e Hoş Geldin" loading="lazy"></a>
+          <div class="st-body">
+            <b>📜 Carmen'e Hoş Geldin</b>
+            <small>Taréque, kadınların çoğunlukta olduğu Carmen'e üniversite okumaya geldi.</small>
+            <small>✅ ${nDone}/${n} görev</small>
+            <div class="qs-bar"><span style="width:${n ? Math.round(nDone / n * 100) : 0}%"></span></div>
+            ${tr ? `<small>⭐ ${esc(tr.ic)} ${esc(tr.t)} · ${esc(hkGoTxt(ts))}</small>` : ''}
+            ${tr ? `<a class="btn primary block" href="${go}">▶️ Devam et</a>` : `<button type="button" class="btn primary block" ${toLog}>🗺️ Görev seç</button>`}
+            <a class="btn ghost block" href="#/events/hikaye">🎓 Nasıl oynanır</a>
+          </div>
+        </div>
+      </div>
+      <div id="hkLog" style="margin-top:12px">${hkQuestCard()}</div>`;
+  }
+  // 📜 Ben → Hikâyeler: hikâye görev günlüğü (meStories altında)
   function hkQuestCard() {
     const D = HK(), st = hkSt(), tr = hkTracked(), nDone = D.QUESTS.filter(q => st.done[q.id]).length;
     const row = q => {
@@ -39797,7 +39857,7 @@
     view.innerHTML = EVN_CSS + wsPage('events', 'Carmen<i>Events</i>', 'carmenevents.com/hikaye', '#/events', `
       <div class="evn-hero"><h1>📜 Hikâye: Carmen'e Hoş Geldin</h1><p>Taréque'nin Carmen'deki ilk dönemi. Görevler 🏙️ şehirde sarı 📜 işaretle başlar, sahneler o kızla 💬 sohbette akar; seçimler ve olaylar sohbet çubuğundadır. Bu sahneler ⚡ kısayollara ve 🎬 Sahneler'e karışmaz.</p></div>
       <article class="evn-ls"><h3>🎮 Nasıl oynanır</h3><ul>
-        <li>🗺️ Ben → Görevler'de bir görevi <b>⭐ takip et</b>; şehirde üstte hedef şeridi çıkar, ona dokununca rota çizilir.</li>
+        <li>📜 Ben → Hikâyeler'de bir görevi <b>⭐ takip et</b>; şehirde üstte hedef şeridi çıkar, ona dokununca rota çizilir.</li>
         <li>📜 İşarete varınca (ya da binaya girince) sahne başlar. Bazı görevlerin <b>⏰ saati</b> var; şehirde saati ilerlet ya da sonra gel.</li>
         <li>💬 Sahne sohbette mesaj mesaj akar. ❔ Seçimler ve 🎬 olay teklifleri sohbet çubuğundadır; olayı seçersen sohbete olay kartı düşer ve sahne onu kendine özel anlatır (bot cevabı, mekân, başka sahne yok).</li>
         <li>💗 Yakınlık kalbi, 🔥 arzu bedeni ölçer. Her bölümün bir arzu sınırı var: ${D.CH.filter(c => c.cap != null).map(c => `${esc(c.n)} ${esc((D.HEAT[c.cap] || [''])[0])}${c.capc ? ` (yeni gelenler ${esc((D.HEAT[Object.values(c.capc)[0]] || [''])[0])})` : ''}`).join(', ')}.</li>

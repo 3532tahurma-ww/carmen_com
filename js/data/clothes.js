@@ -214,6 +214,69 @@ Stories.CLOTHES = (() => {
     ['salvar', 'alt', 'Şeffaf şalvar ve pul kemer', '🪬', 'k', ['Mor, şeffaf bir şalvar giydim; kalçamda şıngırdayan altın pul kemer 🪬', 'Her adımımda pullarım şıngırdıyor 🎶'], ['Kalçamı salladım, pullar dans ediyor 😈', 'Şalvarın içinden bacaklarım görünüyor, değil mi? 😏'], ['Pul kemerimi çözdüm, şalvar yere kaydı 🪬', 'Şalvar gitti, pullarım da 😈']],
     ['payetsutyen', 'sutyen', 'Pullu dans sütyeni', '✨', 'k', ['Altın payetli, altından pullar sarkan bir sütyen giydim ✨', 'Göğüslerim ışıl ışıl parlıyor 😏'], ['Omuzlarımı titrettim, pullarım şıngırdıyor 😈', 'Askısını biraz indirdim ✨'], ['Pullu sütyenim yerde parlıyor ✨', 'Sütyen gitti, pullar kalmadı 😈']]
   );
+  // 💋 v1298 iddialı parçalar + babydoll
+  L.push(
+    ['darelbise', 'elbise', 'Dar mini elbise (bodycon)', '💃', 'i', ['Vücudumu saran dar, kısa bir elbise giydim; her kıvrımım belli 💃', 'Bu elbiseyle oturmak bile zor 😏'], ['Elbisemi biraz yukarı sıyırdım, nereye kadar çıkıyor gör 😈', 'Elbise o kadar dar ki altında hiçbir şey giyemedim 🥵'], ['Dar elbiseden kıvrıla kıvrıla çıktım 😈', 'Elbiseyi aşağı sıyırdım, ayak bileklerimde 😏']],
+    ['kruvaze', 'elbise', 'Kruvaze elbise', '🎀', 'i', ['Önden bağlamalı kruvaze bir elbise giydim; tek bir kuşak her şeyi tutuyor 🎀', 'Yakam derin, kuşağım gevşek 😏'], ['Kuşağı biraz gevşettim, önüm açılıyor 😈', 'Bir adım atınca eteğim yana açılıyor 😏'], ['Kuşağı çektim, elbise kendiliğinden açıldı 😈', 'Kruvaze elbise omuzlarımdan kaydı 😏']],
+    ['payetelbise', 'elbise', 'Pul payetli parti elbisesi', '✨', 'i', ['Işıkta parlayan, ince askılı pul payetli bir parti elbisesi giydim ✨', 'Her hareketimde ışıl ışıl yanıyorum 😏'], ['Askımı omzumdan düşürdüm, payetler göğsümden kayıyor 😈', 'Dans ederken eteğim havalanıyor ✨'], ['Payetli elbise şıngırdayarak yere düştü ✨', 'Parti bitti, elbise yerde 😈']],
+    ['kesikbody', 'elbise', 'Kesikli (cut-out) body', '✂️', 'i', ['Siyah, belinden ve göğsünün altından oyuklu bir body giydim ✂️', 'Kesiklerden tenim görünüyor, saydın mı kaç tane? 😏'], ['Kesiklerden parmağını sok, nereye ulaşıyor bak 😈', 'Body\'nin dekoltesini biraz daha araladım 🥵'], ['Body\'nin çıtçıtlarını aşağıdan açtım 😈', 'Body\'yi sıyırıp çıkardım 😏']],
+    ['teddy', 'elbise', 'Şeffaf dantel body (teddy)', '🕸️', 'i', ['Bordo, yarı şeffaf dantel bir body giydim; danteli tenimi gösteriyor 🕸️', 'Bu body\'nin altında hiçbir şey yok, görüyorsun zaten 😏'], ['Dantelin arasından uçlarım belli oluyor 🥵', 'Askıları indirdim, dantel belime kaydı 😈'], ['Dantel body\'yi yavaşça soyuyorum 😈', 'Teddy yerde, ben senin önünde 😏']],
+    ['babydoll', 'elbise', 'Babydoll gecelik', '🩷', 'i', ['Dantel kupalı, altı tül gibi şeffaf pembe bir babydoll giydim 🩷', 'Eteği o kadar ince ki ışık arkamdan vurunca her şey görünüyor 🙈'], ['Şeffaf eteğimi iki parmağımla kaldırdım 😈', 'Babydoll\'un altından külotum görünüyor, fark ettin mi? 😏'], ['Babydoll\'u başımdan sıyırdım 🩷', 'Tül yere süzüldü 😈']],
+    ['bacakisitici', 'corap', 'Örgü bacak ısıtıcı', '🧶', 'g', ['Dizimden bileğime kadar örgü bacak ısıtıcıları taktım, çok tatlı 🧶', 'Bacak ısıtıcılarım pembe, dansçı gibi oldum 😊'], ['Bacak ısıtıcılarımı indirmeden bacaklarımı açtım 😈', 'Isıtıcılar kalsın, gerisi gitsin 😏'], ['Isıtıcılarımı tek tek sıyırdım 🧶', 'Bacak ısıtıcılarım yerde, bacaklarım ısıt beni diyor 😏']],
+    ['cizgilicorap', 'corap', 'Çizgili diz üstü çorap', '🍭', 'i', ['Beyaz pembe çizgili diz üstü çoraplar giydim 🍭', 'Çizgili çoraplarım uyluklarımda bitiyor 😏'], ['Çorabımın lastiğini parmağımla çekip bıraktım 😈', 'Bacaklarımı açtım, çizgiler kalsın 😏'], ['Çizgili çorapları bir bir indiriyorum 🍭', 'Çoraplar kalsın mı? Seviyorsun biliyorum 😈']]
+  );
+  // 🫧 v1298 transparan parçalar
+  L.push(
+    ['tulelbise', 'elbise', 'Şeffaf tül gece elbisesi', '🫧', 'i', ['Yere kadar uzanan, tül gibi şeffaf bir gece elbisesi giydim 🫧', 'Elbisem var ama yok gibi, altını görüyorsun 🙈'], ['Işığın önüne geçtim, tülün altında her şeyim belli 😈', 'Tül katlarını tek tek araladım 🥵'], ['Tül elbise omuzlarımdan süzüldü 🫧', 'Şeffaf elbise yerde bir bulut gibi 😈']],
+    ['fileelbise', 'elbise', 'File mini elbise', '🕸️', 'i', ['Siyah, uzun kollu file bir mini elbise giydim; delikleri tenimi gösteriyor 🕸️', 'File elbisenin altına sadece iç çamaşırı giydim 😏'], ['Filenin arasından parmaklarını geçir 😈', 'Bu elbise hiçbir şeyi saklamıyor, bak 🥵'], ['File elbiseyi başımdan sıyırdım 😈', 'File gitti, izleri tenimde kaldı 😏']],
+    ['seffafsabahlik', 'elbise', 'Şeffaf dantel sabahlık', '🌸', 'i', ['Pudra rengi, şeffaf dantel bir sabahlık giydim; kuşağı gevşek 🌸', 'Sabahlığımın altında sadece tenim var 🙈'], ['Kuşağımı çözdüm, sabahlık iki yana açıldı 😈', 'Şeffaf danteli omzumdan kaydırdım 😏'], ['Sabahlığı omuzlarımdan aşağı bıraktım 🌸', 'Dantel yere düştü 😈']],
+    ['tuletek', 'alt', 'Şeffaf tül etek', '🖤', 'i', ['Siyah, katlı, şeffaf tül bir etek giydim; altından külotum görünüyor 🖤', 'Eteğim var ama bacaklarım tamamen görünüyor 😏'], ['Tül eteğimi döndüm, katlar havalandı 😈', 'Eteğin altından kalçamı gör 🥵'], ['Tül etek ayak bileklerime süzüldü 🖤', 'Eteği çıkardım, tül hâlâ havada 😏']],
+    ['seffafgomlek', 'ust', 'Şeffaf gömlek', '🫧', 'i', ['Beyaz, tül gibi ince, şeffaf bir gömlek giydim; altında sütyen yok 🫧', 'Düğmelerimi iliklememe gerek yok, zaten her şey görünüyor 😏'], ['Şeffaf gömleğimin altından uçlarım belli 🥵', 'Düğmeleri tek tek açıyorum… gerçi fark etmiyor 😈'], ['Şeffaf gömleği omuzlarımdan kaydırdım 🫧', 'Gömlek gitti, yani pek bir şey değişmedi 😂']],
+    ['seffaftulum', 'elbise', 'File tulum (catsuit)', '🕸️', 'i', ['Boynumdan ayak bileğime kadar siyah file bir tulum giydim 🕸️', 'File tulumumun altında hiçbir şey yok 😈'], ['Filenin üstünden ellerini gezdir, her yerimi hisset 🥵', 'Göğsümdeki fileyi parmaklarımla gerdim 😏'], ['File tulumu omuzlarımdan aşağı soydum 😈', 'Tulum yerde, tenimde file izleri var 😏']]
+  );
+  // 💋 v1299 iddialı parçalar 2
+  L.push(
+    ['bandajelbise', 'elbise', 'Bandaj elbise', '🩹', 'i', ['Vücudumu şerit şerit saran kırmızı bir bandaj elbise giydim 🩹', 'Bu elbise beni korse gibi sıkıyor, her kıvrımım ortada 😏'], ['Şeritlerin arasından parmağını kaydır 😈', 'Elbiseyi biraz yukarı sıyırdım, daha fazla çıkmıyor 🥵'], ['Bandaj elbiseyi şerit şerit soyuyorum 😈', 'Elbiseden çıkmak bir saat sürdü, değdi mi? 😏']],
+    ['tekomuzelbise', 'elbise', 'Tek omuz mini elbise', '💜', 'i', ['Mor, parlak, tek omzu açık bir mini elbise giydim 💜', 'Açık omzum sana göz kırpıyor 😏'], ['Tek askımı da indirdim, elbise belime kaydı 😈', 'Açık omzumdan öp, sonra aşağı in 🥵'], ['Elbiseyi tek omzumdan sıyırdım, yere düştü 💜', 'Tek askı, tek hamle 😈']],
+    ['korseelbise', 'elbise', 'Korse elbise', '🖤', 'i', ['Siyah dantel korse ve fırfırlı mini etekten bir elbise giydim 🖤', 'Korsem belimi incecik yaptı, eteğim dönünce kabarıyor 😏'], ['Korsenin iplerini gevşettim, göğüslerim taşıyor 🥵', 'Fırfırlı eteğimi kaldırdım 😈'], ['Korseyi çözdün, etek de arkasından düştü 🖤', 'İpler çözüldü, ben de 😈']],
+    ['halterbluz', 'ust', 'Halter yaka sırtı açık bluz', '🎀', 'i', ['Boynumdan bağlanan, sırtı tamamen açık bir halter bluz giydim 🎀', 'Sırtımda hiçbir şey yok, elini koy 😏'], ['Boynumdaki düğümü gevşettim, bluz önüme düşüyor 😈', 'Halterin yanlarından memelerim görünüyor 🥵'], ['Ensemdeki fiyongu çektin, bluz kayıp gitti 🎀', 'Tek düğüm, tek çekiş 😈']],
+    ['mikromini', 'alt', 'Mikro mini etek', '🔥', 'i', ['Kalçamın hemen altında biten mikro mini bir etek giydim 🔥', 'Eğilmemem lazım bu etekle 🙈'], ['Eğildim işte, gördün mü? 😈', 'Eteğim zaten kemer kadar, biraz da sıyırayım 😏'], ['Mikro mini eteği indirmek bir saniye sürdü 🔥', 'Etek gitti, fark ettin mi bile? 😏']],
+    ['derisort', 'alt', 'Deri mini şort (hot pants)', '🖤', 'i', ['Kalçamın yarısını açıkta bırakan siyah deri bir mini şort giydim 🖤', 'Deri şortum her adımda gıcırdıyor 😏'], ['Şortumun altından kalçam taşıyor, bak 🥵', 'Fermuarımı indirdim, devamını sen getir 😈'], ['Deri şortu kalçamdan sıyırıp çıkardım 🖤', 'Dar şorttan kurtuldum, ahh 😈']],
+    ['kesikkot', 'alt', 'Kesik paça kot şort', '✂️', 'i', ['Paçası saçaklı, çok kısa kesik bir kot şort giydim ✂️', 'Cebimin astarı şortun altından görünüyor, o kadar kısa 😏'], ['Şortumun düğmesini açtım 😈', 'Saçakların arasından kalçamın kıvrımı çıkıyor 🥵'], ['Kot şortu bacaklarımdan aşağı ittim ✂️', 'Şort yerde, saçakları da 😈']],
+    ['bagciktayt', 'alt', 'Yanları bağcıklı deri tayt', '🪢', 'i', ['Yanları boydan boya bağcıklı, parlak deri bir tayt giydim 🪢', 'Bağcıkların arasından tenim görünüyor 😏'], ['Bir bağcığı çözdüm, tenim biraz daha açıldı 😈', 'Parmağını bağcıkların arasından geçir 🥵'], ['Bütün bağcıkları çözdün, tayt kendiliğinden açıldı 🪢', 'Deri tayttan soyuldum 😈']],
+    ['vinilmini', 'alt', 'Kırmızı vinil mini etek', '💋', 'i', ['Parlak kırmızı vinil bir mini etek giydim, ışıkta yanıyor 💋', 'Vinil eteğim kalçama yapıştı 😏'], ['Eteğimi kaldırınca vinil gıcırdıyor 😈', 'Kırmızı eteğimin altına bak 🥵'], ['Vinil eteği aşağı sıyırdım 💋', 'Etek yerde parlıyor 😈']],
+    ['vucutzinciri', 'tasma', 'Altın vücut zinciri', '⛓️', 'i', ['Boynumdan göğüslerimin arasına, oradan belime inen ince altın bir zincir taktım ⛓️', 'Zincirim tenimde soğuk soğuk kayıyor 😏'], ['Zincirimi parmağınla takip et, nereye gittiğini gör 😈', 'Soyunsam da zincir kalıyor, bak 🥵'], ['Zincirimi çıkarmıyorum, çıplakken daha güzel 😈', 'Zincirimin kopçasını aç 😏']]
+  );
+  // 🫧 v1299 transparan parçalar 2
+  L.push(
+    ['ciplakelbise', 'elbise', 'Pullu çıplak elbise', '💎', 'i', ['Ten rengi tülden, üstü ışıltılı pullarla işli bir "çıplak elbise" giydim 💎', 'Uzaktan çıplak sanıyorlar, yakından pullar görünüyor 😏'], ['Işığın altında dur, tülün altında ne var gör 😈', 'Pullar sadece birkaç yeri örtüyor 🥵'], ['Pullu tül omuzlarımdan süzüldü 💎', 'Zaten çıplak gibiydim, şimdi gerçekten 😈']],
+    ['islemelitul', 'elbise', 'Çiçek işlemeli tül elbise', '🌸', 'i', ['Beyaz tülün üstünde çiçek işlemeleri olan, uzun kollu şeffaf bir elbise giydim 🌸', 'Çiçekler sadece nereleri örtüyor, bil bakalım 😏'], ['Tülün altından tenim görünüyor, çiçeklerin arasından bak 😈', 'İşlemeleri tek tek say 🥵'], ['Tül elbiseyi yavaşça soyuyorum 🌸', 'Çiçekler yerde 😈']],
+    ['sifongecelik', 'elbise', 'Şifon gecelik ve sabahlık', '🌙', 'i', ['Lila, yere kadar uzanan, şeffaf şifon bir gecelik ve sabahlık giydim 🌙', 'Şifon tenimde su gibi akıyor 😏'], ['Sabahlığı açtım, altındaki gecelik de şeffaf 😈', 'Yürüdükçe şifon bacaklarımı sarıyor 🥵'], ['Sabahlık ve gecelik birlikte yere süzüldü 🌙', 'Şifon gitti, sıcaklığım kaldı 😈']],
+    ['plajkaftan', 'elbise', 'Şeffaf plaj kaftanı', '🏝️', 'i', ['Bikinimin üstüne beyaz, şeffaf, yırtmaçlı bir plaj kaftanı geçirdim 🏝️', 'Kaftanım rüzgârda uçuşuyor, altı görünüyor 😏'], ['Kaftanın yırtmacından bacağım çıktı 😈', 'Islanınca kaftan tenime yapışıyor 🥵'], ['Kaftanı başımdan çıkardım, bikini kaldı 🏝️', 'Kaftan kumda, ben güneşte 😈']],
+    ['filebody', 'elbise', 'File body', '🕸️', 'i', ['Külot kesimli, siyah file bir body giydim; deliklerden her şey görünüyor 🕸️', 'File body tenime oturdu, ikinci derim gibi 😏'], ['Filenin üstünden uçlarım belli oluyor 🥵', 'Body\'nin çıtçıtları aşağıda, biliyorsun 😈'], ['File body\'yi omuzlarımdan soydum 🕸️', 'Tenimde file izleri kaldı 😈']],
+    ['filecrop', 'ust', 'File crop top', '🕸️', 'i', ['Uzun kollu, siyah file bir crop top giydim; altında sadece sütyen var 🕸️', 'File üstümden sütyenim görünüyor, bilerek 😏'], ['Filenin altından sütyenimi çıkardım, şimdi bak 😈', 'File crop zaten hiçbir şeyi saklamıyor 🥵'], ['File crop\'u başımdan sıyırdım 🕸️', 'File gitti, sütyenim kaldı 😈']],
+    ['organzebluz', 'ust', 'Fiyonklu organze bluz', '🎀', 'i', ['Yakasında büyük fiyonk olan, şeffaf beyaz organze bir bluz giydim 🎀', 'Bluzum çok zarif ama altında sütyen yok 🙈'], ['Fiyongumu çözdüm, yakam açıldı 😈', 'Organzenin altından uçlarım belli 🥵'], ['Fiyongu çektin, organze omuzlarımdan kaydı 🎀', 'Bluz çıktı, fiyonk elinde 😈']],
+    ['danteltayt', 'alt', 'Şeffaf dantel tayt', '🖤', 'i', ['Siyah, şeffaf dantel bir tayt giydim; altından külotum görünüyor 🖤', 'Dantelin desenleri bacaklarıma çizilmiş gibi 😏'], ['Taytımın danteli kalçamda geriliyor, bak 🥵', 'Taytın altında külot yokmuş, fark ettin mi? 😈'], ['Dantel taytı bacaklarımdan soyuyorum 🖤', 'Tayt gitti, desen tenimde kaldı 😈']],
+    ['pvcmini', 'alt', 'Şeffaf PVC mini etek', '🫧', 'i', ['Şeffaf, parlak PVC bir mini etek giydim; altındaki külot görünüyor 🫧', 'Eteğim plastik ama hiçbir şey saklamıyor 😏'], ['Eteğimin içinden kalçamı gör 😈', 'PVC tenime yapıştı, buğulandı 🥵'], ['PVC eteği aşağı sıyırdım 🫧', 'Şeffaf etek yerde, fark yok 😂']],
+    ['pvcyagmurluk', 'elbise', 'Şeffaf PVC yağmurluk', '☔', 'i', ['Şeffaf, parlak bir PVC yağmurluk giydim; altında… her şey görünüyor ☔', 'Yağmurluğum su geçirmez ama gözünü geçiriyor 😏'], ['Yağmurluğun düğmelerini açtım, plastik tenime yapışmıştı 😈', 'Yağmurluğun içinden bak, ne giydiğimi gör 🥵'], ['Şeffaf yağmurluğu omuzlarımdan attım ☔', 'Yağmurluk kapının yanında, ben buğulu camın önünde 😈']],
+    ['seffafpijama', 'elbise', 'Şeffaf saten pijama takımı', '🌙', 'i', ['Pembe, ince, şeffaf saten bir pijama gömleği ve şortu giydim 🌙', 'Pijamam o kadar ince ki altında bir şey yok gibi 🙈'], ['Pijama gömleğimin düğmelerini tek tek açıyorum 😈', 'Şortumun içinden kalçam görünüyor 🥵'], ['Pijamanın üstünü çıkardım, şort kaldı 🌙', 'Şeffaf pijama yerde, uyumaya niyetim yok 😈']],
+    ['tulkulot', 'tanga', 'Fiyonklu tül külot', '🎀', 'i', ['Yanları fiyonklu, pembe, şeffaf tül bir külot giydim 🎀', 'Külotum tül, altını görüyorsun 🙈'], ['Fiyonklardan birini çözdüm 😈', 'Tülün altından her şey belli 🥵'], ['İki fiyongu da çektin, külot düştü 🎀', 'Fiyonklar çözüldü, ben de 😈']]
+  );
+  // 🎭 v1298 kostümler
+  L.push(
+    ['kimonokost', 'elbise', 'İpek kimono', '👘', 'k', ['Çiçek desenli, ipek bir kimono giydim; belimde geniş obi kuşak 👘', 'Kimonomun altına bir şey giymek gelenekte yokmuş 😏'], ['Obimi biraz gevşettim, yakam açılıyor 😈', 'Kimonomun eteği yana kaydı, bacağım çıktı 🥵'], ['Obiyi çözdün, kimono omuzlarımdan süzüldü 👘', 'İpek yere düştü, ben eğilip selam veriyorum 😈']],
+    ['denizcikost', 'elbise', 'Denizci okul üniforması', '⚓', 'k', ['Lacivert yakalı beyaz bluz, fiyonk ve pliseli lacivert mini etek… derse geç kaldım ⚓', 'Eteğim biraz kısa mı ne 🙈'], ['Fiyongumu çözdüm, yakam açıldı 😈', 'Eğilince pliseli eteğim yukarı kalkıyor 😏'], ['Bluzumu başımdan çıkardım, etek kaldı ⚓', 'Üniforma yerde, zil çaldı 😈']],
+    ['hanbokkost', 'elbise', 'Hanbok', '🎎', 'k', ['Kısa pembe ceketli, yüksek belli kocaman kırmızı etekli bir hanbok giydim 🎎', 'Eteğim o kadar geniş ki altını göremezsin 😏'], ['Ceketimin kurdelesini çözdüm 😈', 'Eteğimi kaldırdım, içi kat kat 🥵'], ['Ceketimi çıkardım, eteğim göğsümün üstünden bağlı 🎎', 'Kurdeleyi çektin, etek yere düştü 😈']],
+    ['sarikost', 'elbise', 'Sari', '🪷', 'k', ['Turuncu altın işlemeli bir sari sardım; tek omzumdan dökülüyor, belim açık 🪷', 'Sarinin altında kısa bir bluz var sadece 😏'], ['Omzumdaki ucu indirdim, bluzum ortada 😈', 'Sarinin katlarını belimden açıyorum 🥵'], ['Sariyi çözüp çevremde döndüm, ipek açıldı 🪷', 'Altı metre ipek yerde, ben ortasında 😈']],
+    ['dirndlkost', 'elbise', 'Dirndl', '🍺', 'k', ['Yeşil, kare yakalı, balon kollu bir dirndl giydim; önümde önlük, korsajım sıkı 🍺', 'Korsajım göğüslerimi yukarı kaldırıyor, fark ettin mi? 😏'], ['Korsajın bağcıklarını gevşettim, göğüslerim taşıyor 🥵', 'Önlüğümün fiyongu solda, yani bekarım 😈'], ['Önlüğü çözdüm, dirndl yere düştü 🍺', 'Korsaj gitti, nefes alabiliyorum 😈']],
+    ['idolkost', 'elbise', 'İdol sahne kostümü', '🎤', 'k', ['Fırfırlı, balon kollu, ışıltılı pembe bir sahne elbisesi; başımda beyaz bant 🎤', 'Bu akşam konser sadece senin için 💖'], ['Dönerken fırfırlı eteğim havalandı 😈', 'Hayranlarım görmemeli ama sen bakabilirsin 😏'], ['Sahne kostümünü kulisteki gibi hızlıca çıkardım 🎤', 'Konser bitti, kostüm yerde 😈']],
+    ['balekost', 'elbise', 'Bale mayosu ve tütü', '🩰', 'k', ['Pembe bir bale mayosu ve kabarık tül tütü giydim 🩰', 'Parmak uçlarımda dönüyorum, izle 😊'], ['Bacağımı başımın üstüne kaldırdım, esnekliğimi gör 😈', 'Tütüm havalanınca mayom görünüyor 😏'], ['Tütüyü indirdim, mayoyu omuzlarımdan sıyırdım 🩰', 'Mayo dar, soymana yardım et 😈']],
+    ['patenkost', 'elbise', 'Buz pateni elbisesi', '⛸️', 'k', ['Buz mavisi, taşlı, kısa eteği uçuşan bir paten elbisesi giydim ⛸️', 'Elbisem ten rengi tülle sarılı, çıplak gibi görünüyor 😏'], ['Pirueti atarken eteğim tamamen açıldı 😈', 'Bir bacağımı kaldırıp kaydım, taşlarım parlıyor ✨'], ['Taşlı elbiseyi yavaşça çıkarıyorum ⛸️', 'Buz pisti soğuk, ısıt beni 🥺']],
+    ['noelkost', 'elbise', 'Noel Baba kostümü', '🎅', 'k', ['Beyaz kürk kenarlı kırmızı bir mini elbise ve sivri Noel şapkası… hediyen geldi 🎅', 'Bu yıl uslu durdun mu? 😏'], ['Kürklü yakamı aşağı çektim, hediyeni aç 😈', 'Eteğimin altında da sürpriz var 🎁'], ['Kostümü çıkardım, şapka kaldı 🎅', 'Hediye paketi açıldı 😈']],
+    ['ninjakost', 'elbise', 'Kunoichi (kadın ninja) kostümü', '🥷', 'k', ['Siyah, kolsuz, kuşaklı kısa bir ninja kıyafeti giydim; alnımda bant 🥷', 'Sessizce arkana geçtim, fark etmedin bile 😏'], ['Kuşağımı çözdüm, kıyafetim gevşedi 😈', 'Bir tekme attım, eteğim havalandı 🥷'], ['Ninja kıyafetini bir saniyede çıkardım, göremedin bile 😈', 'Kıyafet yerde, ben gölgede 🥷']],
+    ['kayakkost', 'elbise', 'Kayak tulumu', '⛷️', 'k', ['Buz mavisi, parlak, dar bir kayak tulumu giydim; yakası kürklü ⛷️', 'Tulumun altında sadece iç çamaşırım var, kayak evine gidelim mi? 😏'], ['Tulumun fermuarını göğsüme kadar indirdim 😈', 'Şömine karşısında fermuarım iniyor 🥵'], ['Tulumu belime kadar soydum, sonra bacaklarımdan ⛷️', 'Kayak tulumu yerde, kar dışarıda kaldı 😈']],
+    ['yagmurlukkost', 'elbise', 'Sarı yağmurluk', '☔', 'k', ['Parlak sarı bir yağmurluk ve şapka giydim; altında… pek bir şey yok ☔', 'Islanmadım, ama ıslanabilirim 😏'], ['Yağmurluğumun düğmelerini açtım, altını gör 😈', 'Yağmurluk yapış yapış, çıkarmama yardım et 🥵'], ['Yağmurluğu omuzlarımdan attım ☔', 'Yağmurluk kapının yanında, ben içeride 😈']]
+  );
   // 🔗 aksesuarlar
   L.push(
     ['derttasma', 'tasma', 'Deri tasma', '⛓️', 'i', ['Boynumda deri tasmam var, halkası senin için 😏', 'Tasmamı taktım, kime ait olduğum belli 😈'], ['Saçımı topladım, tasmam görünsün diye ⛓️😏', 'Halkaya parmağını geçir, çek beni 😈'], ['Tasmamı çıkarma… ya da çıkar, sen bilirsin 🥺', 'Tasmanın tokasını açtım, boynumda izi kaldı 😳']],
@@ -420,6 +483,53 @@ Stories.CLOTHES = (() => {
     amigokost: ['Ponponlarıma kadar sıçradı 📣💦', 'Pembe crop üstümde bembeyaz izler 😳', 'Pliseli eteğimin içine süzüldü 🥵', 'Takım bunu görmemeli 😆', 'Gol! Tam üstüme 😈'],
     salopet: ['Salopetimin önlüğüne sıçradı 👖💦', 'Kotumda bembeyaz izler 😳', 'Askılarımın arasından tenime süzüldü 🥵', 'Salopetim yapış yapış oldu 😩', 'Cebime bile kaçtı 😆'],
     salvar: ['Şeffaf şalvarımdan bacağıma süzüldü 🪬💦', 'Pullarımın arasında parlıyor ✨', 'Mor tülde bembeyaz izler 😳', 'Kalçamdaki kemerime kadar aktı 🥵', 'Dansım yarım kaldı 😈'],
+    darelbise: ['Dar elbisemin üstünde parlıyor 💃💦', 'Elbisem tenime yapıştı 🥵', 'Bu elbiseyle bir daha dışarı çıkamam 😳'],
+    kruvaze: ['Açık yakamın içine süzüldü 🎀💦', 'Kuşağıma kadar bulaştı 😳', 'Kruvaze elbisemde bembeyaz izler 🥵'],
+    payetelbise: ['Payetlerimin arasında parlıyor ✨💦', 'Pullarımdan damla damla süzülüyor 🥵', 'Parti elbisem mahvoldu, değdi ama 😈'],
+    kesikbody: ['Kesiklerden tenime aktı ✂️💦', 'Siyah body\'mde bembeyaz izler 😳', 'Oyuğun içine süzülüyor 🥵'],
+    teddy: ['Dantelimin deliklerinden tenime süzüldü 🕸️💦', 'Bordo dantelde bembeyaz izler 😳', 'Teddy yapış yapış oldu 🥵'],
+    babydoll: ['Şeffaf eteğimden süzülüyor 🩷💦', 'Dantel kupalarıma kadar sıçradı 😳', 'Tül yapış yapış, artık iyice şeffaf 🥵'],
+    cizgilicorap: ['Çizgili çoraplarıma kadar sıçradı 🍭💦', 'Uyluğumdan çorabımın lastiğine süzüldü 🥵', 'Pembe çizgilerde bembeyaz izler 😳'],
+    tulelbise: ['Tülün üstünden tenime süzüldü 🫧💦', 'Şeffaf elbisem yapış yapış 🥵', 'Artık iyice görünüyor her şey 😈'],
+    fileelbise: ['Filenin deliklerinden tenime aktı 🕸️💦', 'Siyah filede bembeyaz damlalar 😳', 'File elbise yapıştı 🥵'],
+    seffafsabahlik: ['Şeffaf danteli ıslattı 🌸💦', 'Sabahlığımın kuşağına kadar sıçradı 😳', 'Dantel tenime yapıştı 🥵'],
+    tuletek: ['Tül eteğimin katlarına bulaştı 🖤💦', 'Eteğimden bacağıma süzülüyor 🥵', 'Siyah tülde bembeyaz izler 😳'],
+    seffafgomlek: ['Şeffaf gömleğim iyice saydamlaştı 🫧💦', 'Gömleğim göğsüme yapıştı 🥵', 'Beyaz gömlekte zaten belli olmuyor… ya da oluyor 😏'],
+    seffaftulum: ['Filenin her deliğinden süzülüyor 🕸️💦', 'Tulumum yapış yapış oldu 🥵', 'Siyah filede bembeyaz izler 😳'],
+    kimonokost: ['İpek kimonomun çiçeklerine sıçradı 👘💦', 'Obime kadar bulaştı 😳', 'İpek tenime yapıştı 🥵'],
+    denizcikost: ['Lacivert yakama sıçradı ⚓💦', 'Fiyongum ıslandı 😳', 'Pliseli eteğimin içine süzüldü 🥵'],
+    hanbokkost: ['Pembe ceketime sıçradı 🎎💦', 'Kocaman eteğimin katlarına süzüldü 🥵', 'Kurdeleme kadar bulaştı 😳'],
+    sarikost: ['Açık belime süzüldü 🪷💦', 'Altın işlemelerimde parlıyor ✨', 'İpek sarim yapış yapış 🥵'],
+    dirndlkost: ['Korsajımın üstüne taştı 🍺💦', 'Önlüğüm bembeyaz oldu 😳', 'Göğüslerimin arasına süzüldü 🥵'],
+    idolkost: ['Sahne kostümümün fırfırlarına sıçradı 🎤💦', 'Hayranlarım bunu görmemeli 😳', 'Işıltılı kumaşımda parlıyor ✨'],
+    balekost: ['Tütümün tüllerine bulaştı 🩰💦', 'Mayom yapış yapış oldu 🥵', 'Pembe mayomda bembeyaz izler 😳'],
+    patenkost: ['Taşlarımın arasında parlıyor ⛸️💦', 'Ten rengi tülüme süzüldü 🥵', 'Buz gibi değil, sıcacık 😈'],
+    noelkost: ['Beyaz kürküme karıştı, fark edilmiyor 🎅💦', 'Kırmızı elbisemde bembeyaz izler 😳', 'Hediyem buymuş demek 😈'],
+    ninjakost: ['Siyah kıyafetimde bembeyaz izler 🥷💦', 'Kuşağıma kadar sıçradı 😳', 'Bu kez ben yakalandım 😈'],
+    kayakkost: ['Parlak tulumumdan kayıp gidiyor ⛷️💦', 'Kürklü yakama bulaştı 😳', 'Fermuarımın içine süzüldü 🥵'],
+    yagmurlukkost: ['Sarı yağmurluğumdan damla damla akıyor ☔💦', 'Yağmurluk su geçirmez, ama ben geçiriyorum 😈', 'Şapkama kadar sıçradı 😳'],
+    bandajelbise: ['Şeritlerimin arasına süzüldü 🩹💦', 'Kırmızı elbisemde bembeyaz izler 😳', 'Elbisem tenime yapıştı 🥵'],
+    tekomuzelbise: ['Açık omzuma sıçradı 💜💦', 'Mor elbisemden süzülüyor 🥵', 'Parlak kumaşımda bembeyaz izler 😳'],
+    korseelbise: ['Korsemin üstüne taştı 🖤💦', 'Fırfırlarımın arasına süzüldü 🥵', 'Siyah dantelde bembeyaz izler 😳'],
+    halterbluz: ['Açık sırtımdan aşağı süzülüyor 🎀💦', 'Halterimin yanından göğsüme aktı 🥵', 'Bluzumda bembeyaz izler 😳'],
+    mikromini: ['Mikro eteğimin altına süzüldü 🔥💦', 'Kalçamdan eteğime aktı 🥵', 'Eteğim o kadar kısa ki hepsi tenime geldi 😳'],
+    derisort: ['Deri şortumda parlıyor 🖤💦', 'Kalçamdan şortuma süzüldü 🥵', 'Siyah deride bembeyaz izler 😳'],
+    kesikkot: ['Saçaklarıma kadar sıçradı ✂️💦', 'Kot şortumda bembeyaz izler 😳', 'Uyluğumdan şortuma süzüldü 🥵'],
+    bagciktayt: ['Bağcıklarımın arasından tenime aktı 🪢💦', 'Deri taytımda parlıyor 🥵', 'Bağcıklarım yapış yapış 😳'],
+    vinilmini: ['Kırmızı vinilde damla damla parlıyor 💋💦', 'Vinil eteğimden kayıp gidiyor 🥵', 'Kırmızıda bembeyaz izler 😳'],
+    vucutzinciri: ['Zincirimin halkalarına bulaştı ⛓️💦', 'Altın zincirimden süzülüyor 🥵', 'Zincirim göğüslerimin arasında parlıyor 😳'],
+    ciplakelbise: ['Pullarımın arasından tenime süzüldü 💎💦', 'Ten rengi tül iyice saydamlaştı 🥵', 'Pullarım bembeyaz oldu 😳'],
+    islemelitul: ['Çiçeklerimin üstüne sıçradı 🌸💦', 'Tül tenime yapıştı 🥵', 'İşlemelerde bembeyaz damlalar 😳'],
+    sifongecelik: ['Şifonumu ıslattı 🌙💦', 'Gecelik tenime yapıştı 🥵', 'Lila şifonda bembeyaz izler 😳'],
+    plajkaftan: ['Kaftanımın üstünden bikinime süzüldü 🏝️💦', 'Beyaz kaftan iyice şeffaflaştı 🥵', 'Yırtmacımdan bacağıma aktı 😳'],
+    filebody: ['Filenin her deliğinden süzülüyor 🕸️💦', 'File body yapış yapış 🥵', 'Siyah filede bembeyaz izler 😳'],
+    filecrop: ['File üstümden sütyenime aktı 🕸️💦', 'Göbeğime süzüldü 🥵', 'Filede bembeyaz damlalar 😳'],
+    organzebluz: ['Fiyongum ıslandı 🎀💦', 'Organze göğsüme yapıştı 🥵', 'Şeffaf bluzum iyice saydam 😳'],
+    danteltayt: ['Dantelin deliklerinden tenime aktı 🖤💦', 'Taytım yapış yapış 🥵', 'Siyah dantelde bembeyaz izler 😳'],
+    pvcmini: ['Şeffaf eteğimde damla damla duruyor 🫧💦', 'PVC\'den kayıp gidiyor 🥵', 'Eteğimin içinden görünüyor 😳'],
+    pvcyagmurluk: ['Yağmurluğumdan damla damla akıyor ☔💦', 'Plastikte her damla görünüyor 😳', 'Su geçirmez ama ben geçiriyorum 😈'],
+    seffafpijama: ['Pijamam ıslandı, artık tamamen şeffaf 🌙💦', 'Saten gömleğime sıçradı 😳', 'Şortumun içine süzüldü 🥵'],
+    tulkulot: ['Tül külotumu ıslattı 🎀💦', 'Fiyonklarıma kadar bulaştı 😳', 'Külotum tenime yapıştı 🥵'],
     payetsutyen: ['Payetlerimin arasında parlıyor ✨💦', 'Pullarımdan damla damla süzülüyor 🥵', 'Altın sütyenimde bembeyaz izler 😳', 'Göğüslerimin arasına aktı 😈', 'Şıngırdayan pullarım yapış yapış 😆']
   };
   /* 💦➕ fantezi kostümlerine ek boşalma cümleleri (CUM'a eklenir) */
@@ -527,7 +637,7 @@ Stories.CLOTHES = (() => {
     }
   };
   // 🤰 hamile gardırobu (app.js pregDress): karın belirginleşince (20. hafta) dar parçalar giyilmez, preg parçaları yerine geçer
-  const TIGHT = ['korse', 'buster', 'body', 'kot', 'kalem', 'deri', 'sort', 'yuksekkalem', 'derikalem', 'minielbise', 'kilif', 'ofistakim', 'lateks', 'kosum', 'cinyaka', 'oyukelbise', 'neonbody', 'kahramankost'];
+  const TIGHT = ['korse', 'buster', 'body', 'kot', 'kalem', 'deri', 'sort', 'yuksekkalem', 'derikalem', 'minielbise', 'kilif', 'ofistakim', 'lateks', 'kosum', 'cinyaka', 'oyukelbise', 'neonbody', 'kahramankost', 'darelbise', 'kesikbody', 'seffaftulum', 'kayakkost', 'balekost', 'bandajelbise', 'korseelbise', 'derisort', 'bagciktayt', 'filebody'];
   const PREG = ['hamileelbise', 'hamiletayt', 'emzirmebluz'];
   const items = L.map(([id, slot, name, emoji, style, t, show, off]) => ({ id, slot, name, emoji, style, t, show, off, ...(CUM[id] ? { cum: CUM[id] } : {}), ...(FANT[id] ? { fant: FANT[id] } : {}), ...(TIGHT.includes(id) ? { tight: 1 } : {}), ...(PREG.includes(id) ? { preg: 1 } : {}) }));
   /* 🧥 hazır kombinler: parts = { yuva: kıyafet } (verilmeyen yuva boş kalır); fant: o fantezi / rol olunca giyilir; say: giyince söylediği */
@@ -561,6 +671,27 @@ Stories.CLOTHES = (() => {
     { id: 'oryantal1', name: 'Oryantal dansçı', emoji: '🪬', parts: { sutyen: 'payetsutyen', alt: 'salvar', tanga: 'tanga' }, say: ['Pullu sütyen, şeffaf şalvar ve pul kemer… müzik başlasın 🪬🎶', 'Kalçamdaki pulları dinle 😏'] },
     { id: 'trenc1', name: 'Trençkot sürprizi', emoji: '🧥', parts: { elbise: 'trenc', sutyen: 'dantelsutyen', tanga: 'string', corap: 'jartiyer' }, say: ['Kapıdayım; üstümde sadece trençkot, altında dantel ve jartiyer 🧥😈', 'Kemerini sen çöz 😏'] },
     { id: 'lolita1', name: 'Gotik lolita', emoji: '🎀', parts: { elbise: 'lolita', tanga: 'dantelkulot', corap: 'dizustu' }, say: ['Lolita elbisem, jüponum ve diz üstü çoraplarım 🎀', 'Tatlı görünüyorum ama sakın kanma 😈'] },
+    // v1298
+    { id: 'parti1', name: 'Parti gecesi', emoji: '✨', parts: { elbise: 'payetelbise', sutyen: 'sutyensiz', tanga: 'string', corap: 'kulotlu' }, say: ['Payetli elbisem ve külotlu çorabım; altında sütyen yok ✨'] },
+    { id: 'gece1', name: 'Babydoll gecesi', emoji: '🩷', parts: { elbise: 'babydoll', tanga: 'dantelkulot', corap: 'jartiyer' }, say: ['Şeffaf babydoll\'um, dantel külotum ve jartiyerim… yatağa gel 🩷'] },
+    { id: 'seffaf1', name: 'Şeffaf gece', emoji: '🫧', parts: { elbise: 'tulelbise', sutyen: 'transsutyen', tanga: 'transkulot' }, say: ['Tül elbisemin altında şeffaf iç çamaşırlarım 🫧', 'Her katın altından bir sonraki görünüyor 😏'] },
+    { id: 'seffaf2', name: 'File ve tül', emoji: '🖤', parts: { ust: 'seffafgomlek', alt: 'tuletek', sutyen: 'dantelsutyen', tanga: 'string', corap: 'file' }, say: ['Şeffaf gömlek, tül etek, file çorap… saklayan hiçbir şey yok 🖤'] },
+    { id: 'kimono1', name: 'Kimono', emoji: '👘', parts: { elbise: 'kimonokost', sutyen: 'sutyensiz', tanga: 'icsiz' }, say: ['İpek kimonom ve obim; altında geleneğe uydum 👘😏'] },
+    { id: 'denizci1', name: 'Denizci üniforması', emoji: '⚓', parts: { elbise: 'denizcikost', sutyen: 'pamuksutyen', tanga: 'pamukkulot', corap: 'dizustu' }, say: ['Denizci yakam, pliseli eteğim ve diz üstü çoraplarım ⚓'] },
+    { id: 'idol1', name: 'İdol sahnesi', emoji: '🎤', parts: { elbise: 'idolkost', sutyen: 'bralet', tanga: 'cheeky', corap: 'cizgilicorap' }, say: ['Sahne kostümüm ve çizgili çoraplarım, konser başlıyor 🎤'] },
+    { id: 'bale1', name: 'Bale', emoji: '🩰', parts: { elbise: 'balekost', corap: 'bacakisitici' }, say: ['Bale mayom, tütüm ve bacak ısıtıcılarım 🩰'] },
+    { id: 'noel1', name: 'Noel hediyesi', emoji: '🎅', parts: { elbise: 'noelkost', sutyen: 'pushup', tanga: 'tanga', corap: 'jartiyer' }, say: ['Noel kostümüm ve altında kırmızı jartiyerim… hediyeni aç 🎅'] },
+    { id: 'kayak1', name: 'Kayak evi', emoji: '⛷️', parts: { elbise: 'kayakkost', sutyen: 'dantelsutyen', tanga: 'dantelkulot' }, say: ['Kayak tulumumun altında dantel iç çamaşırlarım; şömine yandı mı? ⛷️'] },
+    // v1299
+    { id: 'gala1', name: 'Çıplak elbise', emoji: '💎', parts: { elbise: 'ciplakelbise', tanga: 'string', tasma: 'vucutzinciri' }, say: ['Pullu çıplak elbisem, altında sadece string ve altın zincirim 💎'] },
+    { id: 'bandaj1', name: 'Bandaj gecesi', emoji: '🩹', parts: { elbise: 'bandajelbise', sutyen: 'sutyensiz', tanga: 'string', corap: 'kulotlu' }, say: ['Bandaj elbisem ve külotlu çorabım; altında sütyen yok 🩹'] },
+    { id: 'korse2', name: 'Korse elbise', emoji: '🖤', parts: { elbise: 'korseelbise', tanga: 'dantelkulot', corap: 'jartiyer' }, say: ['Korse elbisem, dantel külotum ve jartiyerim 🖤'] },
+    { id: 'kulup1', name: 'Kulüp', emoji: '💋', parts: { ust: 'halterbluz', alt: 'vinilmini', sutyen: 'sutyensiz', tanga: 'string', corap: 'file' }, say: ['Halter bluzum, kırmızı vinil eteğim ve file çoraplarım 💋'] },
+    { id: 'file2', name: 'File gece', emoji: '🕸️', parts: { ust: 'filecrop', alt: 'derisort', sutyen: 'dantelsutyen', tanga: 'string', corap: 'file' }, say: ['File crop, deri şort, file çorap… her yerim file 🕸️'] },
+    { id: 'yaz2', name: 'Kesik şort', emoji: '✂️', parts: { ust: 'crop', alt: 'kesikkot', sutyen: 'bralet', tanga: 'tanga' }, say: ['Crop top ve kesik kot şortum ✂️'] },
+    { id: 'kaftan1', name: 'Plaj kaftanı', emoji: '🏝️', parts: { elbise: 'plajkaftan', sutyen: 'ucgenbikini', tanga: 'tangabikini' }, say: ['Bikinimin üstünde şeffaf kaftanım 🏝️'] },
+    { id: 'pijama1', name: 'Şeffaf pijama', emoji: '🌙', parts: { elbise: 'seffafpijama', tanga: 'tulkulot' }, say: ['Şeffaf pijamam ve altında tül külotum 🌙'] },
+    { id: 'yagmur2', name: 'PVC yağmurluk', emoji: '☔', parts: { elbise: 'pvcyagmurluk', sutyen: 'dantelsutyen', tanga: 'dantelkulot', corap: 'jartiyer' }, say: ['Şeffaf yağmurluğumun altında dantel iç çamaşırlarım ve jartiyerim ☔'] },
     { id: 'salopet1', name: 'Salopet', emoji: '👖', parts: { ust: 'tisort', alt: 'salopet', sutyen: 'pamuksutyen', tanga: 'pamukkulot' }, say: ['Tişört ve kot salopet, rahat bir gün 👖'] }
   ];
   return { slots: SLOTS, items, combos: COMBOS, gen: GEN, cumw: CUMW };
