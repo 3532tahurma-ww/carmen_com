@@ -1460,6 +1460,42 @@
   // 📰 Lia'nın haberleri (en yeni üstte); href → ilgili kitap bölümü / sayfa
   // [simge, başlık, özet, bağlantı, (detay bölümleri [[ara başlık, metin]…]), (kategori)] · ilk haber manşet olur
   const HOME_NEWS = [
+    ['🌐', 'Her sitenin kendi kıyafeti', 'Sitelerin kızları artık sitesine özel kombinlerle geliyor: Gasino\'da krupiye yeleği ve altın VIP bunny, Klinik\'te lateks hemşire ve önü açık önlük, School\'da yurt tişörtü ve mezuniyet cüppesi, Massage\'da spa havlusu, Secret\'ta komşu sabahlığı, Fans\'ta yayın seti, Jobs\'ta avukat ceketi.', '#/figur', [
+      ['🎰 Gasino ve 🩺 Klinik', 'Krupiye, VIP Bunny, Kokteyl garsonu, Jackpot; lateks hemşire, önü açık doktor önlüğü, pembe scrubs. Hasta önlüğü de hazır kombinlerde.'],
+      ['🎓 School ve 💆 Massage', 'Ders asistanı, Amigo, Yurt gecesi, Mezuniyet; spa havlusu, saten kimono, bambu bikini.'],
+      ['🐍 Secret, 🫦 Fans, 💼 Jobs', 'Otel trençkotu, Komşu sabahlığı, Ofis sırrı; Yayın seti, Cosplay, iki iç çamaşırı haul\'ü (Fans foto setlerinin başında); Sekreter, Avukat, Barista (mesai sonrası buluşmada).'],
+      ['🚜 Farm', 'Kovboy kız, Sütçü kız, Ahır kızı gardıroba giriyor; hayvan rolleri kendi kostümleriyle kalıyor.']], 'Yeni özellik', [
+      'Gasino\'da masasına oturuyorsun; bu gece tavşan kulakları yerine çıplak tenine saten bir yelek ve papyon giymiş.',
+      'Klinikteki doktorun önlüğü açık; altında sadece dantel var, stetoskop boynunda.',
+      'Her kız kendi kombinini taşıyor; arada sitenin eski kostümüyle de geliyor.']],
+    ['👚', 'Studio\'da kıyafet seç', 'Carmen Studio\'nun alt barında yeni 👚 Kıyafet sekmesi: üstten çoraba her yuvayı tek tek seç, hazır kombin giydir. İstersen 👗 Style\'a göre moduna geç, üst ve alt tarzdan gelsin.', '#/figur', [
+      ['🎯 Kıyafet seç', 'Üst, alt, elbise, sütyen, külot, çorap, tasma ve ayakkabı; listeler Günlük / İddialı / Kostüm diye gruplu.'],
+      ['👗 Style\'a göre', 'Üst / alt / elbise seçtiğin tarzdan çizilir; seçtiklerin silinmez, geri dönünce gelir.'],
+      ['👤 Kayıtlı karakter', 'Yukarıdan bir karakter seçersen onun gerçek kıyafeti değişir ve sohbette de onu giyer.']], 'Yeni özellik', [
+      'Studio\'da onu seçiyorsun, elbisesini lateks catsuit yapıyorsun; sohbete dönünce aynı catsuit\'le karşılıyor seni.']],
+    ['🕯️', 'Rahibe gardırobu', 'Rahibelere 8 yeni cübbe ve elbise: mini rahibe elbisesi, lateks cübbe, yanları bağcıklı cübbe, ıslanınca şeffaflaşan beyaz novis elbisesi, açık göğüslü günah gecesi body\'si, sırtı açık cübbe, korseli elbise ve düğmeli cübbe.', '#/kitap/kilise', [
+      ['⛪ CarmenChurch', 'Rahibe olaya göre giyiniyor: Dua Sırası ve Kutsal Su → Masum novis, Yasak Meyve → Gizli günah, İtiraf Kabini → İtiraf odası, Sunak ve Tespih → Ayin gecesi.'],
+      ['📿 Aksesuarlar', 'Tespih kemer, uzun gümüş haç kolye, beyaz dantel sütyen ve külot, beyaz jartiyerli çorap.'],
+      ['🦇 Gothic', 'Gothic\'in Rahibe türü artık beş rahibe kombininden birini giyiyor.']], 'Yeni özellik', [
+      'Kutsal su banyosunda novis elbisesi ıslanıyor; beyaz keten avatarında giderek şeffaflaşıyor.']],
+    ['🦇', 'Gothic gece gardırobu', 'Gothic.com\'un her türü kendi iddialı kıyafetiyle ve görünüşüyle geliyor: vampirde kadife korse ve kırmızı göz, succubus\'ta lateks catsuit, boynuz ve yarasa kanatları, kedide lateks body ve kulaklar, kurtta yırtık deri.', '#/gothic', [
+      ['👗 11 kıyafet', 'Vampir, Cadı, Mumya, Hayalet, Succubus, Kurt, Karanlık peri, Deniz kızı, Kara kedi, Slime ve Rahibe için ayrı kıyafet ve hazır kombin.'],
+      ['💄 Görünüm', 'Türe göre saç rengi ve modeli, göz rengi, ten tonu, koyu ruj ve oje, ağır makyaj; kulak, kuyruk, boynuz ve kanatlar.'],
+      ['🖤 Ortak parçalar', 'Çivili choker, platform çizme, deri jartiyer ve file çorap, lateks pelerin.'],
+      ['🖼️ Portreler', 'Aynı resmi paylaşan ilanlar artık kendi portresiyle çiziliyor; üç ilanda aynı görünüm kalmadı.']], 'Yeni özellik', [
+      'Gece yarısı vampir kontesin ilanını açıyorsun; avatarında kırmızı gözler, küt siyah kâkül ve yırtmaçlı saten etek var.']],
+    ['☀️', 'Yaz koleksiyonu ve 4 rol kostümü', 'Gardıroba 22 yaz parçası geldi: kelebek ve metalik bikiniler, oyuk monokini, sırtsız mayo, mikro şort, file etek, bilek halhalı. Psikolog, dans, fizyoterapi ve gazino rollerinin de artık kendi kostümü var.', '#/kitap/yaz', [
+      ['👙 Yaz parçaları', 'Bikini üstleri ve altları, mayolar, rüzgâr elbisesi, ıslak kolsuz üst, zincir kemer, uyluk zinciri; 15 yeni yaz kombini.'],
+      ['🎭 Rol kostümleri', 'Gazino tavşan kostümü, psikolog, dansçı ve fizyoterapist kıyafetleri; o rol başlayınca kendiliğinden giyiliyor.']], 'Yeni özellik', [
+      'Plajda metalik gümüş bikinisi güneşte parlıyor, bileğinde ince bir halhal.']],
+    ['🦵', 'Figürler daha doğal', 'Avatarlarda kalça ile bacak, omuz ile kol artık yumuşakça birleşiyor; oturunca uzun etek dizlerin üstünden dökülüyor, etek ve elbise yürürken dalgalanıyor.', '#/figur', [
+      ['🦴 Eklemler', 'Kalça-bacak ve omuz-kol geçişleri gövdeye karışıyor; oturma, çömelme ve diz çökme pozlarında da.'],
+      ['👗 Kumaş', 'Etek ucu dalga gibi hareket ediyor, kalçayı biraz geriden takip ediyor; dans ederken açılıyor. Yırtmaçtan bacak doğru görünüyor, laboratuvar önlüğü otururken bacağın üstüne düşüyor.'],
+      ['🎌 Anime yüz', 'Yandan bakışta çene daha küçük, yüz daha anime.']], 'Düzeltme', [
+      'Dans ederken eteği kalçasının peşinden savruluyor; durunca yavaşça yerine oturuyor.']],
+    ['💙', 'CarmenFans teması', 'CarmenFans\'a beyaz ve gök mavisi kendi teması geldi; sohbetler için de CarmenFans ve CarmenFans gece temaları var.', '#/fans', [
+      ['🎨 Tema', 'Ayarlar → tema seçiminde 💙 Fans. Gece modunda antrasit.']], 'Yeni özellik', [
+      'Fans sayfası açılınca her şey gök mavisi; sohbet balonları da aynı renkte.']],
     ['🛠️', 'Kıyafet çizimleri düzeldi', 'Hazır kombinler ve "Hepsini çıkar" artık avatarda doğru görünüyor: plaj ve iç çamaşırı kombinlerinin üstüne tarzın kıyafeti çizilmiyor. Dantel sütyenlerin dokusu tene taşmıyor, göbek normal bel pantolon ve eteğin altında kalıyor.', '#/figur', [
       ['👙 Kombinler', 'Plaj · …, Kalp bantlar, Altın zincirler gibi üstü / altı boş kombinlerde avatar artık bikini ya da iç çamaşırıyla çiziliyor; önceden tarzına göre bir üst giydiriliyordu. 🫣 Hepsini çıkar da iç çamaşırıyla gösteriyor.'],
       ['🎲 Rastgele kıyafet', 'Gardırobunda üst ya da alt kalmayan karakter rastgele kombinde elbise giyiyor; o da yoksa tarzına göre giyinik kalıyor, iç çamaşırıyla kalmıyor.'],
@@ -4225,6 +4261,8 @@
   const gtHw = () => tickGet('gtHw', () => allEvents().filter(e => (e.tags || []).some(t => lowTag(t) === 'halloween')), gtSig()).slice();
   function gtFix(x) {
     cmNewEv(x);
+    // 🖼️ tekrar eden Emily yüzleri: aynı resim yolu ilk sahibinin portresine bağlanırdı (phIndex) → her ilanın resmi kendi yolu (?g=id), çizim ilana göre
+    if (x.photo && x.id && !String(x.photo).includes('?')) { const u = s => s === x.photo ? s + '?g=' + x.id : s; x.album = (x.album || []).map(u); x.photo = u(x.photo); }
     const hw = gtHw(), pos = hw.filter(isPosEv).map(e => e.id), roles = hw.filter(isFant);
     const rIds = cmPicks(x, 'gr', roles.map(e => e.id), 2), ids = [...cmPicks(x, 'gp', pos, 3), ...rIds];
     x.likes = [...new Set([...(x.likes || []), ...ids])];
@@ -4267,6 +4305,15 @@
         x.likes = [...new Set([...(x.likes || []), re.id])];
         x.dislikes = (x.dislikes || []).filter(id => id !== re.id); x.denies = (x.denies || []).filter(id => id !== re.id);
         x.wardrobe = [...new Set([...(x.wardrobe || []), ...CL.items.filter(i => i.fant === 'fxrprahibe').map(i => i.id)])];
+      }
+    }
+    // 🦇 gece gardırobu: bir kez (x.gtw1) türünün kombini (clothes.js COMBOS gt) + ortak gothic parçalar gardıroba girer ve üstüne giyilir
+    if (!x.gtw1) {
+      x.gtw1 = 1;
+      const cbs = (CL.combos || []).filter(k => k.gt === x.gtType), cb = cbs.length ? cmPick(x, 'gtw', cbs) : null;
+      if (cb) {
+        x.wardrobe = [...new Set([...(x.wardrobe || []), ...Object.values(cb.parts), 'civichoker', 'platformcizme', 'derijartiyer', 'lakpelerin'].filter(Boolean))];
+        x.outfit = { ust: '', alt: '', elbise: '', sutyen: '', tanga: '', corap: '', ...cb.parts };
       }
     }
     x.goth = 1;
@@ -4312,7 +4359,7 @@
     const ads = gtAds(), i = ads.indexOf(ad);
     if (i >= 0) { ads.splice(i, 1); gtSaveAds(); }
     const c = Object.assign(ad, { cmRid: ad.id, id: Store.uid(), created: Date.now(), goth: 1, src: 'gt' }), cos = (c.wardrobe || []).map(clItem).find(x => x && x.fant);
-    if (cos) c.outfit = { ...outfitOf(c), ust: '', alt: '', elbise: cos.id };
+    if (cos && !c.gtw1) c.outfit = { ...outfitOf(c), ust: '', alt: '', elbise: cos.id };
     chars().push(c);
     return c;
   }
@@ -5966,7 +6013,7 @@
   // 🧭 sitedeyken alt butonlar: 🔍 Booble + sitenin kendi butonları [ic, ad, href, ui yaması] + 💬 Mesaj (listede olmayan site: site girişi + 🏠)
   const SITE_NAV = {
     // 🧍 Carmen Studio: butonlar sayfayı yeniden kurmaz, yalnız paneli değiştirir (ui.siteNavSwap)
-    figur: [['🧍', 'Poz', '#/figur', { figT: '' }], ['😊', 'İfade', '#/figur', { figT: 'ex' }], ['👗', 'Görünüm', '#/figur', { figT: 'look' }], ['✏️', 'Oluştur', '#/figur', { figT: 'yap' }], ['📸', 'Portre', '#/figur', { figT: 'port' }], ['🚶', 'Sokak', '#/figur', { figT: 'sokak' }]],
+    figur: [['🧍', 'Poz', '#/figur', { figT: '' }], ['😊', 'İfade', '#/figur', { figT: 'ex' }], ['👗', 'Görünüm', '#/figur', { figT: 'look' }], ['👚', 'Kıyafet', '#/figur', { figT: 'giy' }], ['✏️', 'Oluştur', '#/figur', { figT: 'yap' }], ['📸', 'Portre', '#/figur', { figT: 'port' }], ['🚶', 'Sokak', '#/figur', { figT: 'sokak' }]],
     carmen: [['🌹', 'İlanlar', '#/carmen', { cmF: '' }], ['⭐', 'Yorumlar', '#/carmen/x-yorum'], ['📊', 'Karşılaştır', '#/carmen/x-kars'], ['🏷️', 'Ajanslar', '#/carmen/x-ajans'], ['💬', 'Mesajlar', '#/carmen/x-mesaj']],
     gothic: [['🦇', 'İlanlar', '#/gothic', { gtF: '' }], ['🌕', 'Bu gece', '#/gothic/x-ay'], ['🕯️', 'Ritüel', '#/gothic/x-rituel'], ['💬', 'Mesajlar', '#/gothic/x-mesaj']],
     tinder: [['🔥', 'Kaydır', '#/tinder'], ['💬', 'Mesajlar', '#/tinder/x-mesaj']],
@@ -7613,7 +7660,9 @@
     const all = [...CL.items.filter(x => x.style === 'k').map(x => ({ id: x.id, name: x.name, emoji: x.emoji, fant: x.fant, parts: { elbise: x.id } })),
       ...(CL.combos || []).filter(x => x.fant).map(x => ({ id: 'cb:' + x.id, name: x.name, emoji: x.emoji, fant: x.fant, parts: x.parts }))];
     const liked = all.filter(x => x.fant && keys.has(x.fant));
-    return [...liked, ...cmPicks(c, 'fc', all.filter(x => !liked.includes(x)).map(x => x.id), 5).map(id => all.find(x => x.id === id))];
+    // 🫦 Fans site kombinleri (clothes.js site 'fn'): kıza sabit biri foto setlerinin başında
+    const fnc = (CL.combos || []).filter(x => x.site === 'fn'), own = fnc.length ? [fnc[cmNum(c, 'fnsc', fnc.length)]].map(x => ({ id: 'cb:' + x.id, name: x.name, emoji: x.emoji, parts: x.parts })) : [];
+    return [...own, ...liked, ...cmPicks(c, 'fc', all.filter(x => !liked.includes(x)).map(x => x.id), 5).map(id => all.find(x => x.id === id))];
   }
   // 📢 haftanın kostümü: her hafta değişir, sevdiği fanteziler önce
   const fnWeek = c => { const l = fnCostumes(c), n = Math.min(3, l.length), w = Math.floor(Date.now() / (7 * 864e5)); return n ? l[(w + cmNum(c, 'wk', n)) % n] : null; };
@@ -8832,6 +8881,15 @@
     ch.wardrobe = [...new Set([...(ch.wardrobe || []), ...Object.values(cos.parts)])];
     ch.outfit = { ust: '', alt: '', elbise: '', sutyen: '', tanga: '', corap: '', ...cos.parts };
   }
+  /* 🌐 sitelere özel kombin (clothes.js COMBOS site): kıza sabit seçim (id'den); n kombin + 1 boş pay → arada def (sitenin eski kostümü) ya da kendi kıyafeti kalır.
+   * Kombin parçaları gardıroba girer; seçilen kombin giyilir */
+  const siteCombo = (c, site) => { const xs = (CL.combos || []).filter(k => k.site === site); return xs.length ? xs[cmNum(c, 'sw' + site, xs.length + 1)] || null : null; };
+  function siteWear(ch, site, def) {
+    const cb = siteCombo(ch, site);
+    if (!cb) { if (def) wearCos(ch, def); return; }
+    ch.wardrobe = [...new Set([...(ch.wardrobe || []), ...Object.values(cb.parts)])];
+    ch.outfit = { ust: '', alt: '', elbise: '', sutyen: '', tanga: '', corap: '', ...cb.parts };
+  }
   // 🎭 Role-play seçicisinin kategorileri: [id, etiket, fxrp sonrası anahtarlar]; 'halloween' etiketli roller hep 'hw'
   const RP_CATS = [['saglik', '🩺 Sağlık & Bakım', ['klinik', 'muayene', 'masaj', 'psikolog', 'fizyo', 'trainer']],
     ['is', '💼 Meslek', ['ofis', 'plaza', 'avukat', 'gardiyan', 'sorgu', 'pizza', 'taksi', 'hostes', 'kaptan', 'ressam', 'ev', 'kapi']],
@@ -9449,7 +9507,8 @@
     let t = !sc && threadsOf(c).find(x => x.site && x.site.k === 'kl' && !x.site.done);
     if (!t) {
       const first = c.name.split(' ')[0], d = klDoc(c), now = Date.now(), rp = klEv('Klinik Doktoru – Hasta'), op = sc && evFind(sc.open);
-      if (CL.items.some(x => x.id === 'doktorkost')) { c.wardrobe = [...new Set([...(c.wardrobe || []), 'doktorkost'])]; c.outfit = { ...(c.outfit || {}), ust: '', alt: '', elbise: 'doktorkost' }; }
+      if (siteCombo(c, 'kl')) siteWear(c, 'kl');
+      else if (CL.items.some(x => x.id === 'doktorkost')) { c.wardrobe = [...new Set([...(c.wardrobe || []), 'doktorkost'])]; c.outfit = { ...(c.outfit || {}), ust: '', alt: '', elbise: 'doktorkost' }; }
       t = newThread(c, 'CarmenKlinik');
       t.site = { k: 'kl', pick: [], ...(sc ? { done: 1 } : {}) };
       if (rp) t.rp = rp.id;
@@ -9866,7 +9925,7 @@
       const ch = cmAdopt(c, 'job'), now = Date.now(), t = newThread(ch, 'Ofis'), rp = evFind(r.ev), ft = rp && (TH.fantasy || {})[fantKey(rp)];
       const s = sps.find(x => x.k === sk) || sps[0];
       ch.likes = [...new Set([...(ch.likes || []), ...evs.slice(0, 3).map(e => e.id)])];
-      wearCos(ch, r.wear);
+      siteWear(ch, 'of', r.wear);
       msgsOf(t).push({ id: Store.uid(), from: 'sys', ts: now, text: `🕰️ 18:30 · ${co} · ${s.ic} ${s.n}`, scene: { ...spotScene('ofis', s), hint: `${co} · ${s.hint}` } });
       if (ft) t.theme = { ...(t.theme || {}), bg: ft[0], bubble: ft[1] };
       if (rp) rpBegin(t, rp, now + 1);
@@ -10090,7 +10149,7 @@
   function scStart(c0, s0) {
     const p = scPlan(c0), r = p.r, e = evFind(p.ev), ch = cmAdopt(c0, 'sc'), now = Date.now(), s = s0 || scSpots(c0)[0], room = s.n, first = ch.name.split(' ')[0], evs = scEvs(c0, 3), ft = e && (TH.fantasy || {})[fantKey(e)];
     ch.likes = [...new Set([...(ch.likes || []), ...evs.map(x => x.id)])];
-    wearCos(ch, p.wear || e);
+    siteWear(ch, 'sc', p.wear || e);
     const t = newThread(ch, 'CarmenSchool');
     msgsOf(t).push({ id: Store.uid(), from: 'sys', ts: now, text: `🕰️ 16:00 · 🎓 ${p.f.n} · ${s.ic} ${room}`, scene: spotScene('kampus', s) });
     if (ft) t.theme = { ...(t.theme || {}), bg: ft[0], bubble: ft[1] };
@@ -10226,7 +10285,7 @@
   }
 
   /* 🎰 CarmenGasino (#/gasino): gazinonun Bunny Girl'leri. Her gece (06:00'da değişir) cmAll'dan 6 kız birer masada (GA_EV).
-   * Masaya dokununca sohbet o olayın sahnesiyle, 🐰 tavşan kostümüyle (tavsankost) ve rol fantezisiyle (fxrpgazino) başlar.
+   * Masaya dokununca sohbet o olayın sahnesiyle, 🎰 gazino bunny bodysiyle (bunnykost) ve rol fantezisiyle (fxrpgazino) başlar.
    * 🎰 Jackpot çevir = rastgele kız + masa; 💬 düz sohbet. Yeni Gazino Bunny olayı → GA_EV'e de ekle */
   const GA_EV = {
     'Gazino Bunny – Rulet Masası': { ic: '🎡', h: 23, place: 'salon', spot: 'Rulet masası', hint: 'Yeşil çuha, dönen çark, fiş kuleleri; o kulaklarını düzeltip çarkı çeviriyor', greet: ['Bahisler açık, tatlım! Kırmızı mı, siyah mı… yoksa ben mi? 🎡🐰', 'Fişlerini sür. Bu masada şans bana bakınca döner 😏', 'Top dönüyor… sen bana bakıyorsun. Kaybedeceksin, bilerek 🐰', '*kulaklarını düzeltip çarka yaslanır* Yeni oyuncu! Şanslı görünüyorsun 🎡', 'Kırmızıya oynayanlara özel bir ödülüm var. Rengini seç 💋', 'Fişin yoksa da otur. Seni başka türlü oynatırım 😈'] },
@@ -10249,7 +10308,7 @@
     const ch = cmAdopt(c0, 'ga'), now = Date.now(), ft = (TH.fantasy || {}).fxrpgazino;
     const t = newThread(ch, 'CarmenGasino');
     msgsOf(t).push({ id: Store.uid(), from: 'sys', ts: now, text: `🕰️ ${hh2(s.h)} · 🎰 ${s.spot}`, scene: { place: s.place, icon: s.ic, name: s.spot, hint: s.hint } });
-    wearCos(ch, 'tavsankost');
+    siteWear(ch, 'ga', 'bunnykost');
     if (ft) t.theme = { ...(t.theme || {}), bg: ft[0], bubble: ft[1] };
     rpBegin(t, e, now + 1);
     msgsOf(t).push({ id: Store.uid(), from: 'her', ts: now + 2, text: pick(s.greet) });
@@ -10323,6 +10382,9 @@
       pitch: ['Manastırın başrahibesiyim ⛪ Kurallarım serttir, cetvelim elimden düşmez. Yeni bir bahçıvan arıyorum.', 'Yirmi yıldır cübbenin altında bir sır saklıyorum. Kurallarıma uyarsan sana gösteririm 😏', 'Rahibelerime iffet öğretirim. Bahçıvanıma başka şeyler 🗝️'],
       rules: [['🗝️', 'Kapı kilitlenir.', 'Odama girince anahtarı ben çeviririm.'], ['📏', 'Cetvel masada durur.', 'Kural bozan cezasını avucuna alır.'], ['👀', 'Gözler bende.', 'Rahibelerime bakan bahçıvan işinden olur.'], ['⛪', 'Kural benim.', 'Ne zaman, nerede, nasıl: ben söylerim.'], ['🤫', 'Manastır bilmez.', 'Odamda olan odamda kalır.']] }
   };
+  // 🕯️ Rahibe olayına göre kombin (clothes.js kc*); listede olmayan olay rolün kombinini (cb:rahibe1) giyer, Başrahibe hep kendi kombinini
+  const KC_WEAR = { 'Rahibe – Dua Sırası': 'cb:kcnovis', 'Rahibe – Kutsal Su Banyosu': 'cb:kcnovis', 'Rahibe – Bahçede Yasak Meyve': 'cb:kcgunah',
+    'Rahibe – İtiraf Kabini': 'cb:kcitiraf', 'Rahibe – Sunak Önünde': 'cb:kcayin', 'Rahibe – Tespih Bağı': 'cb:kcayin' };
   const KC_CAT = 'c:mvchurch01x';
   const KC_GEN = [['🛡️', 'Korunma kuralım geçerli.', 'Manastırda da sınırlarım aynı; aşağıda yazıyor.'], ['🔔', 'Akşam duasından sonra.', 'Kapım çan sustuktan sonra açılır.']];
   const KC_CSS = `<style>.ws-church{--ws:#4a148c}.kc-hero{background:radial-gradient(circle at 80% 0,#ffb300 0,transparent 45%),linear-gradient(135deg,#0d0a1a,#311b92 60%,#6a1b9a);color:#fff;border-radius:18px;padding:18px 16px;margin:12px 0}
@@ -10347,7 +10409,7 @@
     if (!e || !s) return null;
     const ch = cmAdopt(c0, 'kc'), now = Date.now(), ft = (TH.fantasy || {})[fantKey(e)], cub = evFind('Rahibe – Cübbe Altı');
     ch.likes = [...new Set([...(ch.likes || []), e.id])];
-    wearCos(ch, r.wear);
+    wearCos(ch, (r.k === 'rahibe' && KC_WEAR[title]) || r.wear);
     const t = newThread(ch, 'CarmenChurch');
     msgsOf(t).push({ id: Store.uid(), from: 'sys', ts: now, text: `🕰️ ${hh2(s.h)} · ⛪ ${s.spot}`, scene: { place: s.place, icon: s.ic, name: s.spot, hint: s.hint } });
     if (ft) t.theme = { ...(t.theme || {}), bg: ft[0], bubble: ft[1] };
@@ -10472,6 +10534,8 @@
     const ch = cmAdopt(c0, 'fm'), now = Date.now(), ft = (TH.fantasy || {})[fantKey(e)];
     ch.likes = [...new Set([...(ch.likes || []), e.id])];
     wearCos(ch, a.wear);
+    // 🚜 çiftlik kombinleri hayvan rolünü bozmasın: yalnız gardıroba girer
+    ch.wardrobe = [...new Set([...(ch.wardrobe || []), ...(CL.combos || []).filter(x => x.site === 'fm').flatMap(x => Object.values(x.parts))])];
     const t = newThread(ch, 'CarmenFarm');
     msgsOf(t).push({ id: Store.uid(), from: 'sys', ts: now, text: `🕰️ ${hh2(a.h)} · 🚜 ${a.spot}`, scene: { place: a.place, icon: a.ic, name: a.spot, hint: a.hint } });
     if (ft) t.theme = { ...(t.theme || {}), bg: ft[0], bubble: ft[1] };
@@ -10566,7 +10630,7 @@
     if (!e) return null;
     const ch = cmAdopt(c0, 'mz'), now = Date.now(), ft = role && (TH.fantasy || {})[fantKey(role)];
     ch.likes = [...new Set([...(ch.likes || []), e.id])];
-    wearCos(ch, 'masozkost');
+    siteWear(ch, 'mz', 'masozkost');
     const t = newThread(ch, 'CarmenMassage');
     msgsOf(t).push({ id: Store.uid(), from: 'sys', ts: now, text: `🕰️ ${hh2(a.h)} · 💆 ${a.room}`, scene: { place: 'masaj-salonu', icon: '💆', name: 'Masaj salonunda', hint: a.hint } });
     if (ft) t.theme = { ...(t.theme || {}), bg: ft[0], bubble: ft[1] };
@@ -10670,6 +10734,7 @@
     if (!e) return null;
     const ch = cmAdopt(c0, 'se'), now = Date.now(), ft = role && (TH.fantasy || {})[fantKey(role)];
     ch.likes = [...new Set([...(ch.likes || []), e.id])];
+    siteWear(ch, 'se');
     const t = newThread(ch, 'CarmenSecret');
     msgsOf(t).push({ id: Store.uid(), from: 'sys', ts: now, text: `🕰️ ${hh2(a.h)} · ${a.ic} ${a.spot}`, scene: { place: a.place, icon: a.ic, name: a.spot, hint: a.hint } });
     if (ft) t.theme = { ...(t.theme || {}), bg: ft[0], bubble: ft[1] };
@@ -14029,11 +14094,41 @@
     html[data-skin="anime"] :is(input, textarea, select):focus { outline: none; border-color: var(--pink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pink) 25%, transparent); }
     html[data-skin="anime"] .home-land :is(.hl-card, .hl-meet, .hl-news, .hl-hero, .hl-cm, .hl-vt, .hl-ad, .hl-more) { border-radius: 18px; border: 2px solid var(--an-ink); box-shadow: 3px 3px 0 var(--an-ink); }
     html[data-skin="anime"] .home-land .hl-tick { background: var(--grad); }`;
-  // her yerde (siteler dahil): <html data-skin="fr" | "anime"> (sohbette 🌗 Otomatik → Français / Anime); data-site = açık site
+  /* 💙 CarmenFans renk teması (data-skin="fans"): sade beyaz zemin, gök mavisi vurgu, yuvarlak hap düğmeler, ince gri çizgili düz kartlar; koyu modda antrasit */
+  const FANS_SKIN_CSS = `
+    html[data-skin="fans"] { --pink: #00aff0; --pink-soft: #e0f5fd; --purple: #0091d5; --purple-2: #4cc8f5; --purple-soft: #e6f6fd; --teal: #00aff0; --coral: #ff6b7d;
+      --bg: #f5f8fa; --card: #ffffff; --text: #1b2a33; --muted: #8a96a3; --line: #e3e9ee; --chip: #eef3f6;
+      --grad: linear-gradient(135deg, #00aff0, #0091d5); --cf-font: 'Lato', 'Helvetica Neue', Arial, system-ui, sans-serif;
+      --chat-bg: radial-gradient(ellipse at 50% 0%, rgba(0, 175, 240, .14) 0%, transparent 60%), linear-gradient(180deg, #ffffff 0%, #f2f7fa 100%); }
+    html[data-skin="fans"][data-theme="dark"] { --pink: #1fbcf5; --pink-soft: #0f2a36; --purple: #4cc8f5; --purple-2: #7fd8f8; --purple-soft: #12303d;
+      --bg: #0a0f13; --card: #151d23; --text: #e8f2f8; --muted: #8a9aa6; --line: #26333c; --chip: #1c262d;
+      --chat-bg: radial-gradient(ellipse at 50% 0%, rgba(0, 175, 240, .16) 0%, transparent 60%), linear-gradient(180deg, #10171c 0%, #0a0f13 100%); }
+    html[data-skin="fans"] :is(body, .app) { background: var(--bg); }
+    html[data-skin="fans"] body { font-family: var(--cf-font); }
+    html[data-skin="fans"] :is(h1, h2, h3, .h-title, .sec-title) { font-family: var(--cf-font); font-weight: 800; letter-spacing: -.2px; }
+    html[data-skin="fans"] :is(.logo, .nav .nav-brand) { font-family: var(--cf-font); font-weight: 900; color: var(--pink); background: none; -webkit-text-fill-color: currentColor; }
+    html[data-skin="fans"] .card { border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 1px 3px rgba(0, 40, 60, .06); }
+    html[data-skin="fans"] :is(.pg-hero, .hl-card) { background: var(--grad); border-radius: 16px; border: 0; box-shadow: 0 6px 18px rgba(0, 145, 213, .25); }
+    html[data-skin="fans"] :is(.pg-hero, .hl-card) :is(h1, h2, h3) { color: #fff; }
+    html[data-skin="fans"] .btn { border-radius: 999px; font-weight: 700; letter-spacing: .3px; }
+    html[data-skin="fans"] :is(.btn.primary, .btn.pink) { background: var(--pink); color: #fff; border: 0; box-shadow: none; }
+    html[data-skin="fans"] :is(.btn.primary, .btn.pink):hover { filter: brightness(1.06); }
+    html[data-skin="fans"] .btn.ghost { border: 1px solid var(--pink); color: var(--pink); }
+    html[data-skin="fans"] .chip { border-radius: 999px; }
+    html[data-skin="fans"] .tabs button.active { color: var(--pink); }
+    html[data-skin="fans"] .tabs button.active::after { background: var(--pink); height: 2px; }
+    html[data-skin="fans"] .nav { border-top: 1px solid var(--line); }
+    html[data-skin="fans"] .nav a.active, html[data-skin="fans"] .nav a.active svg { color: var(--pink); fill: var(--pink); }
+    @media (min-width: 1200px) { html[data-skin="fans"] .nav { border-top: 0; border-right: 1px solid var(--line); } }
+    html[data-skin="fans"] :is(input, textarea, select):focus { outline: none; border-color: var(--pink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pink) 22%, transparent); }
+    html[data-skin="fans"] .home-land :is(.hl-card, .hl-meet, .hl-news, .hl-hero, .hl-cm, .hl-vt, .hl-ad, .hl-more) { border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 1px 3px rgba(0, 40, 60, .06); }
+    html[data-skin="fans"] .home-land .hl-tick { background: var(--pink); }`;
+  // her yerde (siteler dahil): <html data-skin="fr" | "anime" | "fans"> (sohbette 🌗 Otomatik → Français / Anime / CarmenFans); data-site = açık site
   const applySkin = site => {
     const h = document.documentElement, sk = homeThemePref();
     if (sk === 'anime' && !document.getElementById('skinAnime')) { const s = document.createElement('style'); s.id = 'skinAnime'; s.textContent = ANIME_SKIN_CSS; document.head.appendChild(s); }
-    if (sk === 'fr' || sk === 'anime') h.dataset.skin = sk; else delete h.dataset.skin;
+    if (sk === 'fans' && !document.getElementById('skinFans')) { const s = document.createElement('style'); s.id = 'skinFans'; s.textContent = FANS_SKIN_CSS; document.head.appendChild(s); }
+    if (sk === 'fr' || sk === 'anime' || sk === 'fans') h.dataset.skin = sk; else delete h.dataset.skin;
     if (site) h.dataset.site = site; else delete h.dataset.site;
   };
   const darkMQ = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
@@ -15257,8 +15352,8 @@
   const groupOf = p => p.group || (p.tags || []).find(t => BASE_GROUPS.some(g => g.id === t)) || 'yol';
   // varsayılan: 🌗 Otomatik (açık temada Carmen neon, koyu temada Carmen neon gece)
   const themeOf = (th, c) => Object.assign({ bg: 'auto', bubble: 'auto' }, c.theme || {}, th.theme || {});
-  const themeLive = t => { const d = document.documentElement.getAttribute('data-theme') === 'dark', fr = document.documentElement.dataset.skin === 'fr', an = document.documentElement.dataset.skin === 'anime';
-    const au = fr ? (d ? 'francais-nuit' : 'francais') : an ? (d ? 'anime-gece' : 'anime') : d ? 'carmen-neon-gece' : 'carmen-neon';
+  const themeLive = t => { const d = document.documentElement.getAttribute('data-theme') === 'dark', fr = document.documentElement.dataset.skin === 'fr', an = document.documentElement.dataset.skin === 'anime', cf = document.documentElement.dataset.skin === 'fans';
+    const au = fr ? (d ? 'francais-nuit' : 'francais') : an ? (d ? 'anime-gece' : 'anime') : cf ? (d ? 'carmenfans-gece' : 'carmenfans') : d ? 'carmen-neon-gece' : 'carmen-neon';
     const r = { ...t, bg: t.bg === 'auto' ? au : t.bg, bubble: t.bubble === 'auto' ? au : t.bubble };
     // 🌙 koyu modda açık temanın koyu karşılığı (themes.js `dark`)
     if (d) { const b = TH.backgrounds.find(x => x.id === r.bg), u = TH.bubbles.find(x => x.id === r.bubble); if (b && b.dark) r.bg = b.dark; if (u && u.dark) r.bubble = u.dark; }
@@ -30510,6 +30605,10 @@
       <p>✨ Daha fazlası: 🔥 bandaj elbise, tek omuz mini elbise, korse elbise, halter yaka sırtı açık bluz, mikro mini etek, deri mini şort, kesik paça kot şort, yanları bağcıklı deri tayt, kırmızı vinil mini etek ve ⛓️ altın vücut zinciri (tasma yuvasında; soyununca da kalır). 🫧 Transparan: pullu çıplak elbise, çiçek işlemeli tül elbise, şifon gecelik ve sabahlık, şeffaf plaj kaftanı, file body, file crop top, fiyonklu organze bluz, şeffaf dantel tayt, şeffaf PVC mini etek, şeffaf PVC yağmurluk, şeffaf saten pijama ve fiyonklu tül külot. Hazır kombinler: Çıplak elbise, Bandaj gecesi, Korse elbise, Kulüp, File gece, Kesik şort, Plaj kaftanı, Şeffaf pijama, PVC yağmurluk.</p>
       <p>👙 Sütyenler: straplez, derin V (plunge), saten, ön kopçalı push-up, kafes, longline dantel, açık uçlu raf sütyen, kalp göğüs ucu bantları, altın zincir sütyen, leopar, tığ işi ve fırfırlı bralet. 🏖️ Bikiniler: tek omuz, çapraz bantlı, O-halkalı, underboob, tığ işi, fırfırlı, leopar, holografik, tokalı, zincir askılı, retro yüksek bel, şeffaf PVC ve ıslak beyaz; çoğunun kendi altı var ve hepsi plaj olaylarının bikini kapılarından geçer. 💧 Islak beyaz bikini sohbetteki ıslaklığa (💧 1–3) göre avatarda giderek şeffaflaşır. Hazır kombinler: 13 plaj kombini ve Kalp bantlar, Raf ve jartiyer, Longline gece, Altın zincirler.</p>
       <p>🔥 En iddialılar: 💧 ıslanınca şeffaflaşan beyaz tişört, beyaz erkek gömleği ve beyaz yazlık elbise; göğüs altı kesik, yanları açık bağcıklı, sırtı kalçaya kadar açık, altın zincir örgü, kurdele sargı, çift yırtmaçlı ve şeffaf panelli lateks elbise; mikro crop, düğümlü gömlek, kol oyukları derin tank top; kemer etek, alçak bel kot (tanga ipleri görünür), chaps; yüksek kesim, açık göğüslü ve jartiyerli body; arkası dikişli uyluk çorabı, uyluk ve göğüs harness. Hazır kombinler: Islak tişört, Senin gömleğin, Beyaz yazlık, Underboob gecesi, Açık sırt, Whale tail, Kemer etek, Kovboy gecesi, 80'ler aerobik, Açık göğüslü body, Jartiyerli body, Deri harness.</p>
+      <p>🦇 Gothic gece gardırobu: Gothic.com'un her türü kendi kıyafetini giyer (kadife korse, file elbise, gevşek sargılar, tül gecelik, oyuklu lateks catsuit, yırtık deri, yapraklı mini, pullu body, lateks kedi body'si, vinil mini, önü açık cübbe) ve kendi görünüşüyle çizilir: saç, göz, ten, koyu ruj, ağır makyaj; succubus'ta boynuz, kanat ve kuyruk, kedide ve kurtta kulak ve kuyruk. Ortak parçalar: çivili choker, platform çizme, deri jartiyer, lateks pelerin.</p>
+      <p>🕯️ Rahibe gardırobu: mini rahibe elbisesi, lateks cübbe, yanları bağcıklı cübbe, ıslanınca şeffaflaşan novis elbisesi, açık göğüslü günah gecesi body'si, sırtı açık, korseli ve düğmeli cübbeler; tespih kemer, haç kolye, beyaz dantel takım ve beyaz jartiyer. Rahibe olayı başlayınca gardırobundaki cübbelerden biri giyilir; CarmenChurch olaya göre kombin seçer.</p>
+      <p>🌐 Sitelere özel: Gasino (krupiye yeleği, VIP bunny, kokteyl elbisesi, jackpot), Klinik (lateks hemşire, önü açık önlük, pembe scrubs, hasta önlüğü), School (yurt tişörtü, mezuniyet cüppesi, ders asistanı, amigo), Massage (spa havlusu, saten kimono, bambu bikini), Farm (kovboy, sütçü, ahır kızı; gardıroba girer), Secret (otel trençkotu, komşu sabahlığı, ofis sırrı), Fans (yayın seti, cosplay, iç çamaşırı haul'ü) ve Jobs (sekreter, avukat, barista). O sitenin ilanından gelen kız sitesinin kombinlerinden birini giyer, arada sitenin eski kostümüyle gelir.</p>
+      <p>👚 Carmen Studio → Kıyafet: her yuvayı tek tek seçip giydirirsin ya da 👗 Style'a göre moduna geçip üst ve altı tarzdan aldırırsın. Kayıtlı bir karakter seçiliyse onun gerçek kıyafeti değişir.</p>
       <p><b>🎼 Moda göre müzik</b>: Mode olayı olunca uygun parça çalar (Gentle → Pembe Rüya, Rough → Tutku…). <b>🔔 Efekt sesleri</b>: eşleşme, orgazm, hamilelik ve doğumda kısa sesler. İkisi de ⋯ Diğer'den kapatılır.</p>
       <p><b>👆 Uzun bas</b>: olay kartında 🔁 bir daha / 📌 kısayola sabitle / ✏️ düzenle; karakterin avatarında profil, 📔 günlük, 🧬 klonla, 📤 paylaş; diğer mesajlarda hızlı tepki.</p>
       <p><b>📭 Eksik cevaplar</b>: bot modunda karakterin anlamadığı mesajlar 🧪 Bot deneyinde listelenir; en çok tekrarlananı yazarak başla.</p>
@@ -32665,7 +32764,10 @@
       return `<p><b>Rahibe – Cübbe Altı</b> bir soyunma olayıdır: cübbe ve başörtüsü üstünde kalır, sadece <b>sütyen ve külot</b> çıkar. Rahibe sohbetlerinde ⚡ Kısayollar'da bekler. Cübbe "kostüm" sayıldığı için pozisyona geçince "hâlâ üstümde" diye itiraz etmez.</p>
         <table class="bk-t">${kcBkRow('Rahibe – Cübbe Altı')}</table>
         <h4>👘 Cübbe kombinleri</h4><p>CarmenChurch'te kız rolüne göre bu kombini giyer; 👗 gardırobundan elle de giydirirsin.</p>
-        <table class="bk-t"><tr><th>Kombin</th><th>Parçalar</th><th>Söylediği</th></tr>${kcBkCombo('rahibe1')}${kcBkCombo('basrahibe1')}</table>`;
+        <table class="bk-t"><tr><th>Kombin</th><th>Parçalar</th><th>Söylediği</th></tr>${kcBkCombo('rahibe1')}${kcBkCombo('basrahibe1')}</table>
+        <h4>🕯️ Rahibe gardırobu</h4><p>Rahibe sahneye göre giyinir. Listede olmayan olayda (Günahkâr) siyah cübbesiyle gelir; Başrahibe hep kendi kombinini giyer. Rahibe olayı başlayınca gardırobundaki 8 cübbeden biri de giyilebilir.</p>
+        <table class="bk-t"><tr><th>Olay</th><th>Kombin</th></tr>${Object.entries(KC_WEAR).map(([t, w]) => { const cb = ((Stories.CLOTHES || {}).combos || []).find(x => 'cb:' + x.id === w); return cb ? `<tr><td>${esc(t.replace(/^.*? – /, ''))}</td><td>${cb.emoji} ${esc(cb.name)}</td></tr>` : ''; }).join('')}</table>
+        <table class="bk-t"><tr><th>Kombin</th><th>Parçalar</th><th>Söylediği</th></tr>${['kcnovis', 'kcgunah', 'kcayin', 'kcitiraf'].map(kcBkCombo).join('')}</table>`;
     } },
     { icon: '⛪', title: 'Başrahibe – Bahçıvan', sub: 'manastırın en sert kadını', get body() {
       const r = KC_ROLES.bas, s = KC_EV[r.ev] || {};
@@ -37741,6 +37843,9 @@
   // 👗 kıyafet: clothes.js yuvaları (c.outfit ile aynı); üst / alt / elbise boşsa 👗 Style'dan, ayakkabı figure.js'den
   const FIG_SLOTS = ['ust', 'alt', 'elbise', 'sutyen', 'tanga', 'corap', 'tasma'];
   const FIG_SHOE = { sneakers: 'Spor ayakkabı', heels: 'Topuklu', boots: 'Bot', flats: 'Babet', barefoot: 'Yalınayak' };
+  // 👚 Studio Kıyafet paneli kayıtlı karakteri giydirince uygulama kaydı (renderFigLab içindeki save Studio'nun kendi kaydı)
+  const figSaveApp = () => save();
+  const FIG_CLS = [['g', '👕 Günlük'], ['i', '🔥 İddialı'], ['k', '🎭 Kostüm']];
   const figClothes = () => { const C = Stories.CLOTHES || { slots: [], items: [] }; return FIG_SLOTS.map(id => { const s = C.slots.find(x => x.id === id); return s && [id, `${s.icon} ${s.label}`, C.items.filter(i => i.slot === id)]; }).filter(Boolean); };
   function renderFigLab() {
     const F = Stories.Fig, list = chars(), st = ui.fig = ui.fig || { pose: 'walk', dir: 1, id: '', speed: 1, zoom: false };
@@ -37773,7 +37878,7 @@
         <div style="position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;align-items:center;padding:4px 8px;border-radius:999px;background:rgba(20,12,36,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;font-size:12px">
           ${[['fgPause', st.pause ? '▶️' : '⏸️', 'Duraklat'], ['fgDir', '↔', 'Yönü çevir'], ['fgZoom', '🔍', 'Yakın']].map(([id, ic, t]) => `<button type="button" id="${id}" title="${t}" aria-label="${t}" style="background:${id === 'fgZoom' && st.zoom ? 'rgba(255,255,255,.3)' : 'none'};border:0;color:inherit;font-size:15px;padding:2px 6px;border-radius:999px;cursor:pointer">${ic}</button>`).join('')}
           <input type="range" id="fgSpd" min="0.1" max="2" step="0.05" value="${st.speed}" style="flex:1;min-width:0" aria-label="Hız"><span id="fgSpdV" style="min-width:34px;text-align:right">${st.speed}×</span></div></div>
-      <div id="fgPanel" style="flex:none;max-height:${['yap', 'port'].includes(PK) ? 55 : 40}%;overflow-y:auto;overscroll-behavior:contain;padding:2px 0 8px">
+      <div id="fgPanel" style="flex:none;max-height:${['yap', 'port', 'giy'].includes(PK) ? 55 : 40}%;overflow-y:auto;overscroll-behavior:contain;padding:2px 0 8px">
         ${pane('', `<div class="lab-chips" style="margin:0 0 6px;flex-wrap:nowrap;overflow-x:auto">${pg.map(([l], i) => `<button type="button" class="lab-chip${i === st.pg ? ' on' : ''}" data-fgpg="${i}" style="flex:none">${l}</button>`).join('')}</div>
           ${pg.map(([, ps], i) => `<div class="lab-chips" data-fgpgl="${i}"${i === st.pg ? '' : ' hidden'}>${ps.map(p => `<button type="button" class="lab-chip${p === st.pose ? ' on' : ''}" data-fgp="${p}">${FIG_POSE[p] || p}</button>`).join('')}</div>`).join('')}`)}
         ${pane('ex', `<div class="lab-chips">${['', ...F.EXPRS].map(e => `<button type="button" class="lab-chip${(st.ex || '') === e ? ' on' : ''}" data-fgex="${e}">${e ? FIG_EX[e] : '🎬 Pozun ifadesi'}</button>`).join('')}</div>`)}
@@ -37781,6 +37886,7 @@
           <div class="lab-chips" style="margin-top:8px">${[['anime', '🎌 Anime'], ['real', '📷 Gerçekçi']].map(([k, l]) => `<button type="button" class="lab-chip${figStyle() === k ? ' on' : ''}" data-fgst="${k}">${l}</button>`).join('')}</div>
           <p class="about" style="margin:10px 0 4px">Figür bu özelliklerden çizilir; 🎲 olanlar seçilmemiş, karaktere göre sabit tahmin.</p>
           <div class="lab-chips no-i18n" id="fgInfo"></div>`)}
+        ${pane('giy', '<div id="fgG"></div>')}
         ${pane('yap', `<button type="button" class="btn ghost sm" id="fgEdit"${st.id ? '' : ' hidden'}>✏️ Bu karakteri düzenle</button>
           <div id="fgBuild"${st.id ? ' hidden' : ''}><p class="about" style="margin-top:0">Her özelliği tek tek değiştir, figürde hemen gör. Kayıtlı karakterlerin değişmez; bu karakter sadece bu tarayıcıda kalır.</p><div id="fgB"></div></div>`)}
         ${pane('port', `<p class="about" style="margin-top:0">Fotoğraf yerine kullanılacak portre. Kadrajı seç, bir poza dokun: bu karakterin profil pozu olur (bu tarayıcıda). Seçtiğin poz yukarıda canlı da oynar.</p>
@@ -37819,8 +37925,9 @@
     ui.siteNavSwap = () => {
       const k = ui.figT || '', pn = $('#fgPanel'); if (!pn) return render();
       view.querySelectorAll('[data-fgpane]').forEach(x => { x.hidden = x.dataset.fgpane !== k; });
-      pn.style.maxHeight = (['yap', 'port'].includes(k) ? 55 : 40) + '%'; pn.scrollTop = 0;
+      pn.style.maxHeight = (['yap', 'port', 'giy'].includes(k) ? 55 : 40) + '%'; pn.scrollTop = 0;
       if (k === 'port') ports();
+      if (k === 'giy') bindG();
     };
     // ✏️ oluşturucu: her değişiklikte kaydet, figürü ve özellik listesini yenile
     const save = () => { st.cu = cu; figCustom(cu); info(); };
@@ -37857,8 +37964,44 @@
       };
       $('#fgRst').onclick = () => { cu = figBlank(); save(); bindB(); };
     };
-    bindB(); info();
-    $('#fgC').onchange = e => { st.id = e.target.value; $('#fgBuild').hidden = !!st.id; $('#fgEdit').hidden = !st.id; info(); };
+    /* 👚 Kıyafet paneli: 👗 Style'a göre (c.outfit._sty: figür üst / alt / elbiseyi tarzdan çizer, seçimler saklı kalır) ya da 🎯 Kıyafet seç (yuva yuva).
+     * Kendi karakterinde cu.outfit ('' = Style, '-' = yok); kayıtlı karakterde gerçek c.outfit ('' = yok) değişir, parça gardıroba da girer */
+    const bindG = () => {
+      const el = $('#fgG'); if (!el) return;
+      const ch = st.id ? list.find(c => c.id === st.id) : null, C = Stories.CLOTHES || { items: [], combos: [] }, o = (ch ? ch.outfit : cu.outfit) || {}, sty = !!o._sty;
+      const fg = Stories.Traits.groups.find(g => g.id === 'fashion'), sv = fg ? cmTrait(ch || { traits: cu.traits }, figGroup(fg)) : '';
+      const none = ch ? [['', '—']] : [['', '👗 Style'], ['-', '—']];
+      const lab = (b, inner) => `<label style="display:flex;flex-direction:column;gap:3px;font-size:12px"><b>${b}</b>${inner}</label>`;
+      const slotSel = ([k, l, items]) => lab(l, `<select data-fgw="${k}">${(['ust', 'alt', 'elbise'].includes(k) ? none : ch ? none : [['', '—']]).map(([v, n]) => `<option value="${v}"${(o[k] || '') === v ? ' selected' : ''}>${n}</option>`).join('')}
+        ${FIG_CLS.map(([s, n]) => { const its = items.filter(i => (i.style || 'g') === s); return its.length ? `<optgroup label="${n}">${its.map(it => `<option value="${esc(it.id)}"${o[k] === it.id ? ' selected' : ''}>${it.emoji} ${esc(it.name)}</option>`).join('')}</optgroup>` : ''; }).join('')}</select>`);
+      el.innerHTML = `<div class="lab-chips" style="margin:0 0 6px">${[[1, '👗 Style\'a göre'], [0, '🎯 Kıyafet seç']].map(([v, l]) => `<button type="button" class="lab-chip${+sty === v ? ' on' : ''}" data-fgsty="${v}">${l}</button>`).join('')}</div>
+        <p class="about" style="margin:0 0 8px">${ch ? `👤 <b class="no-i18n">${esc(ch.name)}</b> <span>seçtiğin parçalar onun gerçek kıyafeti olur (sohbette de giyer).</span>` : '✏️ <span>Kendi karakterin (bu tarayıcıda).</span>'} <span>${sty ? 'Üst / alt / elbise seçilen tarzdan çizilir; iç çamaşırı, çorap ve tasma aşağıdan.' : 'Her yuvayı kendin seç; elbise seçince üst / alt çıkar.'}</span></p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">
+          ${sty && fg ? lab(esc(fg.label), `<select id="fgSty"><option value="">🎲</option>${fg.items.map(x => `<option${x === sv ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`) : ''}
+          ${sty ? '' : lab('🧥 Hazır kombin', `<select id="fgWc"><option value="">—</option>${(C.combos || []).map(c => `<option value="${esc(c.id)}">${c.emoji} ${esc(c.name)}</option>`).join('')}</select>`)}
+          ${figClothes().filter(([k]) => !sty || !['ust', 'alt', 'elbise'].includes(k)).map(slotSel).join('')}
+          ${lab('👟 Ayakkabı', `<select data-fgw="shoe"><option value="">👗 Style</option><option value="-"${o.shoe === '-' ? ' selected' : ''}>—</option>${Object.entries(FIG_SHOE).map(([v, n]) => `<option value="${v}"${o.shoe === v ? ' selected' : ''}>${n}</option>`).join('')}</select>`)}</div>`;
+      const put = n => {
+        if (ch) {
+          ch.outfit = n; const ids = Object.entries(n).filter(([k, v]) => k !== 'shoe' && k[0] !== '_' && typeof v === 'string' && v && v !== '-').map(([, v]) => v);
+          ch.wardrobe = [...new Set([...(ch.wardrobe || []), ...ids])]; figSaveApp(); figAvaCache.clear(); info();
+        } else { cu.outfit = n; save(); bindB(); }
+        bindG();
+      };
+      el.querySelectorAll('[data-fgsty]').forEach(b => b.onclick = () => { const n = { ...o }; if (b.dataset.fgsty === '1') n._sty = 1; else delete n._sty; put(n); });
+      const sS = $('#fgSty'); if (sS) sS.onchange = () => { const v = sS.value, g = figGroup(fg), f = ts => [...ts.filter(x => !x.startsWith(g + ':')), ...(v ? [`${g}: ${v}`] : [])];
+        if (ch) { ch.traits = f(ch.traits || []); put({ ...o }); } else { cu.traits = f(cu.traits); put({ ...o }); } };
+      const wc = $('#fgWc'); if (wc) wc.onchange = () => { const c = (C.combos || []).find(x => x.id === wc.value); if (c) put({ ...(ch ? { ust: '', alt: '', elbise: '', sutyen: '', tanga: '', corap: '', tasma: '' } : {}), ...c.parts, ...(o.shoe ? { shoe: o.shoe } : {}) }); };
+      el.querySelectorAll('[data-fgw]').forEach(s => s.onchange = () => {
+        const k = s.dataset.fgw, n = { ...o, [k]: s.value }, on = s.value && s.value !== '-';
+        delete n.top; delete n.bot;
+        if (k === 'elbise' && on) { if (ch) { n.ust = ''; n.alt = ''; } else { delete n.ust; delete n.alt; } } else if ((k === 'ust' || k === 'alt') && on) { if (ch) n.elbise = ''; else delete n.elbise; }
+        if (!ch && k !== 'shoe' && !s.value) delete n[k];
+        put(n);
+      });
+    };
+    bindB(); info(); bindG();
+    $('#fgC').onchange = e => { st.id = e.target.value; $('#fgBuild').hidden = !!st.id; $('#fgEdit').hidden = !st.id; info(); bindG(); };
     $('#fgEdit').onclick = () => {
       const c = cur(); if (!c) return;
       cu = { traits: (c.traits || []).slice(), colors: (c.colors || figBlank().colors).slice(0, 2), male: !!c.husb, hamile: !!(c.fields && c.fields.hamile), hf: '', outfit: { ...(c.outfit || {}) } };
@@ -39330,7 +39473,7 @@
             <div class="sec-title">🌙 Tema</div>
             <div class="theme-pick" id="themePick">${[['light', '☀️ Açık'], ['dark', '🌙 Koyu'], ['auto', '📱 Sistem']].map(([k, l]) => `<button type="button" data-theme-set="${k}" class="${themePref() === k ? 'on' : ''}">${l}</button>`).join('')}</div>
             <div class="sec-title">🎨 Renk Teması</div>
-            <div class="theme-pick" id="homeThemePick">${[['carmen', '🌈 Carmen'], ['fr', '🇫🇷 Français'], ['anime', '🎌 Anime']].map(([k, l]) => `<button type="button" data-home-theme="${k}" class="${homeThemePref() === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+            <div class="theme-pick" id="homeThemePick">${[['carmen', '🌈 Carmen'], ['fr', '🇫🇷 Français'], ['anime', '🎌 Anime'], ['fans', '💙 CarmenFans']].map(([k, l]) => `<button type="button" data-home-theme="${k}" class="${homeThemePref() === k ? 'on' : ''}">${l}</button>`).join('')}</div>
             <div class="sec-title">💬 Sohbet</div>
             <label class="flt-row"><span><b>💡 Lia önerileri</b> <small>sohbette sıradaki adımı ve tetiklenen olaylara göre öneriler</small></span><input type="checkbox" id="liaOn"${liaOn() ? ' checked' : ''}></label>
             <label class="flt-row"><span><b>🎵 Müzik</b> <small>menü, sohbet ve oyun müzikleri · kapatınca hiç müzik çalmaz</small></span><input type="checkbox" id="musicOn"${musicOn() ? ' checked' : ''}></label>

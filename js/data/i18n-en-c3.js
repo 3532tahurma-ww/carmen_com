@@ -314,6 +314,7 @@ Stories.I18n.add({
   'Örgü': 'Braid', 'Gerçekçi': 'Realistic',
   // 🎌 Anime renk teması + sohbet teması
   'Anime gece': 'Anime night', 'Anime sohbet: sakura pembesi, lavanta, gök mavisi; manga balonları': 'Anime chat: sakura pink, lavender, sky blue; manga speech bubbles',
+  'CarmenFans gece': 'CarmenFans night', 'CarmenFans sohbet: sade beyaz, gök mavisi baloncuklar': 'CarmenFans chat: clean white, sky blue bubbles',
   'Pin-up': 'Pin-up', 'Kavis': 'Arched back', 'Omzunun üstünden bakış': 'Look over the shoulder', 'Omuzdan bakış': 'Over-the-shoulder tease', 'Çömel': 'Squat', 'Dizüstü kavis': 'Kneeling arch',
   'Uzanmış': 'Lounging', 'Eğilip öpücük': 'Bend and kiss', 'Bacak kaldır': 'Leg up',
   'Yandan duruş': 'Side profile', 'Yandan kavis': 'Side arch', 'Yandan çömel': 'Side squat', 'Yandan diz çök': 'Side kneel', 'Yerde yaslan': 'Sitting, leaning back', 'Yandan eğil': 'Side bend',
@@ -325,6 +326,9 @@ Stories.I18n.add({
   'Hikâyeler': 'Stories', 'GTA gibi oynanan hikâyeler: görevler 🏙️ şehirde başlar, sahneler kızlarla 💬 sohbette akar. Görev günlüğü aşağıda.': 'Stories played like GTA: quests start in the 🏙️ city, scenes play out with the girls in 💬 chat. The quest log is below.',
   "Taréque, kadınların çoğunlukta olduğu Carmen'e üniversite okumaya geldi.": 'Taréque came to study at university in Carmen, a city where women are the majority.',
   '{}/{} görev': '{}/{} quests', 'Devam et': 'Continue', 'Görev seç': 'Pick a quest', 'Nasıl oynanır': 'How to play',
+  'Kıyafet': 'Outfit', 'Style\'a göre': 'By Style', 'Kıyafet seç': 'Pick clothes', 'seçtiğin parçalar onun gerçek kıyafeti olur (sohbette de giyer).': 'the pieces you pick become her real outfit (she wears them in chat too).',
+  'Kendi karakterin (bu tarayıcıda).': 'Your own character (in this browser).', 'Üst / alt / elbise seçilen tarzdan çizilir; iç çamaşırı, çorap ve tasma aşağıdan.': 'Top / bottom / dress are drawn from the chosen Style; underwear, socks and collar from below.',
+  'Her yuvayı kendin seç; elbise seçince üst / alt çıkar.': 'Pick every slot yourself; choosing a dress takes off the top / bottom.',
   'Yandan / arkadan': 'Side / back', 'Duraklat': 'Pause', 'Yönü çevir': 'Flip direction', 'Poza dokun': 'Tap a pose', 'Portre': 'Portrait',
   '2D figür stüdyosu: karakterlerini çizilmiş figür olarak gör; poz, ifade, kıyafet ve çizim stilini alttaki butonlarla değiştir, kendi karakterini oluştur, profil portresini seç.': '2D figure studio: see your characters as drawn figures; change pose, expression, outfit and drawing style with the buttons below, build your own character, pick a profile portrait.'
 });

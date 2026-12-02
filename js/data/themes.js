@@ -39,6 +39,9 @@ Stories.Themes = {
     // 🎌 Anime: sakura pembesi → lavanta → gök mavisi, manga noktalı doku ve ışıltılar
     { id: 'anime', label: 'Anime', light: true, dark: 'anime-gece', css: 'radial-gradient(rgba(255, 111, 181, .16) 1.2px, transparent 1.6px) 0 0 / 12px 12px, radial-gradient(circle at 12% 8%, rgba(255, 255, 255, .95) 0 2px, transparent 3px) 0 0 / 90px 70px, linear-gradient(165deg, #ffe6f2 0%, #f1e8ff 50%, #e3f4ff 100%)' },
     { id: 'anime-gece', label: 'Anime gece', css: 'radial-gradient(rgba(255, 111, 181, .14) 1.2px, transparent 1.6px) 0 0 / 12px 12px, radial-gradient(circle at 12% 8%, rgba(159, 224, 255, .8) 0 1.5px, transparent 2.5px) 0 0 / 90px 70px, linear-gradient(165deg, #2a1236 0%, #1a1540 50%, #0e1f3a 100%)' },
+    // 💙 CarmenFans: sade beyaz, üstte gök mavisi ışık (gece: koyu antrasit)
+    { id: 'carmenfans', label: 'CarmenFans', light: true, dark: 'carmenfans-gece', css: 'radial-gradient(ellipse at 50% 0%, rgba(0, 175, 240, .14) 0%, transparent 60%), linear-gradient(180deg, #ffffff 0%, #f2f7fa 100%)' },
+    { id: 'carmenfans-gece', label: 'CarmenFans gece', css: 'radial-gradient(ellipse at 50% 0%, rgba(0, 175, 240, .16) 0%, transparent 60%), linear-gradient(180deg, #10171c 0%, #0a0f13 100%)' },
     { id: 'amor', label: 'Amor', css: 'linear-gradient(180deg, #3b1d63 0%, #241444 45%, #160d2c 100%)' },
     { id: 'rose', label: 'Gül', css: 'linear-gradient(180deg, #6b1f45 0%, #3f1129 50%, #1f0814 100%)' },
     { id: 'ocean', label: 'Okyanus', css: 'linear-gradient(180deg, #14476e 0%, #0c2a46 50%, #06141f 100%)' },
@@ -129,6 +132,9 @@ Stories.Themes = {
     // 🎌 Anime: kalın mürekkep konturlu, yuvarlak, gölgesi kaydırılmış (manga konuşma balonu)
     { id: 'anime', label: 'Anime', dark: 'anime-gece', me: 'linear-gradient(135deg, #ff6fb5, #a46bff)', meFg: '#ffffff', meBorder: '2px solid #3a1a5a', her: '#ffffff', herFg: '#2a1f3d', herBorder: '2px solid #3a1a5a', radius: '18px', tail: '4px', shadow: '3px 3px 0 #3a1a5a' },
     { id: 'anime-gece', label: 'Anime gece', me: 'linear-gradient(135deg, #ff4f9a, #7b5cff)', meFg: '#ffffff', meBorder: '2px solid #ffb6dc', her: '#241a44', herFg: '#fbefff', herBorder: '2px solid #6fd0ff', radius: '18px', tail: '4px', shadow: '3px 3px 0 rgba(255, 111, 181, .55)' },
+    // 💙 CarmenFans: gök mavisi ben, açık gri o; yumuşak yuvarlak, gölgesiz
+    { id: 'carmenfans', label: 'CarmenFans', dark: 'carmenfans-gece', me: '#00aff0', meFg: '#ffffff', her: '#eef3f6', herFg: '#1b2a33', radius: '20px', tail: '6px', shadow: '0 1px 2px rgba(0, 60, 90, .08)' },
+    { id: 'carmenfans-gece', label: 'CarmenFans gece', me: '#00a3e0', meFg: '#ffffff', her: '#1c262d', herFg: '#e8f2f8', herBorder: '1px solid #26333c', radius: '20px', tail: '6px', shadow: '0 1px 3px rgba(0, 0, 0, .35)' },
     { id: 'amor', label: 'Amor', me: '#ff3d8b', her: '#2c2442' },
     { id: 'imessage', label: 'iMessage', me: '#0a84ff', her: '#3a3a3c', radius: '20px', tail: '20px' },
     { id: 'whatsapp', label: 'WhatsApp', me: '#005c4b', her: '#202c33', radius: '10px', tail: '2px' },
@@ -246,6 +252,7 @@ Stories.Themes = {
     { id: 'carmen-neon-gece', label: 'Carmen neon gece', icon: '🌌', bg: 'carmen-neon-gece', bubble: 'carmen-neon-gece', note: 'Koyu mor gecede parlayan neon baloncuklar' },
     { id: 'francais', label: 'Français', icon: '🇫🇷', bg: 'francais', bubble: 'francais', note: 'Français sohbet: krem kâğıt, lacivert ve kırmızı' },
     { id: 'anime', label: 'Anime', icon: '🎌', bg: 'anime', bubble: 'anime', note: 'Anime sohbet: sakura pembesi, lavanta, gök mavisi; manga balonları' },
+    { id: 'carmenfans', label: 'CarmenFans', icon: '💙', bg: 'carmenfans', bubble: 'carmenfans', note: 'CarmenFans sohbet: sade beyaz, gök mavisi baloncuklar' },
     { id: 'kalp', label: 'Kalp teması', icon: '💖', bg: 'ucan-kalpler', bubble: 'kalp', note: 'Amor Lv.4: uçan kalpler + kalpli baloncuklar' },
     { id: 'mucevher', label: 'Mücevher kalp', icon: '💎', bg: 'kalp-kolye', bubble: 'kalp', note: 'Amor Lv.5: mücevher kalp + kalpli baloncuklar' },
     { id: 'halloween', label: 'Halloween', icon: '🎃', bg: 'halloween', bubble: 'halloween', note: 'Turuncu-mor, mum ışıklı Cadılar Bayramı' }
