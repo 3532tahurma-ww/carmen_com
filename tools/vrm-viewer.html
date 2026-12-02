@@ -1,0 +1,668 @@
+<!doctype html>
+<!-- Experimental: VRoid base model (VRM 1.0) driven by Stories.Fig.look.
+     Serve from the repo root (carmen-studio.bat → http://127.0.0.1:8765/tools/vrm-viewer.html).
+     ?vrm=<url> (default ../3d-deneme/base/woman-sk.vrm from tools/vrm-shapes.py, else ../3d-deneme/base/woman.vrm) · ?seed=<id> · ?char=<char.json url> · ?t=Boob Size: 95,Butt Size: XL · ?rnd · ?o=<ust>,<alt> or ?o=<elbise> or ?o=bikini (clothes.js ids) · ?paint=0 (VRoid outfit) · ?anim=Bekle|El salla|Yuru|Dans|A-poz|file:<name in 3d-deneme/anim/ (.vrma / Mixamo .fbx)> (or drop a file on the page) · ?at=<s> (shot time) · ?hair=<file in 3d-deneme/parts/ | url | -> · ?cloth=<file | url | -> (parts; - = none) · ?style=vroid · ?bones=1 · ?shot=1 (no UI, for screenshots) · ?yaw=<deg> -->
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VRM Karakter</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font: 13px system-ui, sans-serif; background: linear-gradient(#f6eef6, #dcd3e6); }
+  canvas { display: block; }
+  #ui { position: fixed; top: 10px; left: 10px; width: 250px; background: #ffffffd9; border-radius: 10px; padding: 10px; box-shadow: 0 2px 10px #0002; max-height: calc(100% - 40px); overflow: auto; }
+  #ui h3 { margin: 0 0 6px; font-size: 14px; }
+  #ui label { display: grid; grid-template-columns: 74px 1fr 36px; align-items: center; gap: 4px; margin: 3px 0; }
+  #ui .row { display: flex; gap: 4px; margin: 4px 0; }
+  #ui input[type=text] { flex: 1; min-width: 0; }
+  #ui .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: middle; border: 1px solid #0003; }
+  #info { font-size: 11px; color: #555; margin-top: 6px; white-space: pre-wrap; }
+  #msg { position: fixed; inset: 0; display: grid; place-items: center; color: #666; pointer-events: none; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+  "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3/lib/three-vrm.module.min.js",
+  "@pixiv/three-vrm-animation": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm-animation@3/lib/three-vrm-animation.module.min.js"
+} }
+</script>
+<script src="../js/data/traits.js"></script>
+<script src="../js/figure.js"></script>
+</head><body>
+<div id="msg">Model yukleniyor…</div>
+<div id="ui" hidden>
+  <h3>VRM Karakter</h3>
+  <div class="row"><input type="text" id="seed" placeholder="seed"><button id="go">Uygula</button><button id="rnd">🎲</button></div>
+  <div id="cols"></div>
+  <div id="sliders"></div>
+  <div class="row"><select id="ex"><option value="">Ifade: karakter</option></select><button id="reset">Sifirla</button></div>
+  <div class="row"><select id="anim"></select><select id="style"><option value="anime">Anime</option><option value="vroid">VRoid</option></select></div>
+  <div class="row"><select id="phair"></select><select id="pcloth"></select></div>
+  <div class="row"><label style="display:flex;gap:4px;margin:0"><input type="checkbox" id="bones">Iskelet goster</label></div>
+  <div id="info"></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+import { VRMAnimationLoaderPlugin, createVRMAnimationClip } from '@pixiv/three-vrm-animation';
+
+const q = new URLSearchParams(location.search), SHOT = q.has('shot');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: SHOT });
+renderer.setPixelRatio(devicePixelRatio); renderer.setSize(innerWidth, innerHeight); document.body.append(renderer.domElement);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 20);
+camera.position.set(0, 0.95, 4.2);
+const controls = new OrbitControls(camera, renderer.domElement); controls.target.set(0, 0.85, 0); controls.update();
+const sun = new THREE.DirectionalLight(0xffffff, Math.PI), amb = new THREE.AmbientLight(0xffffff, 0.6); sun.position.set(-1.2, 1.6, 2); scene.add(sun, amb);
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+// --- character → look -----------------------------------------------------------------------
+const Fig = Stories.Fig, G = Stories.Traits.groups;
+const grp = name => G.find(g => g.single && g.label.replace(/^[^\p{L}\p{N}]+/u, '').trim() === name);
+const BODY_G = ['Weight', 'Height', 'Body Type', 'Boob Size', 'Butt Size', 'Waist', 'Legs', 'Hair Color', 'Skin Tone', 'Eye Color'];
+function randomTraits() {
+  const out = [], banned = new Set();
+  for (const n of BODY_G) {
+    const g = grp(n); if (!g) continue;
+    const ok = g.values.filter(v => !banned.has(v)); if (!ok.length) continue;
+    const v = ok[Math.random() * ok.length | 0]; out.push(v);
+    for (const r of Stories.Traits.rules) if (r.ifs.every(x => out.includes(x))) r.not.forEach(x => banned.add(x));
+  }
+  return out;
+}
+const BASE = Fig.look({ id: 'base', traits: [] });
+let CHAR = { id: q.get('seed') || 'r' + Math.random().toString(36).slice(2, 8), traits: [] }, L;
+
+// --- model ---------------------------------------------------------------------------------
+const loader = new GLTFLoader(); loader.register(p => new VRMLoaderPlugin(p));
+const gltf = await loader.loadAsync(q.get('vrm') || '../3d-deneme/base/woman-sk.vrm').catch(() => loader.loadAsync('../3d-deneme/base/woman.vrm'));
+const vrm = gltf.userData.vrm;
+VRMUtils.removeUnnecessaryVertices(gltf.scene); VRMUtils.combineSkeletons?.(gltf.scene);
+vrm.scene.traverse(o => { o.frustumCulled = false; });
+scene.add(vrm.scene);
+document.getElementById('msg').remove();
+
+// materials by role (outline copies share the name prefix)
+const MATS = {};
+vrm.scene.traverse(o => { if (o.isMesh) [].concat(o.material).forEach(m => {
+  const role = /_SKIN/.test(m.name) ? 'skin' : /_HAIR/.test(m.name) ? 'hair' : /EyeIris/.test(m.name) ? 'iris' : /FaceBrow/.test(m.name) ? 'brow'
+    : /Tops/.test(m.name) ? 'top' : /Bottoms/.test(m.name) ? 'bot' : /Shoes/.test(m.name) ? 'shoe' : null;
+  if (role) (MATS[role] ||= []).push(m);
+}); });
+
+// colored VRoid texture → luminance (p90 = white) so material.color sets the hue
+const grayCache = new Map();
+function gray(tex) {
+  if (!tex || !tex.image) return tex;
+  if (grayCache.has(tex.uuid)) return grayCache.get(tex.uuid);
+  const img = tex.image, cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+  const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, cv.width, cv.height), p = d.data, lum = new Float32Array(p.length / 4), hist = [];
+  for (let i = 0; i < lum.length; i++) { lum[i] = .299 * p[i * 4] + .587 * p[i * 4 + 1] + .114 * p[i * 4 + 2]; if (p[i * 4 + 3] > 128 && !(i % 7)) hist.push(lum[i]); }
+  hist.sort((a, b) => a - b); const top = Math.max(1, hist[Math.floor(hist.length * .9)] || 255);
+  for (let i = 0; i < lum.length; i++) { const v = Math.min(255, lum[i] / top * 255); p[i * 4] = p[i * 4 + 1] = p[i * 4 + 2] = v; }
+  g.putImageData(d, 0, 0);
+  const t = new THREE.CanvasTexture(cv); t.flipY = tex.flipY; t.colorSpace = tex.colorSpace; t.wrapS = tex.wrapS; t.wrapT = tex.wrapT;
+  t.magFilter = tex.magFilter; t.minFilter = tex.minFilter; t.channel = tex.channel; t.offset.copy(tex.offset); t.repeat.copy(tex.repeat);
+  grayCache.set(tex.uuid, t); return t;
+}
+function tint(role, hex, { shade = .78, pink = 0, glow = 0 } = {}) {
+  const c = new THREE.Color(hex), s = c.clone().multiplyScalar(shade).lerp(new THREE.Color('#c86a8a'), pink), o = c.clone().multiplyScalar(.35);
+  for (const m of MATS[role] || []) {
+    if (!m.userData.orig) m.userData.orig = { map: m.map, shadeMultiplyTexture: m.shadeMultiplyTexture };
+    if (m.userData.orig.map) m.map = gray(m.userData.orig.map);
+    if (m.userData.orig.shadeMultiplyTexture) m.shadeMultiplyTexture = gray(m.userData.orig.shadeMultiplyTexture);
+    m.color?.copy(c); m.shadeColorFactor?.copy(s); m.outlineColorFactor?.copy(o);
+    if (m.emissive && role === 'hair') m.emissive.copy(c).lerp(new THREE.Color(1, 1, 1), .5).multiplyScalar(glow);
+    m.needsUpdate = true;
+  }
+}
+
+// --- body: bone scales (own scale, children counter-scaled) ----------------------------------
+const bone = n => vrm.humanoid.getRawBoneNode(n), named = n => vrm.scene.getObjectByName(n);
+const OWN = new Map();
+vrm.scene.updateMatrixWorld(true);
+const FOOT_Y = bone('leftFoot').getWorldPosition(new THREE.Vector3()).y;
+const SKIRT = /Skirt|Sleeve|Bust|Hair/;
+function applyScales() {
+  vrm.scene.traverse(o => {
+    if (!o.isBone) return;
+    const own = OWN.get(o) || new THREE.Vector3(1, 1, 1), par = o.parent && o.parent.isBone && !SKIRT.test(o.name) ? OWN.get(o.parent) : null;
+    o.scale.copy(own); if (par) o.scale.divide(par);
+  });
+}
+// slider defs: key, label, range, from look (relative to BASE)
+const SL = [
+  ['h', 'Boy', .85, 1.15, l => l.h / BASE.h],
+  ['br', 'Gogus', .6, 2, l => 1 + (l.br / BASE.br - 1) * 1.4],
+  ['hw', 'Kalca', .8, 1.4, l => 1 + (l.hw / BASE.hw - 1) * 1.3],
+  ['bp', 'Popo', .7, 1.8, l => 1 + (l.bp / BASE.bp - 1) * .55],
+  ['ww', 'Bel', .75, 1.5, l => l.ww / BASE.ww],
+  ['sh', 'Omuz', .85, 1.2, l => l.sh / BASE.sh],
+  ['th', 'Uyluk', .8, 1.5, l => l.th / BASE.th],
+  ['bl', 'Gobek', 0, 1.5, l => l.soft * .9],
+  ['lg', 'Bacak boyu', .92, 1.1, l => l.legL],
+  ['ua', 'Kol', .8, 1.6, l => l.ua / BASE.ua]
+];
+const V = {};
+// shape keys from tools/vrm-shapes.py (hips / butt / waist / thigh); bone scales only without them
+const MORPH = [];
+vrm.scene.traverse(o => { if (o.isMesh && o.morphTargetDictionary && 'hips' in o.morphTargetDictionary) MORPH.push(o); });
+const MK = { hips: ['hw', .3], butt: ['bp', .4], waist: ['ww', .25], thigh: ['th', .5] };
+let MWS = {};
+function setBody() {
+  OWN.clear();
+  const set = (o, x, y, z) => o && OWN.set(o, new THREE.Vector3(x, y, z));
+  const sk = MORPH.length > 0;
+  const MW = Object.fromEntries(Object.entries(MK).map(([n, [k, g]]) => [n, (V[k] - 1) / g]));
+  const wide = MW.hips + .6 * MW.thigh; if (wide > 1.4) { MW.hips *= 1.4 / wide; MW.thigh *= 1.4 / wide; } // extreme pear → bulb
+  MW.belly = V.bl; MW.bustshape = Math.max(0, V.br - 1) * .8; MWS = sk ? MW : {};
+  for (const m of MORPH) for (const [n, w] of Object.entries(MW)) if (n in m.morphTargetDictionary) m.morphTargetInfluences[m.morphTargetDictionary[n]] = w;
+  if (!sk) { set(bone('hips'), V.hw, 1, V.bp); set(bone('spine'), V.ww * (1 + V.bl * .1), 1, (V.ww + 1) / 2 + V.bl * .1); }
+  set(bone('upperChest') || bone('chest'), V.sh, 1, 1);
+  for (const s of ['L', 'R']) set(named(`J_Sec_${s}_Bust1`), V.br, V.br, V.br);
+  for (const s of ['left', 'right']) {
+    const t1 = sk ? 1 : V.th, t2 = sk ? 1 : (V.th + 1) / 2;
+    set(bone(s + 'UpperLeg'), t1, V.lg, t1); set(bone(s + 'LowerLeg'), t2, V.lg, t2);
+    set(bone(s + 'UpperArm'), 1, V.ua, V.ua); set(bone(s + 'LowerArm'), 1, (V.ua + 1) / 2, (V.ua + 1) / 2);
+  }
+  applyScales();
+  vrm.scene.scale.setScalar(V.h); vrm.scene.position.y = 0;
+  vrm.scene.updateMatrixWorld(true);
+  vrm.scene.position.y = FOOT_Y * V.h - bone('leftFoot').getWorldPosition(new THREE.Vector3()).y; // keep feet on the ground (leg length)
+  vrm.scene.updateMatrixWorld(true);
+  vrm.springBoneManager?.setInitState(); vrm.springBoneManager?.reset();
+  fitParts();
+}
+
+// --- painted clothes: Fig look.O (top / bot / dress / bra / pan) drawn into the Body skin texture ---
+// Each texel of the skin UV atlas gets its rest-pose 3D point (barycentric over the triangles); coverage rules in body space.
+const PAINT = q.get('paint') !== '0';
+const wpos = o => o.getWorldPosition(new THREE.Vector3());
+const LM = (() => {
+  const H = wpos(bone('hips')), S = wpos(bone('spine')), C = wpos(bone('chest')), N = wpos(bone('neck')), UA = wpos(bone('leftUpperArm')), HA = wpos(bone('leftHand'));
+  const UL = wpos(bone('leftUpperLeg')), KN = wpos(bone('leftLowerLeg')), FT = wpos(bone('leftFoot')), B = wpos(named('J_Sec_L_Bust1'));
+  return { hipY: H.y, hipZ: H.z, waistY: (S.y + C.y) / 2, chestZ: C.z, neckY: N.y, shY: UA.y, shX: Math.abs(UA.x), handX: Math.abs(HA.x),
+    legY: UL.y, kneeY: KN.y, ankleY: FT.y + .05, bustY: B.y, bustX: Math.abs(B.x) + .01 };
+})();
+// figure.js units above the floor (ankle 4, knee 27, hip 48, shoulder 81) → model y
+const FYA = [[4, LM.ankleY], [27, LM.kneeY], [48, LM.legY], [81, LM.shY]];
+function fy(u) {
+  const i = u < 27 ? 0 : u < 48 ? 1 : 2, [a, ya] = FYA[i], [b, yb] = FYA[i + 1];
+  return ya + (u - a) / (b - a) * (yb - ya);
+}
+const BODY = [];
+vrm.scene.traverse(o => { if (o.isMesh && /Body_00_SKIN/.test([].concat(o.material)[0].name)) BODY.push(o); });
+const CLOTH = [];
+vrm.scene.traverse(o => { if (o.isMesh && /_CLOTH/.test([].concat(o.material)[0].name) && !/Shoes/.test([].concat(o.material)[0].name)) CLOTH.push(o); });
+// per-vertex features: arm / left leg / right leg weights (shared geometry attributes → computed once)
+const FEAT = new Map();
+for (const m of BODY) {
+  const g = m.geometry, pos = g.attributes.position;
+  if (FEAT.has(pos)) continue;
+  const si = g.attributes.skinIndex, sw = g.attributes.skinWeight, names = m.skeleton.bones.map(b => b.name), n = pos.count;
+  const arm = new Float32Array(n), leg = new Float32Array(n);
+  for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) {
+    const nm = names[si.getComponent(i, k)] || '', w = sw.getComponent(i, k);
+    if (/Shoulder|Arm|Hand|Thumb|Index|Middle|Ring|Little/.test(nm)) arm[i] += w;
+    if (/UpperLeg|LowerLeg|Foot|Toe/.test(nm)) leg[i] += w;
+  }
+  FEAT.set(pos, { arm, leg });
+}
+LM.crotchY = (() => { let m = 9; for (const o of BODY) { const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (Math.abs(p.getX(i)) < .004 && y > LM.kneeY && y < LM.legY && y < m) m = y; } } return m < 9 ? m : LM.legY - .07; })();
+
+const lerp = (a, b, t) => a + (b - a) * t;
+function neckOK(nk, p) {
+  const n = LM.neckY - .015, fr = p.fr, ax = p.ax;
+  switch (nk) {
+    case 'high': return p.y < LM.neckY + .06;
+    case 'scoop': return p.y < (fr ? n - .025 - .07 * Math.max(0, 1 - (ax / .09) ** 2) : n);
+    case 'v': return p.y < (fr ? n - .14 * Math.max(0, 1 - ax / .07) : n);
+    case 'deep': return p.y < (fr ? n - .22 * Math.max(0, 1 - ax / .06) : n - .04);
+    case 'square': return p.y < (fr && ax < .075 ? LM.bustY + .06 : n);
+    case 'strap': return p.y < LM.bustY + .055 || (Math.abs(ax - LM.bustX) < .011 && p.y < LM.shY + .05);
+    case 'tube': return p.y < LM.bustY + .05;
+    case 'vest': case 'open': return p.y < n && !(fr && ax < .03);
+    default: return p.y < n;
+  }
+}
+const HEM = { crop: () => LM.bustY - .075, waist: () => LM.waistY - .01, corset: () => LM.hipY - .01, body: () => LM.legY + .02, thigh: () => LM.legY - .1, hip: () => LM.hipY - .04 };
+function topCov(g, p) {
+  if (p.leg > .5 && g.ln !== 'thigh') return 0;
+  if (p.y < (HEM[g.ln] || HEM.hip)()) return 0;
+  if (p.arm > .5) return p.ax - LM.shX < ({ none: -1, cap: .05, short: .13, long: LM.handX - LM.shX - .02 }[g.sl || 'none'] ?? -1) ? 1 : 0;
+  return neckOK(g.nk, p) ? 1 : 0;
+}
+function botCov(g, p) {
+  if (p.arm > .5 || p.y > LM.legY + (g.hi ? .13 : .06)) return 0;
+  if (p.leg < .35) return 1;
+  if (g.k === 'skirt') return p.y > fy(-(g.h ?? -40)) ? 1 : 0;
+  if (g.k === 'shorts') return p.y > LM.crotchY - (g.f ?? .3) * .3 ? 1 : 0;
+  return p.y > LM.ankleY ? 1 : 0;
+}
+function panCov(g, p) {
+  const k = g.k || 'brief';
+  if (p.arm > .5 || k === 'none') return 0;
+  const top = LM.legY + (k === 'high' ? .08 : .025) - (g.small ? .015 : 0);
+  if (p.y > top || p.y < LM.crotchY - .012) return 0;
+  if (p.y > top - .012) return 1; // waistband / side strings
+  const back = !p.fr, side = k === 'thong' ? (back ? .012 : .07) : k === 'cheeky' && back ? .08 : g.small ? .07 : k === 'high' ? .16 : .13;
+  const t = Math.max(0, (p.y - LM.crotchY) / (top - LM.crotchY));
+  return p.ax < .018 + (side - .018) * (k === 'thong' && back ? 1 : Math.pow(t, back ? .7 : 1)) ? 1 : 0;
+}
+function braCov(g, p) {
+  const k = g.k || 'tri';
+  if (p.arm > .5 || k === 'none') return 0;
+  const by = LM.bustY, band = by - .05;
+  if (k === 'band') return p.y > by - .055 && p.y < by + .045 ? 1 : 0;
+  if (Math.abs(p.y - band) < .007) return 1;
+  if (p.fr) {
+    const t = (p.y - band) / .1;
+    if (t >= 0 && t <= 1 && Math.abs(p.ax - LM.bustX) < .058 * (1 - t) + .006) return 1;
+    if (p.y > band + .1 && p.y < LM.neckY) { const sx = g.halter ? lerp(LM.bustX, .025, (p.y - band - .1) / (LM.neckY - band - .1)) : LM.bustX; return Math.abs(p.ax - sx) < .007 ? 1 : 0; }
+  } else if (!g.halter && p.y > band && p.y < LM.shY + .04) return Math.abs(p.ax - LM.bustX) < .007 ? 1 : 0;
+  return 0;
+}
+function dressCov(g, p) {
+  if (g.k === 'swim') return topCov({ ...g, ln: 'body', sl: g.sl || 'none' }, p) || panCov({ k: g.cut ? 'high' : 'brief' }, p);
+  return topCov({ ...g, ln: 'hip' }, p) || botCov({ k: 'skirt', h: g.h ?? -34 }, p);
+}
+const hexRGB = h => { const c = new THREE.Color(h || '#888').getRGB({}, THREE.SRGBColorSpace); return [c.r, c.g, c.b].map(v => Math.round(v * 255)); };
+// stacking order: under → outer; each = [coverage fn, garment]
+function layers(O) {
+  const out = [];
+  if (O.pan) out.push([panCov, O.pan]); if (O.bra) out.push([braCov, O.bra]);
+  if (O.bot && CLOTH_SLOT !== 'bot') out.push([botCov, O.bot]);
+  if (O.dress) { if (CLOTH_SLOT !== 'dress') out.push([dressCov, O.dress]); } else if (O.top) out.push([topCov, O.top]);
+  return out.map(([f, g]) => ({ f, g, rgb: hexRGB(g.c), rgb2: hexRGB(g.c2 || '#ffffff') }));
+}
+// fabric pattern → [alpha multiplier, use second color]
+function fabric(g, p) {
+  const u = Math.atan2(p.x, p.z - LM.chestZ) * .11, v = p.y;
+  let a = g.sh || 1, two = false;
+  if (g.lace && Math.sin(u * 520) * Math.sin(v * 520) > .55) a *= .35;
+  if (g.net) { const s = ((u + v) * 140 % 1 + 1) % 1, t = ((u - v) * 140 % 1 + 1) % 1; if (s > .18 && s < .82 && t > .18 && t < .82) a = 0; }
+  if (g.st && Math.floor(v * 70) % 2) two = true;
+  if (g.pat === 'dots' || g.pat === 'sparkle') { const s = (u * 55 % 1 + 1) % 1 - .5, t = (v * 55 % 1 + 1) % 1 - .5; if (s * s + t * t < .05) two = true; }
+  return [a, two];
+}
+let paintTex = null;
+function paintBody(L, skinHex) {
+  const mats = BODY.map(m => m.material).flat();
+  CLOTH.forEach(m => m.visible = !PAINT);  if (!PAINT || !mats[0]?.userData.orig?.map) return;
+  const src = gray(mats[0].userData.orig.map), cv0 = src.image, W = cv0.width, H = cv0.height;
+  const base = cv0.getContext('2d').getImageData(0, 0, W, H), d = new Uint8ClampedArray(base.data), sk = hexRGB(skinHex);
+  // VRoid leaves the skin under its clothes transparent and bakes clothing-edge shadows into it → plain opaque skin (MToon shades it)
+  for (let i = 0; i < d.length; i += 4) { base.data[i] = 255; d[i] = sk[0]; d[i + 1] = sk[1]; d[i + 2] = sk[2]; d[i + 3] = 255; }
+  const LY = layers(L.O || {});
+  if (LY.length) {
+    const done = new Uint8Array(W * H), p = { x: 0, y: 0, z: 0, ax: 0, fr: true, arm: 0, leg: 0 };
+    for (const m of BODY) {
+      const g = m.geometry, pos = g.attributes.position, uv = g.attributes.uv, idx = g.index, F = FEAT.get(pos);
+      for (let t = 0; t < idx.count; t += 3) {
+        const a = idx.getX(t), b = idx.getX(t + 1), c = idx.getX(t + 2);
+        const ax = uv.getX(a) * W, ay = uv.getY(a) * H, bx = uv.getX(b) * W, by = uv.getY(b) * H, cx = uv.getX(c) * W, cy = uv.getY(c) * H;
+        const den = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy); if (Math.abs(den) < 1e-9) continue;
+        const x0 = Math.max(0, Math.floor(Math.min(ax, bx, cx)) - 1), x1 = Math.min(W - 1, Math.ceil(Math.max(ax, bx, cx)) + 1);
+        const y0 = Math.max(0, Math.floor(Math.min(ay, by, cy)) - 1), y1 = Math.min(H - 1, Math.ceil(Math.max(ay, by, cy)) + 1);
+        for (let py = y0; py <= y1; py++) for (let px = x0; px <= x1; px++) {
+          const o = py * W + px; if (done[o]) continue;
+          const sx = px + .5, sy = py + .5;
+          const w0 = ((by - cy) * (sx - cx) + (cx - bx) * (sy - cy)) / den, w1 = ((cy - ay) * (sx - cx) + (ax - cx) * (sy - cy)) / den, w2 = 1 - w0 - w1;
+          if (w0 < -.08 || w1 < -.08 || w2 < -.08) continue; // small overdraw closes seams
+          done[o] = 1;
+          p.x = w0 * pos.getX(a) + w1 * pos.getX(b) + w2 * pos.getX(c); p.y = w0 * pos.getY(a) + w1 * pos.getY(b) + w2 * pos.getY(c);
+          p.z = w0 * pos.getZ(a) + w1 * pos.getZ(b) + w2 * pos.getZ(c); p.ax = Math.abs(p.x); p.fr = p.z > (p.y > LM.waistY ? LM.chestZ : LM.hipZ) - .01;
+          p.arm = w0 * F.arm[a] + w1 * F.arm[b] + w2 * F.arm[c]; p.leg = w0 * F.leg[a] + w1 * F.leg[b] + w2 * F.leg[c];
+          for (const l of LY) {
+            if (!l.f(l.g, p)) continue;
+            const [al, two] = fabric(l.g, p), col = two ? l.rgb2 : l.rgb, gv = .82 + .18 * (base.data[o * 4] / 255), i = o * 4;
+            for (let k = 0; k < 3; k++) d[i + k] = lerp(d[i + k], col[k] * gv, al);
+          }
+        }
+      }
+    }
+  }
+  let cv = paintTex?.image;
+  if (!cv) { cv = document.createElement('canvas'); cv.width = W; cv.height = H; }
+  cv.getContext('2d').putImageData(new ImageData(d, W, H), 0, 0);
+  if (!paintTex) { paintTex = src.clone(); paintTex.image = cv; }
+  paintTex.needsUpdate = true;
+  const sh = new THREE.Color(.86, .86, .86).lerp(new THREE.Color('#c86a8a'), .2);
+  for (const m of mats) { m.map = paintTex; m.shadeMultiplyTexture = paintTex; m.color.setRGB(1, 1, 1); m.shadeColorFactor.copy(sh); m.needsUpdate = true; }
+}
+
+// --- expression from look.rest -----------------------------------------------------------------
+let EXP = {};
+function restExp(r) {
+  r = r || {}; const c = x => Math.max(0, Math.min(1, x));
+  return { happy: c((r.sm || 0) * 1.3), relaxed: c((r.lid || 0) * 2), angry: c(-(r.bi || 0) * 1.2), sad: c((r.bi || 0) * 1.2) };
+}
+
+// --- parts: VRoid exports of the same base body in 3d-deneme/parts/ (hair-*.vrm, cloth-<garment id>.vrm, skirt.vrm) ---
+// Only the part's hair (_HAIR) or clothes (_CLOTH, no shoes) meshes are shown; its bones copy the base pose every frame
+// (by node name, except its own J_Sec spring chains), its own spring bones simulate hair / skirt.
+const PART_DIR = '../3d-deneme/parts/';
+const PARTS = { hair: null, cloth: null }, partCache = new Map();
+const BASE_BONES = new Map(); vrm.scene.traverse(o => { if (o.isBone) BASE_BONES.set(o.name, o); });
+const BASE_HAIR = []; vrm.scene.traverse(o => { if (o.isMesh && /_HAIR/.test([].concat(o.material)[0].name)) BASE_HAIR.push(o); });
+let PFILES = [], CLOTH_SLOT = null, clothHex = '#888', partReq = 0, partsReady = null;
+let HAIR_SEL = q.get('hair') || '', CLOTH_SEL = q.get('cloth') || '';
+function loadPart(kind, file) {
+  const key = kind + ':' + file;
+  if (!partCache.has(key)) partCache.set(key, (async () => {
+    const g = await loader.loadAsync(file.includes('/') ? file : PART_DIR + encodeURIComponent(file)), p = g.userData.vrm;
+    VRMUtils.removeUnnecessaryVertices(g.scene); VRMUtils.combineSkeletons?.(g.scene);
+    const mats = [], map = [], roots = [];
+    p.scene.traverse(o => {
+      if (o.isBone) {
+        const b = BASE_BONES.get(o.name);
+        if (b && (!/^J_Sec/.test(o.name) || /Bust/.test(o.name))) map.push([b, o]);
+        if (/Skirt/.test(o.name) && !/Skirt/.test(o.parent?.name || '')) roots.push([o, o.position.clone()]);
+      }
+      if (!o.isMesh) return;
+      o.frustumCulled = false;
+      const n = [].concat(o.material)[0].name;
+      o.visible = kind === 'hair' ? /_HAIR/.test(n) : /_CLOTH/.test(n) && !/Shoes/.test(n);
+      if (o.visible) [].concat(o.material).forEach(m => mats.includes(m) || mats.push(m));
+    });
+    return { file, vrm: p, mats, map, roots };
+  })());
+  return partCache.get(key);
+}
+function syncPart(p, dt) {
+  const s = p.vrm.scene; s.position.copy(vrm.scene.position); s.quaternion.copy(vrm.scene.quaternion); s.scale.copy(vrm.scene.scale);
+  const cp = () => { for (const [a, b] of p.map) { b.position.copy(a.position); b.quaternion.copy(a.quaternion); b.scale.copy(a.scale); } };
+  cp(); s.updateMatrixWorld(true);
+  if (dt !== undefined) { p.vrm.springBoneManager?.update(dt); cp(); }
+}
+// skirt roots pushed out with the hip / butt / belly shape keys (the part has no morphs, its waist follows the bones only)
+function fitParts() {
+  const M = MWS, fx = 1 + .22 * (M.hips || 0) + .12 * Math.max(0, M.thigh || 0);
+  for (const p of [PARTS.hair, PARTS.cloth]) {
+    if (!p) continue;
+    for (const [b, r] of p.roots) b.position.set(r.x * fx, r.y, r.z * (r.z < 0 ? 1 + .3 * Math.max(0, M.butt || 0) : 1 + .2 * (M.belly || 0)));
+    syncPart(p); p.vrm.springBoneManager?.setInitState(); p.vrm.springBoneManager?.reset();
+  }
+}
+function attach(kind, p) {
+  const cur = PARTS[kind]; if (cur === p) return false;
+  if (cur) { scene.remove(cur.vrm.scene); MATS[kind] = (MATS[kind] || []).filter(m => !cur.mats.includes(m)); }
+  PARTS[kind] = p;
+  if (p) { scene.add(p.vrm.scene); (MATS[kind] ||= []).push(...p.mats); p.mats.forEach(m => { if (!m.userData.vroid) { m.userData.vroid = Object.fromEntries(MT.map(k => [k, m[k]])); m.userData.vroid.rim = m.parametricRimColorFactor?.clone(); allMats.push(m); } }); }
+  if (kind === 'hair') BASE_HAIR.forEach(o => { o.visible = !p; });
+  return !!p;
+}
+// file picks by name: hair-<style>-<length> → hair-<style> → hair-<length>; cloth-<garment id> (dress, then bottom) → skirt.vrm for any skirt
+const slug = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const HLN = { 0: 'pixie', 12: 'short', 30: 'shoulder', 56: 'long', 80: 'very-long' };
+const pfile = n => PFILES.find(f => f.toLowerCase() === n + '.vrm');
+const garmId = g => g && Object.keys(Fig.GARM).find(id => { const G = Fig.GARM[id]; return Object.keys(G).every(k => k === 'c' || G[k] === g[k]); });
+function pickHair(L) {
+  const hs = slug(L.hs || 'Loose'), hl = HLN[L.hl] || '';
+  return pfile(`hair-${hs}-${hl}`) || pfile(`hair-${hs}`) || (hl && pfile(`hair-${hl}`)) || null;
+}
+function pickCloth(L) {
+  const O = L.O || {};
+  for (const [slot, g] of [['dress', O.dress], ['bot', O.bot]]) {
+    if (!g) continue;
+    const f = pfile('cloth-' + garmId(g)) || (g.k === 'skirt' && pfile('skirt'));
+    if (f) return { file: f, slot, g };
+  }
+  return null;
+}
+async function setParts() {
+  const id = ++partReq, O = L.O || {};
+  const hf = HAIR_SEL === '-' ? null : HAIR_SEL || pickHair(L);
+  const cp = CLOTH_SEL === '-' ? null : CLOTH_SEL ? { file: CLOTH_SEL, slot: O.dress ? 'dress' : 'bot', g: O.dress || O.bot || { c: L.bot } } : pickCloth(L);
+  let hp = null, pp = null;
+  try { hp = hf && await loadPart('hair', hf); } catch (e) { console.warn('hair part', hf, e); }
+  try { pp = cp && await loadPart('cloth', cp.file); } catch (e) { console.warn('cloth part', cp.file, e); }
+  if (id !== partReq) return;
+  const added = [attach('hair', hp || null), attach('cloth', pp || null)].some(Boolean);
+  CLOTH_SLOT = pp ? cp.slot : null; clothHex = cp?.g?.c || L.bot;
+  dress(); fitParts(); if (added) styleMats();
+  if (!SHOT) $('info').textContent = infoText();
+}
+const infoText = () => [(CHAR.traits || []).filter(t => /:/.test(t)).join('\n') || '(ozellik yok: seed varsayilanlari)',
+  `Sac: ${PARTS.hair?.file || 'VRoid temel'} · Kiyafet: ${PARTS.cloth?.file || 'boya'}`].join('\n');
+
+// --- apply character --------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+function dress() {
+  tint('skin', L.skin, { shade: .86, pink: .35 }); tint('hair', L.hair, { shade: .62, glow: .35 }); tint('iris', L.eye, { shade: .7 });
+  tint('brow', new THREE.Color(L.hair).multiplyScalar(.55).getStyle()); tint('top', L.top, { shade: .7 }); tint('bot', L.bot, { shade: .7 });
+  tint('cloth', clothHex, { shade: .7 });
+  paintBody(L, L.skin);
+}
+function applyChar(keepSliders) {
+  const h = Math.abs([...CHAR.id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) | 0, 7)), C = Stories.Traits.colors || [['#a65ebb', '#d77baf']];
+  L = Fig.look({ name: '', colors: C[h % C.length], ...CHAR });
+  dress();
+  if (!keepSliders) for (const [k, , a, b, f] of SL) V[k] = Math.max(a, Math.min(b, f(L)));
+  setBody(); EXP = restExp(L.rest); syncUI();
+  partsReady = setParts();
+}
+
+// --- UI -----------------------------------------------------------------------------------------
+function syncUI() {
+  if (SHOT) return;
+  $('seed').value = CHAR.id;
+  for (const [k] of SL) { $('s_' + k).value = V[k]; $('v_' + k).textContent = V[k].toFixed(2); }
+  const sw = c => `<span class="sw" style="background:${c}"></span>`;
+  $('cols').innerHTML = `Ten ${sw(L.skin)} Sac ${sw(L.hair)} Goz ${sw(L.eye)} Ust ${sw(L.top)} Alt ${sw(L.bot)}`;
+  $('info').textContent = infoText();
+}
+if (!SHOT) {
+  $('ui').hidden = false;
+  $('sliders').innerHTML = SL.map(([k, n, a, b]) => `<label>${n}<input type="range" id="s_${k}" min="${a}" max="${b}" step="0.01"><span id="v_${k}"></span></label>`).join('');
+  for (const [k] of SL) $('s_' + k).oninput = e => { V[k] = +e.target.value; $('v_' + k).textContent = V[k].toFixed(2); setBody(); };
+  for (const e of ['neutral', 'happy', 'relaxed', 'angry', 'sad', 'surprised']) $('ex').add(new Option('Ifade: ' + e, e));
+  $('go').onclick = () => { CHAR = { ...CHAR, id: $('seed').value.trim() || CHAR.id }; applyChar(); };
+  $('rnd').onclick = () => { CHAR = { id: 'r' + Math.random().toString(36).slice(2, 8), traits: randomTraits() }; applyChar(); };
+  $('reset').onclick = () => applyChar();
+}
+if (q.get('char')) { try { const c = await (await fetch(q.get('char'))).json(); CHAR = { ...c, id: c.id || CHAR.id, traits: c.traits || [] }; } catch (e) { console.warn('char.json', e); } }
+else if (q.get('t')) CHAR.traits = q.get('t').split(',');
+else if (q.has('rnd')) CHAR.traits = randomTraits();
+if (q.get('o')) {
+  const SLOT = { dress: 'elbise', top: 'ust', bot: 'alt', bra: 'sutyen', pan: 'tanga' }, o = {};
+  for (const id of q.get('o').split(',')) { const s = SLOT[Fig.GARM[id]?.s]; if (s) o[s] = id; }
+  if (!o.elbise && !o.ust && !o.alt) o._bare = 1;
+  CHAR.outfit = o;
+}
+try { const h = await (await fetch(PART_DIR)).text(); PFILES = [...new Set([...h.matchAll(/href="([^"?#/]+\.vrm)"/gi)].map(m => decodeURIComponent(m[1])))]; } catch {}
+if (!SHOT) {
+  const fill = (id, auto, none, pre) => {
+    $(id).add(new Option(auto, '')); $(id).add(new Option(none, '-'));
+    PFILES.filter(f => pre.test(f)).forEach(f => $(id).add(new Option(f.replace(/\.vrm$/i, ''), f)));
+  };
+  fill('phair', 'Sac: otomatik', 'Sac: VRoid temel', /^hair/i); fill('pcloth', 'Kiyafet: otomatik', 'Kiyafet: boya', /^(cloth|skirt)/i);
+  $('phair').value = PFILES.includes(HAIR_SEL) || HAIR_SEL === '-' ? HAIR_SEL : ''; $('pcloth').value = PFILES.includes(CLOTH_SEL) || CLOTH_SEL === '-' ? CLOTH_SEL : '';
+  $('phair').onchange = e => { HAIR_SEL = e.target.value; partsReady = setParts(); };
+  $('pcloth').onchange = e => { CLOTH_SEL = e.target.value; partsReady = setParts(); };
+}
+applyChar();
+
+// --- anime look: MToon tuned like tools/viewer-3d.html (hard 2-tone cel, tinted shade, rim, colored outline) ---
+const MT = ['shadingToonyFactor', 'shadingShiftFactor', 'giEqualizationFactor', 'rimLightingMixFactor', 'parametricRimFresnelPowerFactor', 'parametricRimLiftFactor', 'outlineWidthFactor', 'outlineLightingMixFactor'];
+const allMats = []; vrm.scene.traverse(o => { if (o.isMesh) [].concat(o.material).forEach(m => m.isMToonMaterial && !allMats.includes(m) && allMats.push(m)); });
+allMats.forEach(m => { m.userData.vroid = Object.fromEntries(MT.map(k => [k, m[k]])); m.userData.vroid.rim = m.parametricRimColorFactor?.clone(); });
+let STYLE = q.get('style') || 'anime';
+function styleMats() {
+  for (const m of allMats) {
+    const o = m.userData.vroid;
+    if (STYLE !== 'anime') { MT.forEach(k => { if (o[k] !== undefined) m[k] = o[k]; }); o.rim && m.parametricRimColorFactor.copy(o.rim); continue; }
+    const face = /_FACE|_EYE|Face_00_SKIN/.test(m.name), hair = /_HAIR/.test(m.name);
+    m.shadingToonyFactor = .96; m.giEqualizationFactor = .9;
+    m.shadingShiftFactor = face ? -.45 : hair ? -.05 : -.02;
+    m.parametricRimColorFactor.setRGB(face ? 0 : .32, face ? 0 : .26, face ? 0 : .36); m.parametricRimFresnelPowerFactor = 3.5; m.parametricRimLiftFactor = .02; m.rimLightingMixFactor = .8;
+    if (o.outlineWidthFactor > 0) { m.outlineWidthFactor = /_EYE|FaceBrow|Eyelash|Eyeline|FaceMouth/.test(m.name) ? 0 : hair ? .0016 : .0011; m.outlineLightingMixFactor = .4; }
+  }
+  sun.intensity = STYLE === 'anime' ? Math.PI * 1.15 : Math.PI; amb.intensity = STYLE === 'anime' ? .45 : .6;
+}
+
+// --- skeleton + animations (procedural, on the VRM normalized humanoid bones) -------------------------
+const nb = n => vrm.humanoid.getNormalizedBoneNode(n);
+const bones = new THREE.SkeletonHelper(vrm.scene); bones.visible = q.has('bones');
+bones.material.depthTest = false; bones.material.transparent = true; bones.renderOrder = 999; scene.add(bones);
+const R = (n, x = 0, y = 0, z = 0) => { const b = nb(n); if (b) b.rotation.set(x, y, z); };
+const S = Math.sin, C = Math.cos, pos = x => Math.max(0, x);
+const ANIMS = {
+  'Bekle': t => { armsDown(t); R('spine', S(t * 1.6) * .012); R('neck', 0, S(t * .5) * .05); R('head', 0, 0, S(t * .7) * .02); },
+  'El salla': t => {
+    armsDown(t, 'left'); const w = S(t * 7);
+    R('rightUpperArm', -.15, 0, -1.05); R('rightLowerArm', 0, -.3, -.55 + w * .35); R('rightHand', 0, 0, w * .15);
+    R('spine', 0, 0, .03); R('head', 0, -.1, -.08 + w * .015); return { happy: .7 };
+  },
+  'Yuru': t => {
+    const p = t * 2 * Math.PI / 1.1;
+    for (const [s, k] of [['left', 1], ['right', -1]]) {
+      const a = S(p) * k;
+      R(s + 'UpperLeg', -a * .45); R(s + 'LowerLeg', pos(-C(p) * k) * .75 + .05); R(s + 'Foot', -pos(-C(p) * k) * .25);
+      R(s + 'UpperArm', a * .35, 0, (s === 'left' ? -1 : 1) * armDrop()); R(s + 'LowerArm', 0, 0, (s === 'left' ? -1 : 1) * (.12 + pos(a) * .25));
+    }
+    nb('hips').position.y += Math.abs(S(p)) * .012 - .012; R('hips', 0, S(p) * .08); R('spine', .04, -S(p) * .1); R('head', 0, S(p) * .04);
+  },
+  'Dans': t => {
+    const p = t * 2 * Math.PI / 1.0, a = S(p);
+    R('hips', 0, a * .15, a * .08); nb('hips').position.y -= pos(-C(p * 2)) * .02;
+    R('spine', 0, -a * .08, -a * .07); R('chest', 0, 0, -a * .05); R('head', 0, a * .1, a * .08);
+    R('leftUpperArm', -.2, 0, .15 + pos(a) * .7); R('leftLowerArm', 0, 0, .5 + pos(a) * .6);
+    R('rightUpperArm', -.2, 0, -.15 - pos(-a) * .7); R('rightLowerArm', 0, 0, -.5 - pos(-a) * .6);
+    R('leftUpperLeg', -.12 - pos(a) * .2); R('leftLowerLeg', .15 + pos(a) * .35); R('rightUpperLeg', -.12 - pos(-a) * .2); R('rightLowerLeg', .15 + pos(-a) * .35);
+    return { happy: 1 };
+  },
+  'A-poz': () => { R('leftUpperArm', 0, 0, -.7); R('rightUpperArm', 0, 0, .7); }
+};
+const armDrop = () => 1.22 - Math.max(0, V.hw - 1, V.th - 1) * .35; // wide hips / thighs → arms a little open
+function armsDown(t, only) {
+  for (const [s, k] of [['left', -1], ['right', 1]]) if (!only || only === s) { R(s + 'UpperArm', .08, 0, k * armDrop()); R(s + 'LowerArm', 0, 0, k * .12); }
+}
+let ANIM = ANIMS[q.get('anim')] ? q.get('anim') : 'Bekle';
+function pose(t) {
+  if (action) return {};
+  vrm.humanoid.resetNormalizedPose();
+  return ANIMS[ANIM](t) || {};
+}
+
+// --- ready-made animations: .vrma (VRM Animation) and Mixamo .fbx (retargeted like three-vrm's loadMixamoAnimation) ---
+// files in 3d-deneme/anim/ (read from the server's directory listing) or dropped on the page
+const ANIM_DIR = '../3d-deneme/anim/';
+const mixer = new THREE.AnimationMixer(vrm.scene); let action = null;
+const MIXAMO = { Hips: 'hips', Spine: 'spine', Spine1: 'chest', Spine2: 'upperChest', Neck: 'neck', Head: 'head' };
+for (const [s, S2] of [['Left', 'left'], ['Right', 'right']]) {
+  Object.assign(MIXAMO, { [s + 'Shoulder']: S2 + 'Shoulder', [s + 'Arm']: S2 + 'UpperArm', [s + 'ForeArm']: S2 + 'LowerArm', [s + 'Hand']: S2 + 'Hand',
+    [s + 'UpLeg']: S2 + 'UpperLeg', [s + 'Leg']: S2 + 'LowerLeg', [s + 'Foot']: S2 + 'Foot', [s + 'ToeBase']: S2 + 'Toes' });
+  for (const [m, v] of [['Thumb', 'Thumb'], ['Index', 'Index'], ['Middle', 'Middle'], ['Ring', 'Ring'], ['Pinky', 'Little']])
+    (m === 'Thumb' ? ['Metacarpal', 'Proximal', 'Distal'] : ['Proximal', 'Intermediate', 'Distal']).forEach((p, i) => { MIXAMO[`${s}Hand${m}${i + 1}`] = S2 + v + p; });
+}
+async function loadMixamo(url) {
+  const asset = await new FBXLoader().loadAsync(url);
+  const src = THREE.AnimationClip.findByName(asset.animations, 'mixamo.com') || asset.animations[0];
+  const pre = asset.getObjectByName('mixamorigHips') ? 'mixamorig' : '';
+  const tracks = [], restInv = new THREE.Quaternion(), parentRest = new THREE.Quaternion(), qa = new THREE.Quaternion(), v3 = new THREE.Vector3();
+  const motionHips = asset.getObjectByName(pre + 'Hips').position.y;
+  vrm.humanoid.resetNormalizedPose(); vrm.scene.updateMatrixWorld(true);
+  const hipsScale = Math.abs(nb('hips').getWorldPosition(v3).y - vrm.scene.getWorldPosition(new THREE.Vector3()).y) / vrm.scene.scale.y / motionHips;
+  for (const tr of src.tracks) {
+    const [rig, prop] = tr.name.split('.'), bn = MIXAMO[rig.replace(/^mixamorig/, '')], node = bn && nb(bn), rn = asset.getObjectByName(rig);
+    if (!node || !rn) continue;
+    rn.getWorldQuaternion(restInv).invert(); rn.parent.getWorldQuaternion(parentRest);
+    if (tr instanceof THREE.QuaternionKeyframeTrack) {
+      const v = tr.values.slice();
+      for (let i = 0; i < v.length; i += 4) { qa.fromArray(v, i).premultiply(parentRest).multiply(restInv); qa.toArray(v, i); }
+      tracks.push(new THREE.QuaternionKeyframeTrack(`${node.name}.${prop}`, tr.times, v));
+    } else if (tr instanceof THREE.VectorKeyframeTrack && bn === 'hips') {
+      tracks.push(new THREE.VectorKeyframeTrack(`${node.name}.${prop}`, tr.times, tr.values.map(x => x * hipsScale)));
+    }
+  }
+  return new THREE.AnimationClip(url.split('/').pop(), src.duration, tracks);
+}
+const clipCache = new Map();
+async function loadClip(url, name = url) {
+  if (clipCache.has(url)) return clipCache.get(url);
+  let clip;
+  if (/\.vrma$/i.test(name)) {
+    const l = new GLTFLoader(); l.register(p => new VRMAnimationLoaderPlugin(p));
+    const g = await l.loadAsync(url); clip = createVRMAnimationClip(g.userData.vrmAnimations[0], vrm);
+  } else clip = await loadMixamo(url);
+  clipCache.set(url, clip); return clip;
+}
+async function playFile(url, name) {
+  const clip = await loadClip(url, name);
+  mixer.stopAllAction(); vrm.humanoid.resetNormalizedPose();
+  action = mixer.clipAction(clip);
+  const once = /Transition|\bTo (Sit|Stand|Lay|Kneel)|\bStand(ing)? To\b|\bSit(ting)? To\b/i.test(name || url); // transitions play once and hold the last pose
+  action.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat); action.clampWhenFinished = once;
+  action.reset().play(); vrm.springBoneManager?.reset();
+}
+function stopFile() { mixer.stopAllAction(); action = null; }
+async function listAnimFiles() {
+  try { const h = await (await fetch(ANIM_DIR)).text(); return [...new Set([...h.matchAll(/href="([^"?#/]+\.(?:vrma|fbx))"/gi)].map(m => decodeURIComponent(m[1])))]; }
+  catch { return []; }
+}
+const yaw = +q.get('yaw') || 0; vrm.scene.rotation.y = yaw * Math.PI / 180;
+const clock = new THREE.Clock(); let nextBlink = 2, t = 0;
+function frame(fixed) {
+  const dt = typeof fixed === 'number' ? fixed : Math.min(clock.getDelta(), .05); t += dt;
+  const ax = pose(t);
+  if (action) mixer.update(dt);
+  const em = vrm.expressionManager, pick = $('ex')?.value;
+  if (em) {
+    for (const k of ['happy', 'relaxed', 'angry', 'sad', 'surprised']) em.setValue(k, pick ? (k === pick ? 1 : 0) : Math.max(EXP[k] || 0, ax[k] || 0));
+    const b = t > nextBlink ? Math.max(0, 1 - Math.abs(t - nextBlink - .08) / .08) : 0; if (t > nextBlink + .2) nextBlink = t + 2 + Math.random() * 3;
+    em.setValue('blink', SHOT ? 0 : b);
+  }
+  vrm.update(dt);
+  for (const p of [PARTS.hair, PARTS.cloth]) if (p) syncPart(p, dt);
+  renderer.render(scene, camera);
+}
+styleMats();
+if (!SHOT) {
+  for (const n of Object.keys(ANIMS)) $('anim').add(new Option('Animasyon: ' + n, n));
+  const files = await listAnimFiles();
+  // "Kategori - Name.fbx" → that category; plain Mixamo names → guessed from keywords; the rest under "Dosyalar"
+  const CATS = ['Bekle', 'Yuru', 'Otur', 'Duygu', 'Poz', 'Dans'];
+  const guess = n => /\b(Danc\w*|Dance|Charleston|Twist|Shimmy)\b/i.test(n) ? 'Dans' : /\b(Sit\w*|Seated|Laying|Kneel\w*)\b/i.test(n) ? 'Otur'
+    : /\b(Walk\w*|Jogging|Running|Run)\b/i.test(n) ? 'Yuru' : /\b(Idle|Bored|Looking Around|Weight Shift)\b/i.test(n) ? 'Bekle'
+    : /\b(Hand On Hip|Texting|Jumping|Stretching|Pose)\b/i.test(n) ? 'Poz' : /\.fbx$/i.test(n) ? 'Duygu' : 'Dosyalar';
+  const groups = new Map([...CATS, 'Dosyalar'].map(c => [c, []]));
+  for (const f of files) {
+    const m = /^(\S+) - (.+)\.\w+$/.exec(f), g = m && CATS.includes(m[1]) ? m[1] : guess(f);
+    groups.get(g).push([m && CATS.includes(m[1]) ? m[2] : f.replace(/\.\w+$/, ''), f]);
+  }
+  for (const [g, list] of groups) {
+    if (!list.length) continue;
+    const og = document.createElement('optgroup'); og.label = '📁 ' + g;
+    list.sort((a, b) => a[0].localeCompare(b[0])).forEach(([n, f]) => og.append(new Option(n, 'file:' + f)));
+    $('anim').append(og);
+  }
+  $('anim').value = ANIM;
+  $('anim').onchange = async e => {
+    const v = e.target.value;
+    if (v.startsWith('file:')) { try { await playFile(ANIM_DIR + encodeURIComponent(v.slice(5)), v.slice(5)); } catch (err) { console.error(err); alert('Animasyon yuklenemedi: ' + err.message); } }
+    else { stopFile(); ANIM = v; vrm.springBoneManager?.reset(); }
+  };
+  // drop a .vrma / .fbx on the page
+  addEventListener('dragover', e => e.preventDefault());
+  addEventListener('drop', async e => {
+    e.preventDefault(); const f = [...e.dataTransfer.files].find(f => /\.(vrma|fbx)$/i.test(f.name)); if (!f) return;
+    const url = URL.createObjectURL(f), v = 'file:' + f.name;
+    try { await playFile(url, f.name); if (![...$('anim').options].some(o => o.value === v)) $('anim').add(new Option('📁 ' + f.name + ' (birakildi)', v)); $('anim').value = v; }
+    catch (err) { console.error(err); alert('Animasyon yuklenemedi: ' + err.message); }
+  });
+  $('style').value = STYLE; $('style').onchange = e => { STYLE = e.target.value; styleMats(); };
+  $('bones').checked = bones.visible; $('bones').onchange = e => { bones.visible = e.target.checked; };
+}
+if (q.get('anim')?.startsWith('file:')) {
+  await playFile(ANIM_DIR + encodeURIComponent(q.get('anim').slice(5)), q.get('anim').slice(5)).catch(e => console.error(e));
+  if (!SHOT) $('anim').value = q.get('anim');
+}
+await partsReady;
+if (SHOT) {
+  const at = +q.get('at') || 3; for (let i = 0; i < at * 30; i++) frame(1 / 30); document.title = 'ready'; // fixed steps: ?at= is real clip time
+  clock.getDelta();}
+renderer.setAnimationLoop(() => frame()); // setAnimationLoop passes a timestamp; frame(n) would take it as the step
+</script>
+</body></html>

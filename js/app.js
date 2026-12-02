@@ -690,6 +690,7 @@
       case 'esles': case 'tinder': case 'bumble': return renderMatch();
       case 'booble': return renderBooble();
       case 'doodle': return renderDoodle();
+      case 'saglik': return renderHealth(r.id);
       case 'dergi': return renderMag(r.id);
       case 'deephug': return renderDeepHug(r.id);
       case 'station': return renderStation(r.id, r.extra);
@@ -995,8 +996,10 @@
     else if (enx) sug.push(['🗓️', `${hh2(enx.h[0])} · ${enx.ic} ${enx.n}`, 'bugün şehirde', '#/sehir']);
     if (sug.length < 3 && cs.length) { const de = c3DayEvent(); if (de) sug.push(['🎲', `Günün olayı: ${de.title}`, String(de.desc || '').slice(0, 70), 'ev:' + de.id]); }
     if (sug.length < 3) { const x = questCtx(), q = QUESTS.find(q => !got[q.id] && q.need.every(n => got[n])); if (q) { const [a, b] = q.c(x); sug.push(['🗺️', `Görev: ${q.t}`, `${q.d} · ${Math.min(a, b)}/${b}`, q.go || '#/me/gorev']); } }
+    // 🧭 v1324 keşif: hiç uğramadığın bir site (gün boyu aynı)
+    if (sug.length < 3) { const un = c3Unseen(); if (un.length) { const x = un[c3H('un' + W.day) % un.length]; sug.push(['🧭', `Henüz uğramadın: ${siteName(x)}`, String(x.desc || '').slice(0, 70), x.href]); } }
     if (!sug.length) return '';
-    const tone = { '🎁': 'gd', '🎟️': 'gd', '🎉': 'pr', '🗓️': 'pr', '📖': 'bl', '📜': 'bl', '🗺️': 'gr', '🎲': 'or' };
+    const tone = { '🎁': 'gd', '🎟️': 'gd', '🎉': 'pr', '🗓️': 'pr', '📖': 'bl', '📜': 'bl', '🗺️': 'gr', '🎲': 'or', '🧭': 'gr' };
     return `<div class="hl-sec"><h3>💡 Şimdi ne yapsam?</h3></div><div class="c3-sugs">${sug.slice(0, 3).map(([ic, t, s, href]) => `<a class="c3-sug${tone[ic] ? ' t-' + tone[ic] : ''}" ${href.startsWith('ev:') ? `href="#/home" data-c3ev="${esc(href.slice(3))}"` : `href="${esc(href)}"`}><i>${ic}</i><span><b>${esc(t)}</b>${s ? `<small>${esc(s)}</small>` : ''}</span></a>`).join('')}</div>`;
   }
   // ☀️ Günün kızı (gündüz vitrini): büyük fotoğraf, havaya göre cümlesi, altında gecenin sloganı
@@ -1093,6 +1096,19 @@
         <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
         ${tc.length ? `<div class="sec-title">🔥 En sevdiğin olay türleri</div>${tc.map(([k, n], i) => { const c = catOf.get(k) || {}; return `<div class="me-hist"><span><b>${['🥇', '🥈', '🥉'][i]} ${esc(c.icon || '')} ${esc(c.label || k)}</b><small>${n} olay</small></span></div>`; }).join('')}` : ''}
         ${ty.length ? `<div class="sec-title">📍 En çok buluştuğunuz yerler</div>${ty.map(([k, n], i) => `<div class="me-hist"><span><b>${['🥇', '🥈', '🥉'][i]} ${esc(k)}</b><small>${n} olay</small></span></div>`).join('')}` : ''}
+      </div>`;
+  }
+  // 🧭 v1324 keşif: siteler rota önekine göre sayılır (meHist().sites, histPush); hiç açılmayanlar önerilere ve Ben → Özet'e
+  const siteName = x => String(x.logo || x.k || '').replace(/<[^>]+>/g, '');
+  const c3Unseen = () => { const s = meHist().sites; return netSites().filter(x => !s[x.href.split('/')[1]]); };
+  function c3ExploreCard() {
+    const s = meHist().sites, all = netSites(), key = x => x.href.split('/')[1], un = c3Unseen();
+    const top = all.filter(x => s[key(x)]).sort((a, b) => s[key(b)] - s[key(a)]).slice(0, 5), pct = all.length ? Math.round((all.length - un.length) / all.length * 100) : 0;
+    return `<div class="card" style="margin-top:12px">
+        <div class="sec-title" style="margin-top:0">🧭 Keşif <small>· ${all.length - un.length}/${all.length} site</small></div>
+        <div style="height:8px;border-radius:4px;background:color-mix(in srgb,var(--pink, #ff4d8d) 15%,transparent)"><div style="width:${pct}%;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--pink, #ff4d8d),var(--purple, #7b1fa2))"></div></div>
+        ${un.length ? `<div class="sec-title">🔍 Henüz uğramadıkların</div><div style="display:flex;flex-wrap:wrap;gap:6px">${un.map(x => `<a class="chip" href="${esc(x.href)}" title="${esc(x.desc || '')}">${x.ic} ${esc(siteName(x))}</a>`).join('')}</div>` : '<p class="about">🏆 Bütün siteleri gezdin.</p>'}
+        ${top.length ? `<div class="sec-title">⭐ En çok gezdiklerin</div>${top.map((x, i) => `<a class="me-hist" href="${esc(x.href)}"><span><b>${['🥇', '🥈', '🥉', '4.', '5.'][i]} ${x.ic} ${esc(siteName(x))}</b><small>${s[key(x)]} kez</small></span></a>`).join('')}` : ''}
       </div>`;
   }
   // 📕 Benim hikâyem (Carmen 3.0 Kitabı): her karakterle ilk tanışma, süre, ilkler, en çok yaşananlar, yerler; 🖨️ yazdırılabilir
@@ -1460,6 +1476,25 @@
   // 📰 Lia'nın haberleri (en yeni üstte); href → ilgili kitap bölümü / sayfa
   // [simge, başlık, özet, bağlantı, (detay bölümleri [[ara başlık, metin]…]), (kategori)] · ilk haber manşet olur
   const HOME_NEWS = [
+    ['🏆', 'Rekabet kişiden kişiye: CarmenChoise unutmuyor', 'Kızlar artık kime rakip olduklarını biliyor. CarmenChoise\'da elenen kız kazananı unutmuyor, ailede anne ile kızı, teyze ile yeğen de kardeşler gibi yarışıyor. Turnuvaya kör mod, tema, kapalı kart, teklif reddi, eşleşme ağacı ve aile turnuvası geldi.', '#/choise', [
+      ['🏆 Rekabet', 'Her kızın her rakibine ayrı 0–5 sayacı var: Kıvılcım, Laf sokma, Yarış, Kapışma, Savaş. 7 gün sessiz kalırsa soğur.'],
+      ['🌳 Aile', 'Anne, kızı, kardeş, teyze, yeğen: hepsi olanı öğrenince rekabete girer. "Ondan daha iyi miyim?" sorusuna cevabın söylenti olarak akrabasına ulaşabilir. Aile yemeğinde kimin yanına oturduğun da sayılır.'],
+      ['👑 Choise', '🙈 Kör mod, 🎯 tema filtresi, 🎁 kapalı kart, ✕ teklif reddi, 🃏 joker, ⚔️ rövanş, 🌳 aile turnuvası, 🥈 finalist teselli teklifi, 🌳 eşleşme ağacı.'],
+      ['📒 Söz defteri', 'Şampiyonun sözleri ona yazılır, sohbette sözünü hatırlatır. Geçmiş ve şampiyonluklar giriş ekranında.'],
+      ['📚 Kitap', 'Grup Kitabı → 🌳 Aile bağları ve İnternet Kitabı → 👑 CarmenChoise güncellendi.']], 'Yeni özellik', [
+      'Turnuvada onu eledin; ertesi gün sohbetine kırgın bir mesaj düşüyor: "Duydum, o kazanmış."',
+      'Bir sonraki turnuvada ilk maçta yine karşılaşıyorlar; bu sefer bir teklif fazlasıyla geliyor.',
+      'Aile yemeğinde yanına oturduğun kız gülümsüyor, kız kardeşi tabağını sertçe bırakıyor.']],
+    ['🔢', 'Sohbet artık sayıyor', 'İçine kaç kez boşaldığın, hâlâ içinde olup olmadığın, ne kadar sıkı sarıldığınız, onun seni kaç kez sıktığı ve hangi vuruş tekniğini kullandığın artık sayılıyor. Durum kartında küçük bir çipte görünüyor (🍑🫙 1 yük · 🫂 sıkı) ve bazı olaylar ancak sayaç dolunca açılıyor.', '#/kitap/olay/90', [
+      ['🫙 Dolu dolu', 'Kondomsuz her içine bitiş 🍑 önünü ya da 🍩 arkasını bir yük doldurur. Top It Up ve Brim Full ancak dolu iken; Slow Pour, Anal Pour ve sonrası olayları boşaltır.'],
+      ['🫠 İçinde kal', 'Boşaldıktan sonra içinde kalırsan cılızlaşma olayları açılır; yeni bir pozisyon bu hâli bitirir.'],
+      ['🫂 Sarılma ve 🫦 Sıkma', 'Her sarılma bir kademe sıkılaştırır, Hug Tighter Finish ancak kilitte. Her sıkma sayılır; sıkarken bitişler ancak en az bir sıkmadan sonra. Training Session Kegel\'ini artırır.'],
+      ['🎚️ Teknik', 'Pulse Only, Full Length Strokes, Stop And Count, Edge And Hold, Grind Not Thrust tekniği seçer; Pulse Finish gibi tekniğe özel bitişler sadece o teknikten sonra.'],
+      ['💧 Islaklık düzeldi', 'Plaj olaylarının ıslatması artık olay seçiciden ve kısayollardan seçince de işliyor (önceden sadece sahnelerde).'],
+      ['📚 Kitap', 'Olay Kitabı\'nda yeni bölüm: 🔢 Durum sayaçları. Hangi olayın neyi artırdığı, neyi şart koştuğu ve neyi sıfırladığı canlı tabloda.']], 'Yeni özellik', [
+      'İlk kez içine boşalıyorsun; "bir" diye sayıyor, gülümseyerek saymaya devam edeceğini söylüyor.',
+      'Durum kartında küçük bir 🍑🫙 beliriyor. Bir kez daha, sonra bir kez daha; artık ağzına kadar dolu.',
+      'Sarılmanız sıkılaştıkça 🫂 kilitleniyor; bırakmadan, nefes nefese birlikte geliyorsunuz.']],
     ['🌐', 'Her sitenin kendi kıyafeti', 'Sitelerin kızları artık sitesine özel kombinlerle geliyor: Gasino\'da krupiye yeleği ve altın VIP bunny, Klinik\'te lateks hemşire ve önü açık önlük, School\'da yurt tişörtü ve mezuniyet cüppesi, Massage\'da spa havlusu, Secret\'ta komşu sabahlığı, Fans\'ta yayın seti, Jobs\'ta avukat ceketi.', '#/figur', [
       ['🎰 Gasino ve 🩺 Klinik', 'Krupiye, VIP Bunny, Kokteyl garsonu, Jackpot; lateks hemşire, önü açık doktor önlüğü, pembe scrubs. Hasta önlüğü de hazır kombinlerde.'],
       ['🎓 School ve 💆 Massage', 'Ders asistanı, Amigo, Yurt gecesi, Mezuniyet; spa havlusu, saten kimono, bambu bikini.'],
@@ -2713,6 +2748,67 @@
   const HOME_PITCH_BG = ['#4a0d2a, #c2185b', '#1a1033, #6a1b9a', '#3a0a00, #e64a19', '#062a3a, #00838f', '#2b0614, #ad1457'];
   // 🪧 vitrindeki ilan etiketleri
   const HOME_VT_TAG = ['🆕 Yeni', '⏱️ Son 2 saat', '🔥 Popüler', '💦 Müsait'];
+  // 🧭 Keşfet: ana sayfada az görünen sitelerin etkileşimli reklamları; en az ziyaret edilen site öne çıkar (meHist().sites)
+  // { logo, kick, t, g: renkler, href, cta, m: 'pick' [etiket, href, cevap] | 'spin' sm: semboller, n: makara, res(r) | 'peek' x: gizli metin }
+  const HOME_DISC = [
+    { logo: '🎰 Carmen<i>Gasino</i>', kick: '🎰 Tek tur bedava', t: 'Kolu çek, Bunny Girl masana gelsin', g: '#2a1a00, #b8860b', href: '#/gasino', cta: 'Salona gir', m: 'spin', n: 3, sm: ['🐰', '🍒', '💋', '🍸', '👑'],
+      res: r => r[0] === r[1] && r[1] === r[2] ? '🎉 JACKPOT! VIP süit seni bekliyor' : new Set(r).size === 2 ? '😉 Neredeyse! Bunny Girl göz kırptı' : '🃏 Şans masada, içeride bir tur daha var' },
+    { logo: '🏨 Carmen<i>Stay</i>', kick: '🗝️ Bu geceye oda', t: 'Hangi odada uyanmak istersin?', g: '#0f1620, #8a6d1d', href: '#/otel', cta: 'Rezervasyon yap', m: 'pick',
+      o: [['🛁 Jakuzili süit', '#/otel', 'Köpükler hazır, şampanya buzda'], ['🌃 Balkonlu oda', '#/otel', 'Şehir ışıkları ve perdesiz bir gece'], ['🥂 VIP loca', '#/otel', 'Kapıda isim listesi, içeride sen']] },
+    { logo: '🩺 Carmen<i>Klinik</i>', kick: '📅 Boş randevular', t: 'Doktor seni hangi saatte görsün?', g: '#05131c, #0277bd', href: '#/klinik', cta: 'Randevuyu onayla', m: 'pick',
+      o: [['🌅 09:30 Kontrol', '#/klinik/x-form', 'Sabah ilk hasta sensin, bekleme yok'], ['🩻 14:00 Check-up', '#/klinik/x-bolum', 'Tam check-up: baştan ayağa muayene'], ['🌙 21:00 Mesai sonrası', '#/klinik', 'Klinik kapandı, ışıklar sadece senin için açık']] },
+    { logo: '🛍️ Carmen<i>Shop</i>', kick: '📦 Sürpriz paket', t: 'Kutunun içinde ne var?', g: '#06171a, #00897b', href: '#/shop', cta: 'Mağazaya git', m: 'peek',
+      x: ['🎀 Dantel takım: kargo gelince o açacak', '🐰 Tavşan kostümü: kulaklar dahil', '📳 Uzaktan kumandalı sürpriz: kumanda sende'] },
+    { logo: '📖 Carmen<i>Mag</i>', kick: '📖 Yeni sayı bayide', t: 'Kapağın köşesini çevir', g: '#140609, #8d6e3f', href: '#/dergi', cta: 'Dergiyi aç', m: 'peek',
+      x: ['📸 Kapak kızının 12 sayfalık özel seti', '🗣️ Röportaj: "İlk gecemi anlatıyorum"', '🔥 Bu ayın pozisyon rehberi içeride'] },
+    { logo: '✨ Carmen<i>Impact</i>', kick: '🌠 Tek dilek', t: 'Dilek tut, kim gelecek?', g: '#0d1424, #3949ab', href: '#/impact/x-dilek', cta: 'Dileğine git', m: 'spin', n: 1, sm: ['🎲 Yelan', '⚔️ Clorinde', '🔥 Mavuika', '☁️ Xianyun'],
+      res: r => `🌟 ${r[0]} dileğine cevap verdi` },
+    { logo: '🍿 Carmen<i>Flix</i>', kick: '🎬 Bu gece film gecesi', t: 'Hangi türden başlayalım?', g: '#000000, #b20710', href: '#/flix', cta: 'Filmlere bak', m: 'pick',
+      o: [['👩‍❤️‍👩 Lezbiyen', '#/flix', 'İki kız, bir ev, uzun bir gece'], ['🐍 Aldatma', '#/flix', 'Kocası maçta, telefon sessizde'], ['👯 Grup', '#/flix', 'Parti bitti, misafirler gitmedi']] },
+    { logo: '🎮 Carmen<i>Station</i>', kick: '🎮 Ücretsiz demo', t: 'Hangi oyunu deneyelim?', g: '#171a21, #2a475e', href: '#/station', cta: 'Mağazaya bak', m: 'pick',
+      o: [['💆 Spa Tycoon', '#/station/spa/oyna', 'Kendi spa salonunu kur, masözleri sen seç'], ['🫦 Fans Ajansı', '#/station/ajans/oyna', 'Üreticileri yönet, aboneleri topla'], ['🌱 Meisove Bahçesi', '#/station/bahce/oyna', 'Meyve kızlarını yetiştir, barı işlet']] },
+    { logo: '💝 Carmen<i>Amor</i>', kick: '🎁 Hediye seç', t: 'Ona ne gönderirsin?', g: '#1a0710, #c2185b', href: '#/amor', cta: 'Kalbini kazan', m: 'pick',
+      o: [['🌹 Tek gül', '#/amor', 'Gülümsedi, teşekkür mesajı yazıyor'], ['🍫 Çikolata', '#/amor', '"Tatlı seviyorum, sen de dahil"'], ['💎 Kolye', '#/amor', 'Boynuna taktı, fotoğrafını atacak']] },
+    { logo: '🍓 Meisove<i>.com</i>', kick: '🍹 Aroma çarkı', t: 'Bu gece hangi tat?', g: '#2a0d14, #e65100', href: '#/meisove', cta: 'Tadına bak', m: 'spin', n: 1,
+      sm: ['🍋 Limon', '🍓 Çilek', '🍊 Portakal', '🍷 Şarap', '🍸 Vodka', '🍯 Bal', '🌵 Tekila', '🍾 Şampanya', '🥛 Süt'], res: r => `${r[0]} kız seni bekliyor` },
+    { logo: '🫂 Deep<i>Hugging</i>', kick: '🫂 Bugünün kalıbı', t: 'Mesajlarına sıcaklık kat', g: '#140b16, #c2185b', href: '#/deephug', cta: 'Atölyeye gir', m: 'peek',
+      x: ['"Sımsıkı sarıldım, kalbinin atışını sayıyorum"', '"Kollarım belinde kilitli, bırakmıyorum"', '"Nefesin boynumda, hiç kıpırdama"'] },
+    { logo: '🎭 Confess<i>ly</i>', kick: '🤫 İsimsiz itiraf', t: 'Bugünün itirafını oku', g: '#12071a, #7b1fa2', href: '#/itiraf', cta: 'Devamını oku', m: 'peek',
+      x: ['"Kocam maç izlerken ben üst kattaydım…"', '"Düğünden önceki gece, otelin asansöründe…"', '"Balayında spa\'da masöz…"'] },
+    { logo: '👑 Carmen<i>Choise</i>', kick: '👑 Turnuva', t: 'Kaç kızla başlayalım?', g: '#1a1006, #e65100', href: '#/choise', cta: 'Turnuvaya başla', m: 'pick',
+      o: [['4 kız', '#/choise', 'Hızlı tur: iki maçta final'], ['8 kız', '#/choise', 'Klasik turnuva, teklifler yağacak'], ['16 kız', '#/choise', 'Uzun gece: herkes seni ikna etmek istiyor']] },
+    { logo: '✨ Carmen<i>Creative</i>', kick: '🎲 Fikir zarı', t: 'Bu gece nerede?', g: '#1a0d00, #ef6c00', href: '#/creative', cta: 'Fikri geliştir', m: 'spin', n: 1,
+      sm: ['🛁 Küvette', '🪑 Sandalyede', '🌙 Balkonda', '🛗 Asansörde', '🍳 Mutfakta', '🚗 Arabada'], res: r => `${r[0]}: yeni bir pozisyon fikri hazır` },
+    { logo: '📗 Carmen<i>Sağlık</i>', kick: '🎓 Biliyor muydun?', t: 'Kısa bir sağlık bilgisi', g: '#061a17, #00796b', href: '#/saglik', cta: 'Daha fazla öğren', m: 'peek',
+      x: ['Kondom, enfeksiyonlara karşı da koruyan tek yaygın yöntemdir', 'Acil kontrasepsiyon ne kadar erken alınırsa o kadar etkilidir', 'Klamidya çoğu zaman hiç belirti vermez', 'Rıza her an geri alınabilir'] }
+  ];
+  const HOME_DISC_CSS = `<style>
+    .hl-dx{position:relative;margin:14px 0;padding:14px;border-radius:12px;color:#fff;background:var(--dg);overflow:hidden}
+    .hl-dx>small{opacity:.85;font-size:12px}.hl-dx>small em{font-style:normal;margin-left:6px;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.18);font-size:11px}
+    .hl-dx h4{margin:4px 0 2px;font-size:18px;line-height:1.25}.hl-dx>b{display:block;font-size:13px;opacity:.8;font-weight:500}
+    .hl-dx-ops{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+    .hl-dx button{font:inherit;font-size:13px;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 12px;cursor:pointer}
+    .hl-dx button:hover,.hl-dx button.on{background:rgba(255,255,255,.3)}
+    .hl-dx-reel{display:flex;gap:8px;margin:10px 0 4px}.hl-dx-reel span{min-width:48px;padding:8px 10px;text-align:center;font-size:20px;border-radius:10px;background:rgba(0,0,0,.35);white-space:nowrap}
+    .hl-dx-reel.one span{font-size:16px}.hl-dx.spin .hl-dx-reel span{animation:hlDxB .12s infinite alternate}
+    @keyframes hlDxB{to{transform:translateY(-3px)}}
+    .hl-dx-out{min-height:1.3em;margin:6px 0 0;font-size:14px}
+    .hl-dx-peek{margin:10px 0 4px;padding:12px;border-radius:10px;border:1px dashed rgba(255,255,255,.45);background:rgba(0,0,0,.3);cursor:pointer;text-align:center}
+    .hl-dx-peek i{font-style:normal;filter:blur(6px);transition:filter .4s}.hl-dx-peek.on i{filter:none}
+    .hl-dx-cta{display:inline-block;margin-top:8px;padding:7px 14px;border-radius:999px;background:#fff;color:#111;font-weight:600;font-size:13px;text-decoration:none;opacity:.55;transition:opacity .3s}
+    .hl-dx.done .hl-dx-cta{opacity:1}
+  </style>`;
+  function dxPlay(el) {
+    const d = HOME_DISC[+el.dataset.dx], card = el.closest('.hl-dx'); if (!d || !card) return;
+    const out = card.querySelector('.hl-dx-out'), cta = card.querySelector('.hl-dx-cta');
+    if (d.m === 'pick') { const o = d.o[+el.dataset.dxo]; if (!o) return; card.querySelectorAll('[data-dxo]').forEach(b => b.classList.toggle('on', b === el)); out.textContent = o[2]; cta.href = o[1]; card.classList.add('done'); return; }
+    if (d.m === 'peek') { el.classList.add('on'); card.classList.add('done'); return; }
+    if (card.classList.contains('spin')) return;
+    const reels = [...card.querySelectorAll('.hl-dx-reel span')], roll = () => reels.map(() => d.sm[Math.floor(Math.random() * d.sm.length)]);
+    card.classList.add('spin'); out.textContent = '';
+    const t = setInterval(() => roll().forEach((s, k) => { reels[k].textContent = s; }), 80);
+    setTimeout(() => { clearInterval(t); const r = roll(); r.forEach((s, k) => { reels[k].textContent = s; }); card.classList.remove('spin'); out.textContent = d.res(r); card.classList.add('done'); }, 1100);
+  }
   function renderHome() {
     const sites = netSites(), all = cmAll();
     // 🖼️ ilan fotoğrafı; albümü varsa data-alb ile fade döngüsüne girer
@@ -2792,6 +2888,15 @@
     // 🎥 yayındaki kızlar iki blokta bir akışın arasında (oturum boyunca aynı sıra): tür, evre, hedef, dönen "şu an" satırı
     if (!ui.homeLv || ui.homeLv.some(id => !online.some(c => c.id === id))) ui.homeLv = sample(online, online.length).map(c => c.id);
     const lvAd = j => { const id = ui.homeLv[j % (ui.homeLv.length || 1)], c = id && online.find(x => x.id === id); return c ? lvHomeCard(c, hPic(c), k1) : ''; };
+    // 🧭 Keşfet: az ziyaret edilen siteler önce (oturum boyunca aynı sıra)
+    if (!ui.homeDx || ui.homeDx.length !== HOME_DISC.length) { const sv = meHist().sites, rk = d => sv[d.href.split('/')[1]] || 0;
+      ui.homeDx = sample(HOME_DISC.map((_, i) => i), HOME_DISC.length).sort((a, b) => rk(HOME_DISC[a]) - rk(HOME_DISC[b])); }
+    const dxAd = j => { const i = ui.homeDx[j % HOME_DISC.length], d = HOME_DISC[i];
+      const body = d.m === 'pick' ? `<div class="hl-dx-ops">${d.o.map((o, k) => `<button type="button" data-dx="${i}" data-dxo="${k}">${esc(o[0])}</button>`).join('')}</div>`
+        : d.m === 'spin' ? `<div class="hl-dx-reel${d.n === 1 ? ' one' : ''}">${Array.from({ length: d.n }, (_, k) => `<span>${esc(d.n === 1 ? '❔' : d.sm[k % d.sm.length])}</span>`).join('')}</div><button type="button" data-dx="${i}">🎲 Çevir</button>`
+        : `<div class="hl-dx-peek" data-dx="${i}" role="button" tabindex="0"><i>${esc(sample(d.x, 1)[0])}</i><small style="display:block;margin-top:6px;opacity:.75">👆 Görmek için dokun</small></div>`;
+      return `<div class="hl-dx" style="--dg:linear-gradient(135deg, ${d.g})"><small>${d.logo}<em>🧭 Keşfet</em></small><h4>${esc(d.t)}</h4><b>${esc(d.kick)}</b>
+        ${body}<p class="hl-dx-out"></p><a class="hl-dx-cta" href="${d.href}">${esc(d.cta)} ›</a></div>`; };
     for (let b = 0; ; b++) {
       const k = ORDER[b % ORDER.length], items = POOLS[k].slice(at[k], at[k] + 4);
       if (b >= ORDER.length * 8) break;
@@ -2806,6 +2911,7 @@
       // 📢 iki blokta bir sponsorlu kız kartı (vitrin ve VIP sonrası 0–2'yi kullanır)
       if (shown % 2) blocks.push(spAd(3 + (shown >> 1)));
       else blocks.push(lvAd(shown >> 1));
+      if (shown % 2 === 0) blocks.push(dxAd(shown >> 1));
       shown++;
     }
     // 🔥 haberlerin altında: erotik slogan + 4 karakter kartı (Carmen.com ve Gothic.com karışık; oturum boyunca aynı, 🎲 karıştırır), kartta onun ağzından slogan
@@ -2891,7 +2997,7 @@
           <span><a class="icon-btn hl-dice" href="#/ara" aria-label="Arama" title="Arama">🔎</a><button type="button" class="icon-btn hl-dice" id="hlEdit" aria-label="Ana sayfayı düzenle" title="Ana sayfayı düzenle">⚙️</button>${new Date().getMonth() === 9 ? '<a class="icon-btn hl-dice" href="#/halloween" aria-label="Halloween" title="Halloween">🎃</a>' : ''}</span>
         </div>
         <div class="hl-tick" aria-label="Sloganlar"><div class="hl-tick-in">${[0, 1].map(r => HOME_TICKER.map(([t, h]) => `<a href="${h}"${r ? ' aria-hidden="true" tabindex="-1"' : ''}>${esc(t)}</a>`).join('<i>✦</i>')).join('<i>✦</i>')}<i>✦</i></div></div>
-        ${C3_HOME_CSS}
+        ${C3_HOME_CSS}${HOME_DISC_CSS}
         ${(C3_ORDER[c3Part()] || C3_ORDER.gun).map(k => HB[k] ? HB[k]() : '').join('')}
         ${hot.length && hs('hot') ? `<div class="hl-sec"><h3>${esc(HOME_SLOGAN[ui.homeSlogan % HOME_SLOGAN.length])}</h3><a href="#/carmen">Tümü ›</a></div>
         <div class="hl-cm-grid">${hot.map(hotCard).join('')}</div>` : ''}
@@ -2905,7 +3011,8 @@
     const mb = $('#hlMore');
     if (mb) mb.onclick = () => { const y = window.scrollY; ui.homeMore = more + 1; ui.homeKeep = true; renderHome(); window.scrollTo(0, y); };
     $('#hlEdit').onclick = homeEditSheet;
-    view.onclick = e => { const b = e.target.closest('[data-c3ev]'); if (!b) return; e.preventDefault(); const ev = allEvents().find(x => x.id === b.dataset.c3ev); if (ev) evWin(ev); };
+    view.onclick = e => { const dx = e.target.closest('[data-dx]'); if (dx) return dxPlay(dx);
+      const b = e.target.closest('[data-c3ev]'); if (!b) return; e.preventDefault(); const ev = allEvents().find(x => x.id === b.dataset.c3ev); if (ev) evWin(ev); };
     const c3x = view.querySelector('[data-c3x]');
     if (c3x) c3x.onclick = () => { try { localStorage.setItem('amor-stories:c3seen', '1'); } catch (e) {} c3x.parentElement.remove(); };
     // 🖼️ ekrandaki ilan fotoğrafları albümleri arasında fade ile değişir (her turda 2 kart)
@@ -5185,6 +5292,120 @@
     view.querySelectorAll('[data-ddp]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); ui.ddPrev = b.dataset.ddp; renderDoodle(); window.scrollTo(0, 0); });
     if ($('#ddReset')) $('#ddReset').onclick = () => { ui.ddPrev = null; renderDoodle(); };
   }
+  /* 📗 CarmenSağlık (#/saglik): tamamen eğitim amaçlı cinsel sağlık sitesi (js/data/health.js Stories.HEALTH). Erotik içerik / karakter / reklam yok.
+   * #/saglik konular · #/saglik/<konu> · #/saglik/quiz doğru-yanlış · #/saglik/yardim nereye başvurulur.
+   * korunma: yöntem tablosu + 🎈 kondom adımlarını sırala (ui.hsCs) · dongu: 🌙 döngü hesaplayıcı (ui.hsLen / ui.hsDay) · quiz cevapları ui.hsQ */
+  const HS = () => Stories.HEALTH || { topics: [], methods: [], steps: [], quiz: [], help: [] };
+  const HS_CSS = `<style>
+    .ws-saglik { --hs: #00897b; }
+    .hs-note { margin: 12px 0; padding: 12px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--hs); font-size: 13.5px; }
+    .hs-note b { display: block; margin-bottom: 4px; }
+    .hs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 8px; }
+    .hs-card { display: block; padding: 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); color: inherit; text-decoration: none; }
+    .hs-card span { font-size: 26px; } .hs-card b { display: block; margin: 6px 0 4px; } .hs-card small { color: var(--muted); font-size: 12.5px; }
+    .hs-card:hover { border-color: var(--hs); }
+    .hs-top h2 { margin: 12px 0 4px; } .hs-top p { margin: 0 0 8px; color: var(--muted); }
+    .hs-part { margin: 14px 0; padding: 12px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+    .hs-part h3 { margin: 0 0 8px; font-size: 15px; color: var(--hs); } .hs-part p { margin: 6px 0; line-height: 1.55; } .hs-part ul { margin: 6px 0; padding-left: 20px; } .hs-part li { margin: 5px 0; line-height: 1.5; }
+    .hs-tbl { width: 100%; border-collapse: collapse; font-size: 13px; } .hs-tbl th, .hs-tbl td { padding: 7px 6px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+    .hs-tbl th { font-size: 11.5px; color: var(--muted); border-top: 0; } .hs-tbl td small { display: block; color: var(--muted); font-size: 11.5px; }
+    .hs-scroll { overflow-x: auto; }
+    .hs-steps { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .hs-steps button, .hs-qa button { font: inherit; font-size: 13px; text-align: left; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg, transparent); color: inherit; cursor: pointer; }
+    .hs-steps button.bad { animation: hsBad .35s; border-color: #e53935; } @keyframes hsBad { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+    .hs-ok { margin: 8px 0 0; padding-left: 22px; } .hs-ok li { color: var(--hs); }
+    .hs-q { margin: 10px 0; padding: 12px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+    .hs-q > b { display: block; margin-bottom: 8px; } .hs-qa { display: flex; gap: 8px; } .hs-qa button.on { border-color: var(--hs); }
+    .hs-q p { margin: 8px 0 0; font-size: 13.5px; } .hs-q.ok { border-color: #43a047; } .hs-q.no { border-color: #e53935; }
+    .hs-cyc { display: grid; grid-template-columns: repeat(auto-fill, minmax(26px, 1fr)); gap: 3px; margin: 10px 0; }
+    .hs-cyc i { font-style: normal; font-size: 11px; text-align: center; padding: 5px 0; border-radius: 6px; background: var(--line); }
+    .hs-cyc i.m { background: #e57373; color: #fff; } .hs-cyc i.f { background: #81c784; color: #111; } .hs-cyc i.o { background: #2e7d32; color: #fff; } .hs-cyc i.now { outline: 2px solid var(--hs); outline-offset: 1px; }
+    .hs-leg { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--muted); }
+    .hs-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 13.5px; } .hs-row input { flex: 1; }
+    .hs-help { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); } .hs-help:first-of-type { border-top: 0; }
+    .hs-help span { font-size: 24px; } .hs-help small { display: block; color: var(--muted); }
+    .hs-pn { display: flex; justify-content: space-between; gap: 8px; margin: 14px 0; }
+    .hs-foot { margin: 18px 0 8px; font-size: 12px; color: var(--muted); text-align: center; }
+  </style>`;
+  function hsCycOut() {
+    const len = ui.hsLen || 28, day = Math.min(ui.hsDay || 1, len), ov = len - 14;
+    const kind = d => d <= 5 ? 'm' : d === ov ? 'o' : d >= ov - 5 && d < ov ? 'f' : '';
+    const ph = day <= 5 ? 'Adet dönemi' : day < ov - 5 ? 'Foliküler evre' : day < ov ? 'Verimli dönem' : day === ov ? 'Tahmini yumurtlama günü' : 'Luteal evre';
+    return `<div class="hs-cyc">${Array.from({ length: len }, (_, i) => `<i class="${kind(i + 1)}${i + 1 === day ? ' now' : ''}">${i + 1}</i>`).join('')}</div><p><b>${ph}</b></p>`;
+  }
+  function hsCycle() {
+    const len = ui.hsLen || 28, day = Math.min(ui.hsDay || 1, len);
+    return `<div class="hs-part"><h3>🧮 Döngü hesaplayıcı</h3>
+      <label class="hs-row">Döngü uzunluğu <input type="range" min="21" max="35" value="${len}" data-hsl> <b id="hsLenV">${len}</b></label>
+      <label class="hs-row">Bugün döngünün <input type="range" min="1" max="${len}" value="${day}" data-hsd> <b id="hsDayV">${day}</b></label>
+      <div id="hsCyc">${hsCycOut()}</div>
+      <div class="hs-leg"><span>🟥 Adet</span><span>🟩 Verimli</span><span>🌿 Yumurtlama</span></div>
+      <p>Bu bir tahmindir. Döngüler aydan aya değişebilir; bu hesaplayıcı korunma yöntemi olarak kullanılamaz.</p></div>`;
+  }
+  function hsSteps() {
+    const st = HS().steps, n = ui.hsCs || 0;
+    if (!ui.hsCsOrd || ui.hsCsOrd.length !== st.length) ui.hsCsOrd = sample(st.map((_, i) => i), st.length);
+    return `<div class="hs-part" id="hsSt"><h3>🎈 Kondom nasıl takılır? Adımları sırala</h3>
+      <p>${n >= st.length ? '✅ Tamamdır! Bütün adımları doğru sıraladın.' : 'Sıradaki adımı seç.'}</p>
+      ${n ? `<ol class="hs-ok">${st.slice(0, n).map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
+      <div class="hs-steps">${ui.hsCsOrd.filter(i => i >= n).map(i => `<button type="button" data-hcs="${i}">${esc(st[i])}</button>`).join('')}</div>
+      ${n ? '<button type="button" class="btn ghost sm" data-hcs="r">↺ Baştan</button>' : ''}</div>`;
+  }
+  function renderHealth(id) {
+    const H = HS(), tp = H.topics.find(t => t.id === id), q = ui.hsQ || (ui.hsQ = {});
+    const part = p => `<div class="hs-part"><h3>${esc(p.h)}</h3>${(p.p || []).map(x => `<p>${esc(x)}</p>`).join('')}${p.li ? `<ul>${p.li.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>`;
+    const meth = () => `<div class="hs-part"><h3>📊 Yöntemleri karşılaştır</h3><div class="hs-scroll"><table class="hs-tbl"><tr><th>Yöntem</th><th>Doğru kullanım</th><th>Tipik kullanım</th><th>Enfeksiyon</th></tr>
+      ${H.methods.map(m => `<tr><td>${m[0]} ${esc(m[1])}<small>${esc(m[5])}</small></td><td>${esc(m[2])}</td><td>${esc(m[3])}</td><td>${m[4] ? '✅ Korur' : '❌ Korumaz'}</td></tr>`).join('')}</table></div></div>`;
+    let body;
+    if (tp) {
+      const i = H.topics.indexOf(tp), pv = H.topics[i - 1], nx = H.topics[i + 1];
+      const parts = tp.parts.map(part);
+      if (tp.id === 'korunma') { parts.splice(1, 0, meth()); parts.push(hsSteps()); }
+      if (tp.id === 'dongu') parts.splice(2, 0, hsCycle());
+      body = `<div class="hs-top"><a href="#/saglik">‹ Konular</a><h2>${tp.ic} ${esc(tp.t)}</h2><p>${esc(tp.sum)}</p></div>${parts.join('')}
+        <div class="hs-pn">${pv ? `<a class="btn ghost sm" href="#/saglik/${pv.id}">‹ ${pv.ic} ${esc(pv.t)}</a>` : '<span></span>'}${nx ? `<a class="btn ghost sm" href="#/saglik/${nx.id}">${nx.ic} ${esc(nx.t)} ›</a>` : '<a class="btn ghost sm" href="#/saglik/quiz">❓ Bilgi testi ›</a>'}</div>`;
+    } else if (id === 'quiz') {
+      const done = Object.keys(q).length, ok = H.quiz.filter((x, i) => q[i] === x[1]).length;
+      body = `<div class="hs-top"><a href="#/saglik">‹ Konular</a><h2>❓ Doğru mu, yanlış mı?</h2><p>Yaygın inanışları test et. ${done ? `Puanın: ${ok} / ${done}` : ''}</p></div>
+        ${H.quiz.map((x, i) => { const a = q[i]; return `<div class="hs-q${a == null ? '' : a === x[1] ? ' ok' : ' no'}"><b>${esc(x[0])}</b>
+          <div class="hs-qa"><button type="button" data-hq="${i}" data-ha="1" class="${a === true ? 'on' : ''}">✅ Bu doğru</button><button type="button" data-hq="${i}" data-ha="0" class="${a === false ? 'on' : ''}">❌ Bu yanlış</button></div>
+          ${a == null ? '' : `<p>${a === x[1] ? '👏 Bildin.' : '🤔 Tam olarak değil.'} ${x[1] ? 'Cevap: Doğru.' : 'Cevap: Yanlış.'} ${esc(x[2])}</p>`}</div>`; }).join('')}
+        ${done ? '<button type="button" class="btn ghost sm" data-hq="r">↺ Testi sıfırla</button>' : ''}`;
+    } else if (id === 'yardim') {
+      body = `<div class="hs-top"><a href="#/saglik">‹ Konular</a><h2>📞 Nereye başvurulur?</h2><p>Sorunun ne olursa olsun, yardım almak için utanmana gerek yok.</p></div>
+        <div class="hs-part">${H.help.map(h => `<div class="hs-help"><span>${h[0]}</span><div><b>${esc(h[1])}</b><small>${esc(h[2])}</small></div></div>`).join('')}</div>`;
+    } else {
+      body = `<div class="hs-top"><h2>📗 Cinsel sağlık rehberi</h2><p>Doğru bilgi, güvenli ve keyifli bir cinsel yaşamın temelidir.</p></div>
+        <div class="hs-note"><b>🎓 Bu site eğitim amaçlıdır</b>Buradaki bilgiler geneldir ve tıbbi tavsiye yerine geçmez. Bir sorunun ya da şüphen varsa bir sağlık profesyoneline danış.</div>
+        <div class="sec-title">📚 Konular</div>
+        <div class="hs-grid">${H.topics.map(t => `<a class="hs-card" href="#/saglik/${t.id}"><span>${t.ic}</span><b>${esc(t.t)}</b><small>${esc(t.sum)}</small></a>`).join('')}
+          <a class="hs-card" href="#/saglik/quiz"><span>❓</span><b>Doğru mu, yanlış mı?</b><small>${H.quiz.length} soruluk kısa bilgi testi.</small></a>
+          <a class="hs-card" href="#/saglik/yardim"><span>📞</span><b>Nereye başvurulur?</b><small>Doktorlar, eczane ve destek hatları.</small></a></div>`;
+    }
+    view.innerHTML = HS_CSS + `<div class="ws-site ws-saglik">${appBar('ws', 'Carmen<i>Sağlık</i>', 'carmensaglik.org', '#/booble')}<div class="page-pad narrow">${body}
+      <p class="hs-foot">© CarmenSağlık · Genel eğitim içeriğidir, tıbbi tavsiye yerine geçmez.</p></div></div>`;
+    view.onclick = e => {
+      const s = e.target.closest('[data-hcs]'), a = e.target.closest('[data-hq]');
+      if (s) {
+        if (s.dataset.hcs === 'r') { ui.hsCs = 0; ui.hsCsOrd = null; }
+        else if (+s.dataset.hcs === (ui.hsCs || 0)) ui.hsCs = (ui.hsCs || 0) + 1;
+        else { s.classList.remove('bad'); void s.offsetWidth; s.classList.add('bad'); return; }
+        $('#hsSt').outerHTML = hsSteps();
+      } else if (a) {
+        if (a.dataset.hq === 'r') ui.hsQ = {}; else q[a.dataset.hq] = a.dataset.ha === '1';
+        const y = window.scrollY; renderHealth(id); window.scrollTo(0, y);
+      }
+    };
+    view.oninput = e => {
+      const l = e.target.closest('[data-hsl]'), d = e.target.closest('[data-hsd]');
+      if (!l && !d) return;
+      if (l) ui.hsLen = +l.value; else ui.hsDay = +d.value;
+      const dd = $('[data-hsd]'), len = ui.hsLen || 28;
+      if (dd) { dd.max = len; if (+dd.value > len) dd.value = len; ui.hsDay = +dd.value; }
+      $('#hsLenV').textContent = len; $('#hsDayV').textContent = ui.hsDay || 1;
+      $('#hsCyc').innerHTML = hsCycOut();
+    };
+  }
   /* 📖 CarmenMag (v1112): erotik dergi bayii, Stories.MAGS (js/data/mags.js). #/dergi bayi · #/dergi/<k>-<no> okuyucu · #/dergi/egitim · #/dergi/devam
    * Gerçek dergi gibi: geniş ekranda çift sayfa (yaprağın arkası sol sayfa), dar ekranda tek sayfa; kenara dokun / kaydır / ← → ile yaprak döner.
    * Sayı içeriği sayı anahtarıyla sabit (sysHash): kapak kızı Fans gibi anlatımlı kareler (phMake), röportaj, seans (scenesOk), pozisyon (olay story), eğitim, site reklamları, kişisel ilanlar */
@@ -5887,6 +6108,7 @@
     fans: [['🫦 Tüm hesaplar', '#/fans', { fnTab: 'all' }], ['⭐ Aboneliklerim', '#/fans', { fnTab: 'subs' }]],
     jobs: [['💼 Tüm ilanlar', '#/is'], ['🏢 Ofis İlanları', '#/is/ofis'], ['🏋️ Spor Salonu İlanları', '#/is/spor']],
     doodle: [['🎨 Bugünün doodle\'ı', '#/doodle'], ['🗓️ Doodle takvimi', '#/doodle']],
+    health: [['🛡️ Korunma yöntemleri', '#/saglik/korunma'], ['🚨 Kondom yırtıldı', '#/saglik/acil'], ['🦠 Enfeksiyonlar', '#/saglik/cybe'], ['❓ Bilgi testi', '#/saglik/quiz']],
     mag: [['📚 Dergi bayii', '#/dergi'], ['🔖 Kaldığım yer', '#/dergi/devam'], ['🎓 Seks eğitimi', '#/dergi/egitim']],
     station: [['🛒 Mağaza', '#/station'], ['🌱 Meisove Bahçesi & Bar', '#/station/bahce'], ['💆 Spa Tycoon', '#/station/spa'], ['🫦 Fans Ajansı', '#/station/ajans'], ['📚 Kütüphane', '#/station/kutuphane']],
     deephug: [['🫂 Kalıplar', '#/deephug'], ['🧩 Cümle parçaları', '#/deephug/parcalar'], ['🧪 Atölye', '#/deephug/atolye'], ['⭐ Koleksiyonum', '#/deephug/koleksiyon']],
@@ -5998,9 +6220,10 @@
       { k: 'secret', href: '#/gizli', ic: '🐍', logo: 'Carmen<i>Secret</i>', url: 'carmensecret.com', desc: 'Gizli ilişki ilanları: sevgilisi ya da kocası olan kızlar. Sahte mazeret, yıldönümü sapağı; hotwife\'larda kocanın kuralları ve izleyen koca. Birine dokun, sohbet o buluşmanın sahnesiyle başlar.', chips: [`🐍 ${cmAll().length} ilan`, `🔑 ${Object.keys(SE_P).length} buluşma`] },
       { k: 'amor', href: '#/amor', ic: '💝', logo: 'Carmen<i>Amor</i>', url: 'carmenamor.com', desc: 'Kızlar sana flört ediyor: biriyle sohbet aç, sohbette hediye gönder, kalbini kazan. Gülden pırlanta kolyeye, şiir kitabından Paris seyahatine.', chips: [`💗 ${Object.keys(amData().love).length} kalp`, `🎁 ${AM_GIFTS.length} hediye`] },
       { k: 'clinic', href: '#/klinik', ic: '🩺', logo: 'Carmen<i>Klinik</i>', url: 'carmenklinik.com', desc: 'Rahatsızsan doktora git: şikayetini seç, muayene ve tedavi sohbette; tam check-up ve mesai sonrası muayene sahneleri. Ayrıca döngü takvimi, hamilelik haftası, ultrason notları.', chips: [`👩‍⚕️ ${klAll().length} doktor`, `🤰 ${chars().filter(c => pregWeek(c)).length} hamile`] },
+      { k: 'health', href: '#/saglik', ic: '📗', logo: 'Carmen<i>Sağlık</i>', url: 'carmensaglik.org', desc: 'Tamamen eğitim amaçlı cinsel sağlık rehberi: rıza, anatomi, korunma yöntemleri, kondom yırtılınca ya da hap unutulunca ne yapılır, cinsel yolla bulaşan enfeksiyonlar, adet döngüsü, gebelik, sık yaşanan sorunlar ve nereye başvurulur. Bilgi testi ve döngü hesaplayıcı.', chips: [`📚 ${HS().topics.length} konu`, '🎓 eğitim'] },
       { k: 'conf', href: '#/itiraf', ic: '🎭', logo: 'Confess<i>ly</i>', url: 'confessly.com', desc: 'İsimsiz aldatma itirafları: kocası maç izlerken üst katta, düğünden önceki gece, balayında spa\'da… Kadın da erkek de yazar.', chips: [`${CF_POOL.length} itiraf`, '🔥😂😳'] },
       { k: 'cr', href: '#/creative', ic: '✨', logo: 'Carmen<i>Creative</i>', url: 'carmencreative.com', desc: 'Yeni pozisyon ve olay üret: her olayın mekan, tempo, rol, açı… türevleri, yepyeni fikirler ve 🎲 fikir makinesi. Beğendiğini Monia\'ya ekle.', chips: [`${CR_IDEAS.length} yeni fikir`, `🔬 ${CR_LENS.length + 1} mercek`] },
-      { k: 'ch', href: '#/choise', ic: '👑', logo: 'Carmen<i>Choise</i>', url: 'carmenchoise.com', desc: '4, 8, 16 ya da 32 kız: her turda ikisi seni ikna etmeye çalışır, teklifler yağdırır. Birini tercih et, onayla; diğeri elenir. Kazananla sohbet başlar.', chips: [`👥 ${cmAll().length} aday`, ui.ch ? (ui.ch.champ ? '🏆 şampiyon belli' : `🏆 ${chRoundName(ui.ch.q.length + 2 * ui.ch.win.length)}`) : '⚔️ eleme turnuvası'] },
+      { k: 'ch', href: '#/choise', ic: '👑', logo: 'Carmen<i>Choise</i>', url: 'carmenchoise.com', desc: '4, 8, 16 ya da 32 kız: her turda ikisi seni ikna etmeye çalışır, teklifler yağdırır. Birini tercih et, onayla; diğeri elenir. Kazananla sohbet başlar.', chips: [`👥 ${cmAll().length} aday`, ui.ch ? (ui.ch.champ ? '🏆 şampiyon belli' : `🏆 ${chRoundName(ui.ch.n0)}`) : '⚔️ eleme turnuvası'] },
       { k: 'studio', href: '#/figur', ic: '🧍', logo: 'Carmen<i>Studio</i>', url: 'carmenstudio.com', desc: '2D figür stüdyosu: karakterlerini çizilmiş figür olarak gör; poz, ifade, kıyafet ve çizim stilini alttaki butonlarla değiştir, kendi karakterini oluştur, profil portresini seç.', chips: [`🧍 ${Stories.Fig ? new Set([...Stories.Fig.POSES, ...Stories.Fig.PORTRAIT]).size : 0} poz`, '🎌 anime'] },
       { k: 'events', href: '#/events', ic: '🎓', logo: 'Carmen<i>Events</i>', url: 'carmenevents.com', desc: 'Olaylar okulu: bütün olaylar kategorilere göre ders ders anlatılır. Her kategorinin bir hocası var; ne olduğunu, nasıl tetiklendiğini ve sonunda ne olduğunu öğretir, istersen pratiği onunla yaparsın.', chips: [`📚 ${allEvents().length} olay`, `👩‍🏫 ${Math.min(EVN_N, cmAll().length)} hoca`] },
       { k: 'news', href: '#/news', ic: '📰', logo: 'Carmen<i>News</i>', url: 'carmennews.com', desc: 'Lia\'nın gazetesi: her yeni sürümün haberi burada. Başlık kartlarından birine tıkla, haberin uzun anlatımını oku; her haber ilgili siteye, sahneye ya da kitap bölümüne götürür. Haber, yeni, güncelleme, gazete.', chips: [`📰 ${HOME_NEWS.length} haber`, newsUnseen() ? `🆕 ${newsUnseen()} yeni` : '✅ hepsi okundu'] },
@@ -6022,6 +6245,7 @@
     impact: [['✨', 'Karakterler', '#/impact'], ['🌠', 'Dilek', '#/impact/x-dilek'], ['🗺️', 'Bölgeler', '#/impact/x-bolge']],
     gasino: [['🎰', 'Salon', '#/gasino'], ['🪙', 'Kasa', '#/gasino/x-kasa'], ['👑', 'VIP', '#/gasino/x-vip']],
     ciftlik: [['🐾', 'İlanlar', '#/ciftlik', { fmF: '' }], ['🗺️', 'Harita', '#/ciftlik/x-harita'], ['🥕', 'Bakım', '#/ciftlik/x-bakim']],
+    saglik: [['📚', 'Konular', '#/saglik'], ['🛡️', 'Korunma', '#/saglik/korunma'], ['❓', 'Bilgi testi', '#/saglik/quiz'], ['📞', 'Nereye?', '#/saglik/yardim']],
     klinik: [['🩺', 'Klinik', '#/klinik'], ['📋', 'Muayene', '#/klinik/x-form'], ['🏥', 'Bölümler', '#/klinik/x-bolum'], ['💊', 'Kür', '#/klinik/x-kur']],
     fans: [['🫦', 'Keşfet', '#/fans', { fnTab: '' }], ['⭐', 'Abonelik', '#/fans', { fnTab: 'subs' }], ['🔖', 'Kaydedilen', '#/fans', { fnTab: 'saved' }], ['💬', 'Mesajlar', '#/fans/x-mesaj']],
     amor: [['💝', 'İstekler', '#/amor'], ['💬', 'Mesajlar', '#/amor/x-mesaj']],
@@ -7462,7 +7686,8 @@
 
   /* 👑 CarmenChoise (#/choise): 4 / 8 / 16 / 32 aday (cmAll) eleme turnuvası. Her maçta iki kız Carmen.com seanslarından teklif sunar;
    * birini ❤️ tercih edince o bir teklif, rakibi iki karşı teklif ekler. ✅ Onayla → diğeri elenir. Kazanan sözleriyle sohbet açar.
-   * Oyun durumu bu sekmede: ui.ch { size, q: tur sırası (id), win: turu geçenler, m: maç } */
+   * Oyun durumu bu sekmede: ui.ch { size, mode, th, fam, q: tur sırası (id), win: turu geçenler, rd / n0: tur no / tur başı kişi, log: oynanan maçlar, m: maç,
+   * offers / hid: kazananların teklifleri / kapalı kart sırası, second / secOf: finalist + teselli teklifi } · ui.chMode / ui.chTh: kurulum seçimleri */
   const CH_SIZES = [4, 8, 16, 32];
   const chRoundName = n => n <= 2 ? 'Final' : n <= 4 ? 'Yarı final' : n <= 8 ? 'Çeyrek final' : 'Son ' + n;
   const CH_PITCH = ['Beni seç, pişman olmazsın 😘', 'Ona bakma, asıl eğlence bende 😏', 'Bu gece benimle olmalısın 💋', 'Bir kere dene, bir daha başkasına bakmazsın 🔥',
@@ -7533,29 +7758,131 @@
     const nw = sample(Object.keys(CM_NEW_EV).flatMap(k => cmNewEvs(k, c).filter(e => k !== 'iseme' || liked.has(e.id))), 3).map(evOffer).filter(o => !got.has(o[1]));
     const prot = p.need ? [['🛡️', 'Kondomu ağzımla takarım', 'Kuralım kural ama keyfi ayrı 😈'], ...sample(CM_KONC, 3).map(([t, d]) => ['🛡️', t.replace(/\.$/, ''), d])] : [['🔥', 'Kondomsuz, ek ücret yok', p.pill ? 'Hap kullanıyorum, içi rahat olsun' : p.pull ? 'Sonunda dışarı boşalman yeter' : 'Hiçbir şey kullanmasan da olur 😈']];
     if (p.inside) prot.push(...sample(CH_INC, 4));
-    return [...ses, ...ev, ...nw, ...((c.fields || {}).hotwife ? sample(CH_HW, 2) : []), ...prot, ...sample(CH_OUTC, p.inside ? 4 : 6), ...sample(CH_GIFT, 4)].sort(() => Math.random() - .5);
+    // ❌ daha önce reddettiğin teklifleri bir daha sunmaz (chDeal.no)
+    const no = new Set((c.chDeal || {}).no || []);
+    return [...ses, ...ev, ...nw, ...((c.fields || {}).hotwife ? sample(CH_HW, 2) : []), ...prot, ...sample(CH_OUTC, p.inside ? 4 : 6), ...sample(CH_GIFT, 4)].filter(o => !no.has(o[1])).sort(() => Math.random() - .5);
   }
   const CH_MAX = 2;
-  function chStart(size) {
-    const q = sample(cmAll(), size).map(c => c.id);
-    ui.ch = { size, q, win: [], m: null };
+  /* v1325: 🎯 tema filtresi · 🙈 kör mod · 🌳 aile turnuvası · ⚔️ rövanş · 🎁 kapalı kart · ❌ teklif reddi · 🃏 joker · 🏅 şampiyonluk · 🥈 finalist teselli ·
+   * 📜 geçmiş (amor-stories:choise) · 📒 söz defteri (chDeal.list → chRemind) · 🏆 elenen kızın kazanana Rekabet'i (rvAdd, akrabaysa +2) + sohbetine kırgın mesaj */
+  const CH_THEMES = [['all', '👥 Hepsi', () => true], ['mine', '💜 Karakterlerim', c => !!byId(c.id)], ['ads', '📢 İlan kızları', c => !byId(c.id)], ['vip', '👑 VIP', c => cmVip(c)],
+    ['hw', '💍 Hotwife', c => !!(c.fields || {}).hotwife], ['genc', '🌸 18–25', c => famAge(c) <= 25], ['orta', '💃 26–34', c => famAge(c) >= 26 && famAge(c) <= 34], ['olgun', '🍷 35+', c => famAge(c) >= 35],
+    ['champ', '🏅 Şampiyonlar', (c, w) => !!w[rvKey(c)]]];
+  const CH_MODES = [['normal', '⚔️ Normal', 'Fotoğraflar ve isimler açık'], ['blind', '🙈 Kör', 'Sadece teklifler görünür; kazanan sonunda açılır']];
+  // 📜 kalıcı kayıt: localStorage amor-stories:choise { hist: [{ at, size, mode, th, fam, champ (rid), name, fin }] son 30, wins: { rid: şampiyonluk sayısı } }
+  const chState = v => {
+    try {
+      if (v) localStorage.setItem('amor-stories:choise', JSON.stringify(v));
+      const s = JSON.parse(localStorage.getItem('amor-stories:choise') || '{}') || {};
+      return { hist: s.hist || [], wins: s.wins || {} };
+    } catch (e) { return { hist: [], wins: {} }; }
+  };
+  const chWins = c => +chState().wins[rvKey(c)] || 0;
+  const chCands = th => { const t = CH_THEMES.find(x => x[0] === th) || CH_THEMES[0], w = chState().wins; return cmAll().filter(c => t[2](c, w)); };
+  // 🌳 aile turnuvası: en az iki kişilik aileler (karakter + akrabaları), tekrarsız
+  function chFams() {
+    const seen = new Set();
+    return chars().filter(c => famOf(c).length).map(c => [c, ...famOf(c).map(([o]) => o)])
+      .filter(l => { const k = l.map(x => x.id).sort().join(); if (seen.has(k)) return false; seen.add(k); return true; });
+  }
+  const CH_FAM_SAY = { anne: ['Annem mi? Tecrübe güzel ama ben daha tazeyim 😏', 'Anneciğim, bu sefer bana bırak 😘'], kızı: ['Kızım genç, ben ne yapacağını bilirim 😏', 'Kızım, ayıp oluyor… ama beni seçecek 💋'],
+    kardeş: ['Yine mi sen? Bu sefer ben kazanacağım 😤', 'Kardeşimi seçme, o hep yarı yolda bırakır 😈'], teyze: ['Teyzeciğim, sıra gençlerde 😏', 'Teyzem anlatır, ben yaparım 😈'],
+    yeğen: ['Yeğenim tatlı ama daha çok şey öğrenecek 😏', 'Teyzesini seç, pişman olmazsın 💋'] };
+  const CH_REVANS = ['Geçen sefer beni elemiştin… bu sefer olmaz 😤', 'Rövanş! Bu sefer fazlasıyla geldim ⚔️', 'Ona kaybetmeyi unutmadım, al bakalım 😈'];
+  const CH_CHAMP_SAY = ['Şampiyonu tanıyorsun 🏅 yine beni seç', 'Kaç kere kazandım, saymayı bıraktım 😏', 'Kupalarım rafta, sıradaki sensin 🏅'];
+  const CH_JOKER = ['🃏 Onun verdiğini ben de veriyorum, hem de fazlasıyla!', '🃏 Kopyaladım, üstüne koydum 😏', '🃏 O ne verirse ben ikiye katlarım 😤'];
+  const CH_REJ = ['Peki, onu istemiyorsun 🙈 şuna ne dersin?', 'Tamam, not ettim 📝 bir daha sunmam', 'Anlaşıldı… başka bir şey 😏'];
+  const CH_OPEN = ['🎁 Kartımı açtın! Sürpriz…', '🎁 Merak ettin değil mi? 😏'];
+  const CH_FAM_OUT = ['Aile içinde kaybetmek… bunu unutmam 😤', 'Bu sofrada konuşulacak 😠', 'Kutla bakalım… şimdilik 😤'];
+  const CH_LOST = ['Turnuvada seçtiğin {d} oldu, ben değil… gerçekten mi? 😤', 'CarmenChoise\'da kaybettim, kazanan {d}… bunu unutmam 😤', 'Duydum, {d} kazanmış. Bir dahaki sefere göreceksin 😏'];
+  const CH_LOST_KIN = ['Turnuvada seni {d} kazandı… ailede bunu konuşacağız 😤', 'Kaybettim, kazanan {d}. Yarış bitmedi 🏆😤'];
+  const CH_SECOND = ['Finalde kaybettim ama… bir gün beni ara 🥈', 'Neredeyse kazanıyordum 🥺 sana bir teselli teklifim var', 'İkinci oldum ama sana birinci gibi davranırım 😘'];
+  const CH_REMIND = ['Söz vermiştim: {t} {ic} unutmadım 😘', 'CarmenChoise\'daki sözüm hâlâ geçerli: {t} {ic}', 'Bak, sözümü tutuyorum: {t} {ic} 😏'];
+  // fam: aile turnuvası üyeleri; yoksa temadan size kişi. ⚔️ rövanş: rakibine 2+ Rekabet'i olan kızın rakibi %60 turnuvaya girer, ilk turda eşleşirler
+  function chStart(size, fam) {
+    const th = ui.chTh || 'all', q = (fam ? sample(fam, fam.length) : sample(chCands(th), size)).map(c => c.id);
+    if (!fam) q.slice().forEach(id => {
+      const c = cmFind(id), r = c && rvList(c).find(([o, v]) => v >= 2 && cmFind(o.id));
+      if (!r || Math.random() > .6) return;
+      const i = q.indexOf(id), p = i ^ 1;
+      if (p >= q.length) return;
+      const j = q.indexOf(r[0].id);
+      if (j < 0) q[p] = r[0].id; else [q[p], q[j]] = [q[j], q[p]];
+    });
+    ui.ch = { size: q.length, mode: ui.chMode || 'normal', th: fam ? 'fam' : th, fam: !!fam, q, win: [], m: null, rd: 1, n0: q.length, log: [], offers: {}, hid: {} };
     chMatch();
   }
-  // sıradaki maç; tur bitince kazananlar yeni tur olur, tek kişi kalınca şampiyon
+  // sıradaki maç; tur bitince kazananlar (+ bay geçen) yeni tur olur, tek kişi kalınca şampiyon. Her kızın ikinci teklifi 🎁 kapalı kart
   function chMatch() {
     const g = ui.ch;
-    if (g.q.length < 2) { g.q = [...g.q, ...g.win]; g.win = []; }
-    if (g.q.length === 1) { g.m = null; g.champ = g.q[0]; return; }
-    const side = id => { const c = cmFind(id), pool = chPool(c); return { id, pool, offers: [pool.shift()], say: chSay(c), out: '' }; };
-    g.m = { a: side(g.q[0]), b: side(g.q[1]), lean: '' };
+    if (g.q.length < 2 && g.win.length) { g.q = [...g.q, ...g.win]; g.win = []; g.rd++; g.n0 = g.q.length; }
+    if (g.q.length === 1) { g.m = null; g.champ = g.q[0]; chEnd(); return; }
+    const A = cmFind(g.q[0]), B = cmFind(g.q[1]), kin = isKin(A, B), rem = !kin && Math.max(rvGet(A, B), rvGet(B, A)) >= 2;
+    const side = (c, o) => {
+      const pool = chPool(c), r = kin && (c.fam || {})[o.id], ven = rem && rvGet(c, o) >= 2;
+      const s = { id: c.id, pool, offers: [pool.shift(), pool.shift()].filter(Boolean), ext: 0, jk: 0 };
+      if (ven && pool.length) s.offers.push(pool.shift());
+      s.hid = s.offers.length > 1 ? 1 : -1;
+      s.say = r && CH_FAM_SAY[r] ? pick(CH_FAM_SAY[r]) : ven ? pick(CH_REVANS) : chWins(c) >= 3 && Math.random() < .5 ? pick(CH_CHAMP_SAY) : chSay(c);
+      return s;
+    };
+    g.m = { a: side(A, B), b: side(B, A), lean: '', max: CH_MAX, rej: 0, kin, rem };
+  }
+  // 🃏 joker: rakibinin son teklifini kopyalar, indirimse ikiye katlar (en çok %60)
+  function chJoker(o) {
+    const m = /^(.+) %(\d+) indirimli$/.exec(o[1]);
+    return m ? [o[0], `${m[1]} %${Math.min(60, +m[2] * 2)} indirimli`, 'Onunkinin iki katı indirim 😤'] : [o[0], o[1], 'Onunkinin aynısı, üstüne bir öpücük 😘'];
   }
   function chLean(k) {
     const m = ui.ch.m, me = m[k], rv = m[k === 'a' ? 'b' : 'a'];
     m.lean = k;
-    // tercih başına her biri 1 teklif; maç boyunca en fazla CH_MAX ek teklif
-    const give = (s, lines) => { const got = (s.offers.length - 1 < CH_MAX) ? s.pool.splice(0, 1) : []; s.offers.push(...got); s.say = got.length ? pick(lines) : 'Verebileceğim her şeyi verdim, karar senin 🙈'; };
+    // tercih başına her biri 1 teklif; maç boyunca en fazla m.max ek teklif (kapalı kartı açınca 1 azalır)
+    const give = (s, lines) => { const got = s.ext < m.max ? s.pool.splice(0, 1) : []; s.ext += got.length; s.offers.push(...got); s.say = got.length ? pick(lines) : 'Verebileceğim her şeyi verdim, karar senin 🙈'; };
     give(me, CH_LEAN);
-    give(rv, CH_RIVAL);
+    const last = me.offers.filter((o, i) => i !== me.hid).pop();
+    if (!rv.jk && last && rv.ext < m.max && Math.random() < .4) { rv.jk = 1; rv.ext++; rv.offers.push(chJoker(last)); rv.say = pick(CH_JOKER); }
+    else give(rv, CH_RIVAL);
+  }
+  function chOpen(k) {
+    const m = ui.ch.m, s = m[k];
+    if (s.hid < 0) return;
+    s.hid = -1; m.max = Math.max(0, m.max - 1); s.say = pick(CH_OPEN);
+  }
+  // ❌ maç başına bir teklif reddi: yerine yenisi gelir, kız hatırlar (chDeal.no → chPool bir daha sunmaz)
+  function chRej(k, i) {
+    const m = ui.ch.m, s = m[k];
+    if (m.rej || i === s.hid || !s.offers[i]) return;
+    const [o] = s.offers.splice(i, 1), c = cmFind(s.id), nx = s.pool.shift();
+    if (nx) s.offers.splice(i, 0, nx); else if (i < s.hid) s.hid--;
+    m.rej = 1; s.say = pick(CH_REJ);
+    if (c) { c.chDeal = { ses: {}, ...(c.chDeal || {}) }; c.chDeal.no = [...new Set([...(c.chDeal.no || []), o[1]])]; if (!byId(c.id)) cmSaveAds(); save(); }
+  }
+  // 🥈 finalist teselli teklifi: bir seansında %25 indirim
+  const chSecOffer = c => { const l = cmSessions(c), s = l[cmNum(c, 'ch2', Math.max(1, l.length))]; return s ? [s.ic, `${s.name} %25 indirimli`, `${cmTl(s.kon)} yerine ${cmTl(Math.round(s.kon * .75 / 50) * 50)}`] : ['🎁', 'Bir sonraki seans yarı fiyatına', 'Teselli sözüm']; };
+  // 📒 söz defteri: her söz sohbette bir kez (%12) hatırlatılır, sonra kullanıldı sayılır
+  function chRemind(c) {
+    const l = ((c && c.chDeal) || {}).list, x = l && l.find(y => !y.used);
+    if (!x || Math.random() > .12) return '';
+    x.used = Date.now();
+    return pick(CH_REMIND).replace('{t}', x.t.toLocaleLowerCase('tr')).replace('{ic}', x.ic);
+  }
+  // 🏆 şampiyon belli: geçmiş + şampiyonluk, 👑 aile şampiyonu, kaybedenlerin kırgın mesajları (karakterse ve sohbeti varsa, en çok 3)
+  function chEnd() {
+    const g = ui.ch, c = cmFind(g.champ), fl = g.log[g.log.length - 1], sec = fl && (fl.w === fl.a ? fl.b : fl.a), S = sec && cmFind(sec);
+    g.second = sec || '';
+    const st = chState(), k = rvKey(c);
+    st.wins[k] = (+st.wins[k] || 0) + 1;
+    st.hist = [{ at: Date.now(), size: g.size, mode: g.mode, th: g.th, fam: g.fam, champ: k, name: c.name, fin: S ? S.name : '' }, ...st.hist].slice(0, 30);
+    chState(st);
+    if (g.fam && byId(c.id)) c.famCrown = Date.now();
+    let n = 0;
+    g.log.slice().reverse().forEach(x => {
+      const L = byId(x.w === x.a ? x.b : x.a), W = cmFind(x.w), t = n < 3 && L && W && currentThread(L);
+      if (!t) return;
+      msgsOf(t).push({ id: Store.uid(), from: 'her', text: pick(isKin(L, W) ? CH_LOST_KIN : CH_LOST).replace(/\{d\}/g, W.name.split(' ')[0]), ts: Date.now() + n });
+      n++;
+    });
+    save();
   }
   /* 👑 kazananın sözleri tutulur (c.chDeal): Carmen.com ön görüşmesinde indirimli seans / kondomsuz ek ücretsiz / bir sonraki yarı fiyat (tek sefer),
    * süre ekleri (+30 dk, ikinci tur +60 dk, gece kalır → sabaha kadar); "… benden hediye" olayları ❤️ sevdiklerine girer (💔'den çıkar) */
@@ -7573,56 +7900,114 @@
     });
     // 💦 içe boşalma sözü verdiyse o olaylar 💔'den çıkar
     if (offers.some(([, t]) => CH_INC.some(x => x[1] === t))) { const no = feelEvents(c.dislikes || []).filter(isInsideCum).map(e => e.id); c.dislikes = (c.dislikes || []).filter(id => !no.includes(id)); }
+    // 📒 söz defteri (chRemind)
+    const have = new Set((d.list || []).filter(x => !x.used).map(x => x.t));
+    d.list = [...(d.list || []), ...offers.filter(o => !have.has(o[1])).map(([ic, t, s]) => ({ ic, t, s: s || '', at: Date.now(), used: 0 }))].slice(-30);
     save();
   }
   function chConfirm() {
-    const g = ui.ch, m = g.m, w = m[m.lean];
-    g.last = { win: w.id, lose: m[m.lean === 'a' ? 'b' : 'a'].id, say: pick(CH_OUT) };
-    g.offers = { ...(g.offers || {}), [w.id]: w.offers };
+    const g = ui.ch, m = g.m, w = m[m.lean], l = m[m.lean === 'a' ? 'b' : 'a'];
+    // 🏆 elenen kızın kazanana Rekabet'i +1 (akrabaysa +2)
+    rvAdd(cmFind(l.id), cmFind(w.id), m.kin ? 2 : 1);
+    g.log.push({ rd: g.rd, n0: g.n0, a: m.a.id, b: m.b.id, w: w.id });
+    g.last = { win: w.id, lose: l.id, say: pick(m.kin ? CH_FAM_OUT : CH_OUT) };
+    g.offers[w.id] = w.offers; g.hid[w.id] = w.hid;
     g.win.push(w.id);
     g.q = g.q.slice(2);
+    save();
     chMatch();
   }
-  const chPic = c => `<span class="ch-pic">${c.photo ? `<img src="${esc(c.photo)}" alt="" onerror="this.remove()">` : `<span class="mt-ini">${esc((c.name || '?')[0])}</span>`}${cmVip(c) ? '<em class="cm-badge vip">👑 VIP</em>' : ''}</span>`;
-  const chName = c => `<b>${esc((c.name || 'İsimsiz').split(' ')[0])}${c.age ? `<span>, ${esc(c.age)}</span>` : ''}</b><small>📍 ${esc(c.city || 'Gizli')} · ⭐ ${cmStars(c)}</small>`;
-  const chOffer = (o, isNew) => `<li class="${isNew ? 'new' : ''}"><i>${o[0]}</i><span><b>${esc(o[1])}</b>${o[2] ? `<small>${esc(o[2])}</small>` : ''}</span></li>`;
+  const chBlind = () => !!(ui.ch && ui.ch.mode === 'blind' && !ui.ch.champ);
+  const chFirst = c => esc(((c || {}).name || 'İsimsiz').split(' ')[0]);
+  const chPic = (c, bl) => bl ? '<span class="ch-pic ch-blind"><span>🙈</span></span>' : `<span class="ch-pic">${c.photo ? `<img src="${esc(c.photo)}" alt="" onerror="this.remove()">` : `<span class="mt-ini">${esc((c.name || '?')[0])}</span>`}${cmVip(c) ? '<em class="cm-badge vip">👑 VIP</em>' : ''}</span>`;
+  const chName = (c, bl) => { if (bl) return '<b>Gizli aday</b><small>📍 ? · ⭐ ?</small>'; const w = chWins(c);
+    return `<b>${chFirst(c)}${c.age ? `<span>, ${esc(c.age)}</span>` : ''}${w ? ` <em class="ch-win" title="CarmenChoise şampiyonluğu">🏅×${w}</em>` : ''}</b><small>📍 ${esc(c.city || 'Gizli')} · ⭐ ${cmStars(c)}</small>`; };
+  // x: { hid: kapalı kart, k: açılabilir taraf, rej: 'a:1' reddet düğmesi, sur: şampiyonun açılmamış kartı }
+  const chOffer = (o, isNew, x = {}) => x.hid
+    ? `<li class="hid"><i>🎁</i><span><b>Kapalı kart</b><small>${x.k ? 'Açarsan bu maçta ek teklif hakkı 1 azalır' : 'Kazanırsa açılır'}</small></span>${x.k ? `<button type="button" class="ch-x" data-chopen="${x.k}">Aç</button>` : ''}</li>`
+    : `<li class="${isNew ? 'new' : ''}${x.sur ? ' sur' : ''}"><i>${o[0]}</i><span><b>${x.sur ? '🎁 ' : ''}${esc(o[1])}</b>${o[2] ? `<small>${esc(o[2])}</small>` : ''}</span>${x.rej ? `<button type="button" class="ch-x" data-chrej="${x.rej}" title="Bu teklifi istemiyorum">✕</button>` : ''}</li>`;
+  // 🌳 eşleşme ağacı: oynanan maçlar (kazanan altın) + bu turun kalanları (sıradaki parlak); kör modda isimler ❔
+  function chTree(g) {
+    const bl = chBlind(), nm = id => bl ? '❔' : chFirst(cmFind(id));
+    const rds = [...new Set(g.log.map(x => x.rd))];
+    if (!g.champ && !rds.includes(g.rd)) rds.push(g.rd);
+    const mt = (a, b, w, cls) => `<span class="ch-mt${cls || ''}"><i${w === a ? ' class="w"' : ''}>${nm(a)}</i><i${w === b ? ' class="w"' : ''}>${b ? nm(b) : '⏭️ bay'}</i></span>`;
+    const col = rd => {
+      const done = g.log.filter(x => x.rd === rd), cur = rd === g.rd && !g.champ, pairs = [];
+      if (cur) for (let i = 0; i < g.q.length; i += 2) pairs.push([g.q[i], g.q[i + 1] || '']);
+      return `<div class="ch-rd"><b>${chRoundName((done[0] || {}).n0 || g.n0)}</b>${done.map(x => mt(x.a, x.b, x.w)).join('')}${pairs.map((p, i) => mt(p[0], p[1], '', i ? '' : ' now')).join('')}</div>`;
+    };
+    return `<details class="ch-tree"${g.champ ? ' open' : ''}><summary>🌳 Eşleşme ağacı</summary><div class="ch-rds">${rds.map(col).join('')}${g.champ ? `<div class="ch-rd"><b>🏆</b><span class="ch-mt"><i class="w">${nm(g.champ)}</i></span></div>` : ''}</div></details>`;
+  }
   function renderChoise() {
-    const g = ui.ch, all = cmAll();
+    const g = ui.ch;
     const bar = appBar('cm', 'Carmen<i>Choise</i>', 'carmenchoise.com', '#/booble');
     let body;
     if (!g) {
+      const th = ui.chTh || 'all', md = ui.chMode || 'normal', cands = chCands(th), st = chState(), fams = chFams();
+      const book = chars().filter(c => ((c.chDeal || {}).list || []).length);
+      const top = Object.entries(st.wins).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, n]) => [rvFind(k), n]).filter(([c]) => c);
       body = `<div class="cm-hero"><h1>Carmen<i>Choise</i></h1><p>Kaç kız yarışsın? Her turda ikisi seni ikna etmeye çalışır; seçtiğin kalır, diğeri elenir.</p></div>
-        <div class="ch-sizes">${CH_SIZES.map(n => `<button type="button" data-chs="${n}"${all.length < n ? ' disabled' : ''}><b>${n}</b><small>${n === 4 ? 'hızlı' : n === 32 ? 'büyük turnuva' : chRoundName(n / 2) + "'den başlar"}</small></button>`).join('')}</div>
-        <p class="ch-note">👥 ${all.length} aday: karakterlerin + Carmen.com ilan kızları</p>`;
+        <div class="ch-opts"><small>Mod</small><div>${CH_MODES.map(([k, l, d]) => `<button type="button" data-chmode="${k}" class="${md === k ? 'on' : ''}" title="${esc(d)}">${l}</button>`).join('')}</div>
+          <small>Tema</small><div>${CH_THEMES.map(([k, l]) => `<button type="button" data-chth="${k}" class="${th === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+        <div class="ch-sizes">${CH_SIZES.map(n => `<button type="button" data-chs="${n}"${cands.length < n ? ' disabled' : ''}><b>${n}</b><small>${n === 4 ? 'hızlı' : n === 32 ? 'büyük turnuva' : chRoundName(n / 2) + "'den başlar"}</small></button>`).join('')}</div>
+        <p class="ch-note">👥 ${cands.length} aday${th === 'all' ? ': karakterlerin + Carmen.com ilan kızları' : ' bu temada'}${md === 'blind' ? ' · 🙈 kör mod: kazanan sonunda açılır' : ''}</p>
+        ${fams.length ? `<div class="ch-box"><h3>🌳 Aile turnuvası</h3><p>Sadece bir ailenin kızları yarışır; kaybeden kazanana karşı 🏆 Rekabet +2 alır. Şampiyon 7 gün 👑 aile şampiyonu olur: akrabaları onunla olanları daha geç öğrenir.</p>
+          <div class="ch-fams">${fams.map(l => `<button type="button" data-chfam="${l[0].id}">${l.map(chFirst).join(' · ')}<small>${l.length} kişi</small></button>`).join('')}</div></div>` : ''}
+        ${book.length ? `<div class="ch-box"><h3>📒 Söz defteri</h3>${book.map(c => `<p><a href="#/p/${c.id}"><b>${chFirst(c)}</b></a> ${c.chDeal.list.map(x => `<span class="ch-promise${x.used ? ' used' : ''}" title="${x.used ? 'Hatırlattı' : 'Bekliyor'}">${x.ic} ${esc(x.t)}</span>`).join('')}</p>`).join('')}</div>` : ''}
+        ${st.hist.length ? `<div class="ch-box"><h3>📜 Geçmiş</h3><ul class="ch-hist">${st.hist.slice(0, 8).map(h => `<li><b>🏆 ${esc((h.name || '').split(' ')[0])}</b> <small>${h.fam ? '🌳 aile' : h.size + ' kişi'}${h.mode === 'blind' ? ' · 🙈' : ''}${h.fin ? ` · finalde ${esc(h.fin.split(' ')[0])}` : ''} · ${new Date(h.at).toLocaleDateString('tr')}</small></li>`).join('')}</ul>
+          ${top.length ? `<p class="ch-top">🏅 En çok kazananlar: ${top.map(([c, n]) => `${chFirst(c)} ×${n}`).join(' · ')}</p>` : ''}</div>` : ''}`;
     } else if (g.champ) {
-      const c = cmFind(g.champ), offers = (g.offers || {})[g.champ] || [];
-      body = `<div class="ch-champ">${chPic(c)}<h2>🏆 ${esc((c.name || '').split(' ')[0])} kazandı!</h2><p>"${g.size} kız arasından beni seçtin 😍 Söz verdiklerimin hepsi geçerli."</p>
-        <ul class="ch-offers">${offers.map(o => chOffer(o)).join('')}</ul>
-        <div class="ch-acts"><button type="button" class="ch-go" id="chMsg">💬 Mesaj at</button><button type="button" id="chNew">🔄 Yeni turnuva</button></div></div>`;
+      const c = cmFind(g.champ), offers = g.offers[g.champ] || [], hi = g.hid[g.champ], S = g.second && cmFind(g.second);
+      if (S && !g.secOf) { g.secOf = chSecOffer(S); g.secSay = pick(CH_SECOND); }
+      body = `<div class="ch-champ">${chPic(c)}<h2>🏆 ${chFirst(c)} kazandı!</h2><p>"${g.fam ? 'Ailenin şampiyonu benim 👑' : `${g.size} kız arasından beni seçtin 😍`} Söz verdiklerimin hepsi geçerli."</p>
+        <ul class="ch-offers">${offers.map((o, i) => chOffer(o, false, { sur: i === hi })).join('')}</ul>
+        <div class="ch-acts"><button type="button" class="ch-go" id="chMsg">💬 Mesaj at</button><button type="button" id="chNew">🔄 Yeni turnuva</button></div>
+        ${S ? `<div class="ch-second">${chPic(S)}<div><b>🥈 ${chFirst(S)}</b><p class="ch-say">💬 ${esc(g.secSay)}</p><ul class="ch-offers">${chOffer(g.secOf)}</ul><button type="button" class="ch-lean" id="chSec">💬 Ona da yaz</button></div></div>` : ''}</div>
+        ${chTree(g)}`;
     } else {
-      const m = g.m, total = g.q.length + 2 * g.win.length, idx = g.win.length + 1, n = total / 2;
+      const m = g.m, bl = chBlind(), idx = g.win.length + 1, n = Math.floor(g.n0 / 2), A = cmFind(m.a.id), B = cmFind(m.b.id);
       const side = k => { const s = m[k], c = cmFind(s.id), on = m.lean === k;
-        return `<div class="ch-side${on ? ' on' : m.lean ? ' off' : ''}">${chPic(c)}<span class="ch-meta">${chName(c)}</span>
-          <p class="ch-say">💬 ${esc(s.say)}</p><ul class="ch-offers">${s.offers.map((o, i) => chOffer(o, i === s.offers.length - 1 && m.lean)).join('')}</ul>
+        return `<div class="ch-side${on ? ' on' : m.lean ? ' off' : ''}">${chPic(c, bl)}<span class="ch-meta">${chName(c, bl)}</span>
+          <p class="ch-say">💬 ${esc(s.say)}</p><ul class="ch-offers">${s.offers.map((o, i) => chOffer(o, i === s.offers.length - 1 && m.lean, i === s.hid ? { hid: 1, k } : { rej: m.rej ? '' : `${k}:${i}` })).join('')}</ul>
           <button type="button" class="ch-lean" data-chl="${k}">${on ? '❤️ Tercihin' : '🤍 Onu tercih et'}</button></div>`; };
       const lose = m.lean && cmFind(m[m.lean === 'a' ? 'b' : 'a'].id), last = g.last && cmFind(g.last.lose);
-      body = `<div class="ch-head"><b>${chRoundName(total)}</b><small>Maç ${idx}/${n} · ${g.size} kişilik turnuva</small></div>
-        ${last ? `<p class="ch-last">❌ ${esc((last.name || '').split(' ')[0])} elendi: "${esc(g.last.say)}"</p>` : ''}
+      const av = m.rem && (rvGet(A, B) >= 2 ? A : B);
+      const fr = FAM_ROLE[(A.fam || {})[B.id]];
+      const tag = m.kin ? `<p class="ch-tag"><span>🌳 Aile düellosu${bl ? '' : `: ${chFirst(A)} ve ${chFirst(B)}`}</span>${fr && !bl ? ` · <span>${fr[0]} ${esc(fr[1])}</span>` : ''} · <span>kaybedenin Rekabet'i +2</span></p>`
+        : av ? `<p class="ch-tag"><span>⚔️ Rövanş${bl ? '' : `: ${chFirst(av)} hesap soruyor`}</span> · <span>ek teklifle geldi</span></p>` : '';
+      body = `<div class="ch-head"><b>${chRoundName(g.n0)}</b><small>Maç ${idx}/${n} · ${g.fam ? '🌳 aile turnuvası' : `${g.size} kişilik turnuva`}${bl ? ' · 🙈 kör' : ''}</small></div>
+        ${last ? `<p class="ch-last">❌ ${bl ? 'Gizli aday' : chFirst(last)} elendi: "${esc(g.last.say)}"</p>` : ''}${tag}
         <div class="ch-duel">${side('a')}<span class="ch-vs">VS</span>${side('b')}</div>
-        <div class="ch-acts"><button type="button" class="ch-go" id="chOk"${m.lean ? '' : ' disabled'}>${m.lean ? `✅ Onayla: ${esc((lose.name || '').split(' ')[0])} elensin` : '✅ Önce birini tercih et'}</button><button type="button" id="chNew">🔄 Baştan</button></div>`;
+        <p class="ch-hint">${m.rej ? '✕ Bu maçtaki ret hakkını kullandın' : '✕ Maç başına bir teklifi reddedebilirsin; kız bunu hatırlar'} · 🎁 Kalan ek teklif hakkı: ${m.max}</p>
+        <div class="ch-acts"><button type="button" class="ch-go" id="chOk"${m.lean ? '' : ' disabled'}>${m.lean ? `✅ Onayla: ${bl ? 'diğeri' : chFirst(lose)} elensin` : '✅ Önce birini tercih et'}</button><button type="button" id="chNew">🔄 Baştan</button></div>
+        ${chTree(g)}`;
     }
     view.innerHTML = `<div class="cm-site ch-site">${bar}${body}<footer class="cm-foot">© CarmenChoise · Tüm profiller kurgusaldır, 18+</footer></div>`;
     view.querySelector('.ch-site').onclick = e => {
-      const s = e.target.closest('[data-chs]'), l = e.target.closest('[data-chl]');
+      const s = e.target.closest('[data-chs]'), l = e.target.closest('[data-chl]'), md = e.target.closest('[data-chmode]'), th = e.target.closest('[data-chth]');
+      const fm = e.target.closest('[data-chfam]'), op = e.target.closest('[data-chopen]'), rj = e.target.closest('[data-chrej]');
+      if (md) { ui.chMode = md.dataset.chmode; return renderChoise(); }
+      if (th) { ui.chTh = th.dataset.chth; return renderChoise(); }
       if (s) { chStart(+s.dataset.chs); return renderChoise(); }
+      if (fm) { const f = chFams().find(x => x[0].id === fm.dataset.chfam); if (f) chStart(f.length, f); window.scrollTo(0, 0); return renderChoise(); }
+      if (op) { chOpen(op.dataset.chopen); return renderChoise(); }
+      if (rj) { const [k, i] = rj.dataset.chrej.split(':'); chRej(k, +i); return renderChoise(); }
       if (l) { chLean(l.dataset.chl); return renderChoise(); }
       if (e.target.closest('#chOk')) { chConfirm(); window.scrollTo(0, 0); return renderChoise(); }
       if (e.target.closest('#chNew')) { ui.ch = null; return renderChoise(); }
+      if (e.target.closest('#chSec')) {
+        const S = cmFind(g.second), o = g.secOf;
+        ui.ch = null;
+        chKeep(S, [o]);
+        cmChat(S, 'CarmenChoise', `Finalde kaybettim ama seni unutmadım 🥈 Teselli sözüm: ${o[1].toLocaleLowerCase('tr')} 😘 Ara beni`, true);
+        return;
+      }
       if (e.target.closest('#chMsg')) {
-        const c = cmFind(g.champ), o = (g.offers || {})[g.champ] || [];
+        const c = cmFind(g.champ), o = g.offers[g.champ] || [];
         ui.ch = null;
         chKeep(c, o);
-        cmChat(c, 'CarmenChoise', `Beni seçtin 👑 ${g.size} kızın arasından! Sözüm söz: ${o.map(x => x[1].toLocaleLowerCase('tr')).join(', ')} 😘 Ne zaman görüşüyoruz?`, true);
+        cmChat(c, 'CarmenChoise', `${g.fam ? 'Ailenin şampiyonu benim 👑' : `Beni seçtin 👑 ${g.size} kızın arasından!`} Sözüm söz: ${o.map(x => x[1].toLocaleLowerCase('tr')).join(', ')} 😘 Ne zaman görüşüyoruz?`, true);
       }
     };
   }
@@ -14767,7 +15152,9 @@
       const fa = e.target.closest('[data-famadd]'), fr = e.target.closest('[data-famrm]');
       if (fa) { const o = famMake(c, fa.dataset.famadd); notify(o ? `${o.name} aileye katıldı` : 'Bu rol için yaş uygun değil', '🌳'); ui.profileTab = 'fam'; refresh(); return; }
       if (fr) { famUnlink(c, byId(fr.dataset.famrm)); save(); ui.profileTab = 'fam'; refresh(); return; }
-      if (e.target.closest('[data-famdin]')) { location.hash = `#/chat/${famDinner(c).id}`; return; }
+      if (e.target.closest('[data-famdin]')) { ui.famSeat = ui.famSeat === c.id ? '' : c.id; ui.profileTab = 'fam'; refresh(); return; }
+      const fs = e.target.closest('[data-famseat]');
+      if (fs) { ui.famSeat = ''; location.hash = `#/chat/${famDinner(c, fs.dataset.famseat).id}`; return; }
       if (e.target.closest('[data-famlink]')) {
         const opts = chars().filter(o => o.id !== c.id && !isKin(c, o));
         if (!opts.length) { notify('Bağlanacak karakter yok', '🌳'); return; }
@@ -14947,7 +15334,9 @@
       ${row('👭 Kardeşler', me + gen(FAM_GEN[1]))}${row('🌷 Çocuklar', gen(FAM_GEN[2]) + (kids ? `<div style="margin-top:4px">${kids}</div>` : ''))}
       ${!fam.length && !kids ? '<div class="empty" style="padding:16px 10px">Henüz ailesinden kimse yok</div>' : ''}
       ${adds.length ? `<div class="sec-title">➕ Ailesinden biri</div><div class="chips">${adds.map(([r, l]) => `<button type="button" class="chip" data-famadd="${r}">${l}</button>`).join('')}</div>` : ''}
-      <div class="chips" style="margin-top:6px"><button type="button" class="chip" data-famlink="1">🔗 Var olan karakteri bağla</button>${fam.length ? '<button type="button" class="chip" data-famdin="1">🍽️ Aile yemeği</button>' : ''}${+c.rival ? `<span class="chip" title="Kardeşiyle olanı öğrendikçe artar; Better Than Her olayını açar">🏆 Rekabet ${+c.rival}/5</span>` : ''}${c.famOath ? '<span class="chip" title="Our Secret: ailesine söylemeyeceğine yemin etti">🗝️ Sır yemini</span>' : ''}</div>
+      <div class="chips" style="margin-top:6px"><button type="button" class="chip" data-famlink="1">🔗 Var olan karakteri bağla</button>${fam.length ? '<button type="button" class="chip" data-famdin="1">🍽️ Aile yemeği</button>' : ''}${c.famOath ? '<span class="chip" title="Our Secret: ailesine söylemeyeceğine yemin etti">🗝️ Sır yemini</span>' : ''}${c.famCrown && Date.now() - c.famCrown < 7 * 864e5 ? '<span class="chip" title="Aile turnuvasını kazandı: 7 gün akrabaları onunla olanları daha geç öğrenir">👑 Aile şampiyonu</span>' : ''}</div>
+      ${ui.famSeat === c.id && fam.length ? `<div class="sec-title">🪑 Sofrada kimin yanına oturursun?</div><div class="chips">${[c, ...famOf(c).slice(0, 3).map(([o]) => o)].map(o => `<button type="button" class="chip" data-famseat="${o.id}">🪑 ${esc(o.name.split(' ')[0])}</button>`).join('')}<button type="button" class="chip" data-famseat="peace" title="Herkesin Rekabet'i −2, Kıskançlık biraz artar">🕊️ Barıştır</button><button type="button" class="chip" data-famseat="">🍽️ Ortaya otur</button></div><p class="muted" style="margin:4px;font-size:12px">Yanına oturduğun keyiflenir, diğerlerinin ona 🏆 Rekabet'i 1 artar.</p>` : ''}
+      ${(rl => rl.length ? `<div class="sec-title">🏆 Rekabet</div><div class="chips">${rl.map(([o, v]) => `<a class="chip" href="#/p/${o.id}" title="${RV_TIER[v]} · 7 günde bir 1 azalır">🏆 ${esc(o.name.split(' ')[0])} ${v}/5 · ${RV_TIER[v]}</a>`).join('')}</div>` : +c.rival && !c.rv ? `<div class="chips"><span class="chip">🏆 Rekabet ${rvMax(c)}/5</span></div>` : '')(rvList(c))}
       <p class="muted" style="margin:10px 4px 0;font-size:12px">🧬 Yeni akraba aynı şehirden ve soyadından gelir; ten rengi, çoğu zaman göz ve saç rengi ortaktır. ❤️ Aşk 70'i geçince ailesinden biri kendiliğinden de katılabilir.</p>`;
   }
   function profileTab(c) {
@@ -15761,7 +16150,7 @@
           <div class="st-vals">${bools.map(f => { const on = !!(ch.fields || {})[f.id], k = ch.id + '|' + f.id; return `<button type="button" class="st-bool f-${esc(f.id)}${on ? ' on' : ''}${popped.has(k) ? ' pop' : ''}" data-stb="${esc(k)}" title="Dokun: değiştir">${esc(f.icon || '🔘')} ${esc(f.label)}<i>${on ? 'Evet' : 'Hayır'}</i></button>`; }).join('')}
             ${tr.map(t => `<span class="st-tr">${esc(t)}</span>`).join('')}
             ${charFields().some(f => f.id === FERT_ID) ? (v => `<span class="st-tr st-fert">🌱 %${v} ${fertWord(v)}</span>`)((ch.fields || {})[FERT_ID] == null || (ch.fields || {})[FERT_ID] === '' ? 50 : ch.fields[FERT_ID]) : ''}
-            ${(ch.fields || {}).hamile ? `<span class="st-tr st-preg" data-stpreg="${esc(ch.id)}" role="button" style="cursor:pointer" title="Dokun: ⏩ zamanı ileri al · ${babyDad(ch)} · ${HORM[hormOf(ch)][1]}${bellyOf(ch) ? ` · ${BELLY[bellyOf(ch)]}` : ''}">🤰 ${Math.max(1, pregWeek(ch))}. hafta ${HORM[hormOf(ch)][0]} · ${babyDad(ch, 1)} ⏩${timeX(ch) > 1 ? ` ⚡×${timeX(ch)}` : ''}</span>` : ch.postAt != null ? `<span class="st-tr st-preg" data-stpreg="${esc(ch.id)}" role="button" style="cursor:pointer" title="Dokun: ⏩ zamanı ileri al · 🩺 doktor kontrolü">🩹 Lohusa ${postWeek(ch)}/${POST_WEEKS}. hafta ⏩${timeX(ch) > 1 ? ` ⚡×${timeX(ch)}` : ''}</span>` : (ph => `<span class="st-tr st-cyc c-${ph}" title="Döngü günü">${CYCLE[ph].icon} ${cycleDay(ch)}. gün · ${CYCLE[ph].label}</span>`)(cyclePhase(ch))}${((n, m) => n || m ? `<span class="st-tr st-mark" data-stmark="${esc(ch.id)}" role="button" style="cursor:pointer" title="Dokun: izlerin listesi">💜 ${n} iz${m ? ` · sende ${m}` : ''}</span>` : '')(marksOf(ch).length, marksOf(ch, true).length)}${toyChip(ch)}${wetChip()}</div>
+            ${(ch.fields || {}).hamile ? `<span class="st-tr st-preg" data-stpreg="${esc(ch.id)}" role="button" style="cursor:pointer" title="Dokun: ⏩ zamanı ileri al · ${babyDad(ch)} · ${HORM[hormOf(ch)][1]}${bellyOf(ch) ? ` · ${BELLY[bellyOf(ch)]}` : ''}">🤰 ${Math.max(1, pregWeek(ch))}. hafta ${HORM[hormOf(ch)][0]} · ${babyDad(ch, 1)} ⏩${timeX(ch) > 1 ? ` ⚡×${timeX(ch)}` : ''}</span>` : ch.postAt != null ? `<span class="st-tr st-preg" data-stpreg="${esc(ch.id)}" role="button" style="cursor:pointer" title="Dokun: ⏩ zamanı ileri al · 🩺 doktor kontrolü">🩹 Lohusa ${postWeek(ch)}/${POST_WEEKS}. hafta ⏩${timeX(ch) > 1 ? ` ⚡×${timeX(ch)}` : ''}</span>` : (ph => `<span class="st-tr st-cyc c-${ph}" title="Döngü günü">${CYCLE[ph].icon} ${cycleDay(ch)}. gün · ${CYCLE[ph].label}</span>`)(cyclePhase(ch))}${((n, m) => n || m ? `<span class="st-tr st-mark" data-stmark="${esc(ch.id)}" role="button" style="cursor:pointer" title="Dokun: izlerin listesi">💜 ${n} iz${m ? ` · sende ${m}` : ''}</span>` : '')(marksOf(ch).length, marksOf(ch, true).length)}${toyChip(ch)}${wetChip()}${cntChip(ch)}</div>
           ${paramsOf().length ? `<div class="pv-bars">${pvBars(ch)}</div>` : ''}${feelBlock(ch)}
           <button type="button" class="st-feel st-wear" data-stwear="${esc(ch.id)}" title="Giydir · ✓ üstünde, ✗ bu sohbette çıktı">👗 ${(rs => rs.length ? `<b>${esc(dressState(ch, (th.undress || {})[ch.id]))}</b> · ${rs.map(r => r.off ? `<s>${esc(r.x.name)}</s>` : esc(r.x.name)).join(' · ')}` : esc((ch.wardrobe || []).length ? 'çıplak 🫣' : 'giydir'))(dressRows(ch, (th.undress || {})[ch.id]))}</button>
           <span class="st-tr st-mode" title="Son Mode: 🥴 Zevk'in ×${modeMulOf(th.mode)} artar">💥 ${esc(th.mode || 'mod yok')}</span></div></div>`;
@@ -16651,6 +17040,8 @@
       }
       // 👑 onun emrine evet / hayır
       if (yn && pend && /^emir_/.test(pend.t)) parts = [pickOne(domAnsPool(ch, pend.t, yn))];
+      // 🏆 "Ondan daha iyi miyim?" cevabı
+      if (yn && pend && pend.t === 'rvsor' && ch) { const ra = rvAnswer(ch, pend, yn); if (ra) parts = [ra]; }
       // 💡 kendi isteğine evet / hayır
       if (yn && pend && pend.t === 'istek' && BOT_WANT[pend.w]) parts = [pickOne(BOT_WANT[pend.w][yn === 'evet' ? 'yes' : 'no'])];
       // 👯 "{arkadaşı} da gelsin mi?" → evet: ikisiyle grup sohbeti açılır, birazdan oraya geçilir
@@ -16699,6 +17090,10 @@
       // 🌳 akrabasının seninle seviştiğini öğrenir · ❤️ Aşk 70+ iken bir kez ailesinden biri katılır
       if (!group && !yn && ch) {
         const fj = famTalk(ch, userMsg.text); if (fj) parts.unshift(fj);
+        // 🏆 Rekabet 2+ akrabası varsa bazen "Ondan daha iyi miyim?" · 📒 Choise sözünü hatırlatır
+        const rq = !fj && !opts.events && !pend && rvAsk(ch);
+        if (rq) { parts.push(rq.line); th.botAsk = { t: 'rvsor', o: rq.o }; }
+        const cr = !opts.events && chRemind(ch); if (cr) parts.push(cr);
         const fi = !opts.events && famIntro(ch);
         if (fi) { parts.push(fi.line); list.push({ id: Store.uid(), from: 'sys', text: fi.note, ts: nowTs() + 5 }); }
       }
@@ -17569,6 +17964,13 @@
       const w = wetOf(th);
       return w ? `<span class="st-tr st-wet" title="Islaklık: her üç mesajlaşmada bir seviye kurur">💧 ${WET_LV[w]}</span>` : '';
     }
+    // 🔢 durum sayaçları çipi: sadece sıfır olmayanlar (yük, içinde, sarılma, sıkma, teknik)
+    function cntChip(ch) {
+      const b = Object.keys(CNT).map(k => [k, cntOf(th, k)]).filter(([, v]) => v).map(([k, v]) => `${CNT[k].ic} ${cntLv(k, v)}`);
+      if (th.stroke) b.push(`🎚️ ${STROKE_L[th.stroke]}`);
+      if (ch && +ch.kegel) b.push(`💪 ${+ch.kegel}`);
+      return b.length ? `<span class="st-tr st-cnt" title="Durum sayaçları: bazı olaylar bunlara göre açılır (Olay Kitabı · Durum sayaçları)">${b.join(' · ')}</span>` : '';
+    }
     function toySheet(ch) {
       const u = (th.undress || {})[ch.id] || {}, o = outfitOf(ch), first = String(ch.name || '').split(' ')[0], st = ch.stretch || 0, now = ch.life || 0;
       const worn = ['tipa', 'oyuncak'].map(s => [s, clItem(o[s])]).filter(([s, x]) => x && !slotOff(u, s));
@@ -18074,6 +18476,8 @@
         // 💧 ıslakken ıslaklık olayları; sırılsıklamken beyaz / file bikini şeffaf
         if (e.wetMin && wetOf(th) >= e.wetMin) add(1.5, '💧 Islak');
         if (e.id === 'mvbe22wetwhite' && wetOf(th) >= 3) add(2, '🤍 Bikinisi şeffaf');
+        // 🔢 sayacı tutan olay (dolu, cılız, sarılı, sıkıyor, teknik) öne çıkar
+        if (ch) { const cr = cntRule(e); if (cr && (cr.min || cr.any || cr.need) && !cntBlock(ch, e)) add(1.8, '🔢 Durum uygun'); }
         if (les && isLesEv(e)) { add(2.5, '👩‍❤️‍👩 Lezbiyen ilişki'); if ((e.cat === LES_FIN) === lesHot) add(1.5, lesHot ? 'Bitiş zamanı' : 'Isınma zamanı'); }
         if (likes.has(e.id)) add(1.5, '❤️ Sevdiği');
         if (nw.has(e.id)) add(1.2, '🆕 Yeni olay');
@@ -18524,6 +18928,8 @@
           const a = wetOf(th), b = wetSet(th, ne.wetFx === 'dry' ? 0 : a + (+ne.wet || 0));
           if (b !== a) o.onChanges = [...(o.onChanges || []), { who: String((c || {}).name || '').split(' ')[0] || 'O', label: '💧 Islaklık', from: WET_LV[a], to: WET_LV[b], up: b >= a }];
         }
+        // 🔢 durum sayaçları (yük, içinde kalma, sarılma, sıkma, teknik)
+        if (ne) { const cc = cntApply(th, ne, c, !!protEvId('condom') && ctx.done.has(protEvId('condom'))); if (cc.length) o.onChanges = [...(o.onChanges || []), ...cc]; }
         if (ne && String(catOfEv(ne).label).toLocaleLowerCase('tr') === 'nursing') {
           th.nurseRun = (th.nurseRun || 0) + 1;
           charIds.map(byId).filter(Boolean).forEach(k => { k.lastNurse = Date.now(); k.nurseN = (+k.nurseN || 0) + 1; });
@@ -18778,6 +19184,11 @@
       }
       const vc = virginFx(e.id, ids);
       if (vc.length) evc.changes = [...(evc.changes || []), ...vc];
+      // 💧 ıslaklık + 🔢 durum sayaçları (v1324: ikisi de önceden sadece senaryo yolunda eventScene'de işliyordu)
+      { const ne = allEvents().find(x => x.id === e.id) || e, k = byId(ids[0]), who = String((k || {}).name || '').split(' ')[0] || 'O';
+        if (ne.wet || ne.wetFx) { const a = wetOf(th), b = wetSet(th, ne.wetFx === 'dry' ? 0 : a + (+ne.wet || 0)); if (b !== a) evc.changes = [...(evc.changes || []), { who, label: '💧 Islaklık', from: WET_LV[a], to: WET_LV[b], up: b >= a }]; }
+        const cc = cntApply(th, ne, k, !!protEvId('condom') && ctx.done.has(protEvId('condom')));
+        if (cc.length) evc.changes = [...(evc.changes || []), ...cc]; }
       if (mem && mem.fx.length) {
         const fx = mem.fx.map(([l, d]) => { const p = allParams().find(x => x.who !== 'me' && memLow(x.label) === l); return p && { p: 'p:' + p.id, d }; }).filter(Boolean);
         const r6 = fx.length ? applyOutcome({ text: '', effects: fx }, ids) : null;
@@ -21376,6 +21787,8 @@
     tanis: { ok: () => false, yes: [], no: [] },
     // 😤 kıskanç karakterin sorusu ("Başka biri seni hiç böyle boşalttı mı?"; ksSub alt konusu th.botAsk.ks): evet → Kıskançlık +8, hayır → ❤️ Aşk +3 (olay yok)
     kiskansor: { ok: () => false, yes: [], no: [] },
+    // 🏆 "Ondan daha iyi miyim?" (rvAsk, th.botAsk.o akrabası): cevap rvAnswer'dan (olay yok)
+    rvsor: { ok: () => false, yes: [], no: [] },
     // 💬 sohbet soruları (v1086; chatAsk seçer, sevişmiyorken): 💭 hatıra ({olay} bu sohbette olmuş bir olay, evet → o olay) · 👀 mekân · 🌙 saat (tok gece / sabah) ·
     // 👭 arkadaşı ({diger}) · 📅 yarın · 💜 iz · 🎲 cesaretlik · 🏡 gelecek · 🌍 memleket ({sehir})
     hatira: { ok: () => false, yes: '@ask', no: [] },
@@ -22303,6 +22716,27 @@
   const isKin = (a, b) => !!(a && b && FAM_ROLE[(a.fam || {})[b.id]]);
   const kinIn = ids => (ids || []).some((x, i) => ids.slice(i + 1).some(y => isKin(byId(x), byId(y))));
   const famAge = c => +(c || {}).age || ((AGE_R[cmTrait(c || {}, 'Age')] || [25])[0]);
+  /* 🏆 Rekabet (v1325): c.rv = { [rakip rid]: 0–5 } (rid = cmRid || id, ilan kızı karaktere dönünce de aynı), c.rvAt = { rid: son artış }.
+   * Her 7 günde −1 soğur (rvGet okurken hesaplar). Kaynaklar: akrabasıyla olanı öğrenmesi (her rol), 👑 Choise'da ona kaybetmek (+1, akrabaysa +2),
+   * 🍽️ aile yemeğinde başkasının yanına oturman, ❔ "Ondan daha iyi miyim?" cevabı / söylentisi. Eski tek sayı c.rival sadece c.rv yokken sayılır; rivalMin → rvMax */
+  const RV_TIER = ['', '🔥 Kıvılcım', '😏 Laf sokma', '🏁 Yarış', '⚔️ Kapışma', '💣 Savaş'];
+  const rvKey = c => (c && (c.cmRid || c.id)) || '';
+  const rvFind = k => byId(k) || chars().find(c => c.cmRid === k) || cmAds().find(x => x.id === k) || null;
+  function rvGet(c, o) {
+    const k = typeof o === 'string' ? o : rvKey(o), v = +((c && c.rv) || {})[k] || 0;
+    if (!v) return 0;
+    return Math.max(0, v - Math.floor((Date.now() - (+(c.rvAt || {})[k] || Date.now())) / (7 * 864e5)));
+  }
+  function rvAdd(c, o, d) {
+    if (!c || !o || rvKey(c) === rvKey(o)) return 0;
+    const k = rvKey(o), v = Math.max(0, Math.min(5, rvGet(c, k) + d));
+    c.rv = c.rv || {}; c.rvAt = c.rvAt || {};
+    if (v) { c.rv[k] = v; c.rvAt[k] = Date.now(); } else { delete c.rv[k]; delete c.rvAt[k]; }
+    if (!byId(c.id)) cmSaveAds();
+    return v;
+  }
+  const rvList = c => Object.keys((c && c.rv) || {}).map(k => [rvFind(k), rvGet(c, k)]).filter(([o, v]) => o && v).sort((a, b) => b[1] - a[1]);
+  const rvMax = c => { const l = rvList(c); return l.length ? l[0][1] : c && !c.rv ? Math.min(5, +c.rival || 0) : 0; };
   function famSet(a, b, r) {
     if (!a || !b || a.id === b.id || !FAM_INV[r]) return;
     (a.fam = a.fam || {})[b.id] = r; (b.fam = b.fam || {})[a.id] = FAM_INV[r];
@@ -22388,6 +22822,51 @@
   };
   const FAM_NAME = { anne: ['Annemden neden bahsediyorsun? 🤨', 'Annemi karıştırma şimdi 😅'], kızı: ['Kızımı neden soruyorsun? 🤨', '{d} mi? Benimle konuşurken onu düşünme 😏'],
     kardeş: ['{d} mi? Neden onu soruyorsun? 😒', 'Kardeşimi bırak, ben buradayım 😏'], teyze: ['Teyzemi neden soruyorsun? 😅', '{d} mi? Garip bir soru 🤨'], yeğen: ['Yeğenimi neden soruyorsun? 🤨', '{d} mi? Ben buradayım 😏'] };
+  /* 🏆 rekabet eksenleri (v1325): anahtar = {d}'nin konuşana göre rolü. anne ↔ kızı: gençlik / tecrübe · kardeş: hep o · teyze ↔ yeğen: aile dedikodusu.
+   * ask: "Ondan daha iyi miyim?" (th.botAsk rvsor) · yes / no: cevabına tepkisi · hy / hn: söylentiyi duyan akraba (sen onu / beni üstün tuttun) · proof: Rekabet 3+ kanıt */
+  const RV_FAM = {
+    anne: { ask: ['Annemle mi daha iyiydi, benimle mi? Dürüst ol 😏', 'Ben daha gencim ama o tecrübeli… hangimiz? 🤨'],
+      yes: ['Biliyordum 😌 gençlik kazanır', 'Annem duymasın ama… çok mutlu oldum 🙈'], no: ['Annem mi?! Peki… kendimi kanıtlayacağım 😤', 'Tecrübe ha? Görürsün sen 😤'],
+      hy: ['Annemi benden üstün tutmuşsun… duydum 😤', '{d} ile kıyaslamışsın, ben kaybetmişim. Bu iş burada bitmez 😤'], hn: ['Beni annemden üstün tutmuşsun, duydum 🙈', '{d} biraz bozulmuş… ama ben çok mutluyum 😏'],
+      proof: ['Annem bunu sana yapmadı, değil mi? 😈', '{d} yorulur, ben yorulmam 😏'] },
+    kızı: { ask: ['Kızımla mı daha güzeldi, benimle mi? Dürüst ol 😏', 'O genç, ben tecrübeliyim… hangimiz? 🤨'],
+      yes: ['Tecrübe her zaman kazanır 😌', 'Kızım duymasın… ama içim ısındı 🙈'], no: ['Kızım mı? Peki… sana tecrübe neymiş göstereceğim 😤', 'Gençlik geçer canım, görürsün 😏'],
+      hy: ['Kızımı benden üstün tutmuşsun… duydum 😤', '{d} ile kıyaslamışsın, ben kaybetmişim. Bunu konuşacağız 😤'], hn: ['Beni kızımdan üstün tutmuşsun, duydum 😌', '{d} biraz surat asmış… ben ise gülümsüyorum 😏'],
+      proof: ['Kızım bunu bilmez, ben bilirim 😈', '{d} acele eder, ben sabrederim 😏'] },
+    kardeş: { ask: ['Kardeşimle mi daha iyiydi, benimle mi? Dürüst ol 😏', 'Hep o mu kazanacak? Söyle, hangimiz? 🤨'],
+      yes: ['Biliyordum! Bu sefer ben kazandım 🏆', 'Ona söyleme ama… bayıldım bu cevaba 😈'], no: ['Yine mi o?! Peki, yarış daha bitmedi 😤', 'Hep o… ama son sözü ben söyleyeceğim 😤'],
+      hy: ['Kardeşimi benden üstün tutmuşsun… duydum 😤', '{d} her şeyi anlatıyor, biliyorsun değil mi? Yarış kızıştı 😤'], hn: ['Beni kardeşimden üstün tutmuşsun 🏆 duydum', '{d} çatlıyor şu an 😏 çok tatlı'],
+      proof: ['Kardeşim bunu sana yapmadı, değil mi? 😈', '{d} bunu yapmaya cesaret edemez 😏'] },
+    teyze: { ask: ['Teyzemle mi daha iyiydi, benimle mi? Dürüst ol 😏', 'Teyzem her şeyi anlatıyor… şimdi sen anlat, hangimiz? 🤨'],
+      yes: ['Biliyordum 😌 teyzem duymasın', 'Aile toplantısında gülümseyeceğim şimdi 🙈'], no: ['Teyzem mi?! Peki… göreceğiz 😤', 'Bunu aile toplantısında konuşmayalım bari 😤'],
+      hy: ['Teyzemi benden üstün tutmuşsun… bütün aile duydu 😤', '{d} her yerde anlatıyor, haberin olsun 😤'], hn: ['Beni teyzemden üstün tutmuşsun, duydum 🙈', '{d} bugün çok sessizdi… sebebi sen misin? 😏'],
+      proof: ['Teyzem bunu sana yapmadı, değil mi? 😈', '{d} anlatır, ben yaparım 😏'] },
+    yeğen: { ask: ['Yeğenimle mi daha iyiydi, benimle mi? Dürüst ol 😏', 'Yeğenim genç ama ben teyzesiyim… hangimiz? 🤨'],
+      yes: ['Teyze her zaman bilir 😌', 'Yeğenime söylemem, merak etme 🤫'], no: ['Yeğenim mi? Peki… teyzesi ne yapar görürsün 😤', 'Gençlere kanma bu kadar 😏'],
+      hy: ['Yeğenimi benden üstün tutmuşsun… bunu aileden duydum 😤', '{d} her yerde anlatıyor 😤'], hn: ['Beni yeğenimden üstün tutmuşsun, duydum 😌', '{d} biraz bozulmuş ama geçer 😏'],
+      proof: ['Yeğenim bunu sana yapmadı, değil mi? 😈', '{d} daha çok şey öğrenecek, benden 😏'] }
+  };
+  // ❔ "Ondan daha iyi miyim?": seviştiği akrabası varsa ve ona Rekabet 2+ ise %20 sorar → th.botAsk { t: 'rvsor', o }
+  function rvAsk(ch) {
+    const f = famOf(ch).filter(([o]) => o.sexAt && rvGet(ch, o) >= 2);
+    if (!f.length || Math.random() > .2) return null;
+    const [o, r] = pickOne(f);
+    return { line: pickOne(RV_FAM[r].ask).replace(/\{d\}/g, o.name.split(' ')[0]), o: o.id };
+  }
+  /* cevap: evet (soran daha iyi) → ❤️ Aşk +3, Rekabet −1 · hayır (akrabası daha iyi) → Kıskançlık +8, Rekabet +1. %30 söylenti akrabaya ulaşır: o.rvNote
+   * (kendi sohbetinde sonraki cevabında söyler); evet'i duyan akrabanın Rekabet'i +1, hayır'ı duyan sadece keyiflenir */
+  function rvAnswer(ch, pend, yn) {
+    const o = byId(pend.o), r = o && (ch.fam || {})[o.id];
+    if (!o || !RV_FAM[r]) return '';
+    if (yn === 'evet') { rvAdd(ch, o, -1); const ap = allParams().find(x => x.who !== 'me' && String(x.label).toLocaleLowerCase('tr') === 'aşk'); if (ap) applyOutcome({ text: '', effects: [{ p: 'p:' + ap.id, d: 3 }] }, [ch.id]); }
+    else { rvAdd(ch, o, 1); kisBump(ch, 8); }
+    if (Math.random() < .3) {
+      const ri = FAM_INV[r], P = RV_FAM[ri];
+      if (yn === 'evet') rvAdd(o, ch, 1);
+      if (P) o.rvNote = pickOne(yn === 'evet' ? P.hy : P.hn).replace(/\{d\}/g, ch.name.split(' ')[0]);
+    }
+    return pickOne(RV_FAM[r][yn === 'evet' ? 'yes' : 'no']).replace(/\{d\}/g, o.name.split(' ')[0]);
+  }
   const FAM_TELL_RE = /(yattım|yattık|seviştim|seviştik|birlikte olduk|bir şey yaşadık|aramızda bir şey|itiraf)/;
   const famMet = o => threadsOf(o).some(t => msgsOf(t).some(m => m.from === 'me'));
   const famState = o => o.sexAt ? 'sex' : famMet(o) ? 'met' : '';
@@ -22396,21 +22875,27 @@
     const low = String(text || '').toLocaleLowerCase('tr'), fam = famOf(ch), nm = o => o.name.split(' ')[0], fill = (s, o) => s.replace(/\{d\}/g, nm(o));
     // 🤫 kendin söyledin
     const tf = fam.find(([o]) => o.sexAt && !told[o.id] && low.includes(nm(o).toLocaleLowerCase('tr')) && FAM_TELL_RE.test(low));
-    if (tf) { const [o, r] = tf; told[o.id] = 1; seen[o.id] = o.sexAt; kisBump(ch, 4); if (r === 'kardeş') ch.rival = Math.min(5, (+ch.rival || 0) + 1); return fill(pickOne(FAM_MSG[r].told), o); }
+    if (tf) { const [o, r] = tf; told[o.id] = 1; seen[o.id] = o.sexAt; kisBump(ch, 4); rvAdd(ch, o, 1); return fill(pickOne(FAM_MSG[r].told), o); }
+    // 🗣️ akrabasından duyduğu söylenti (rvAnswer)
+    if (ch.rvNote) { const n = ch.rvNote; delete ch.rvNote; return n; }
     for (const [o, r] of fam) {
       const P = FAM_MSG[r];
       if (!P) continue;
       if (o.sexAt && o.sexAt > (+seen[o.id] || 0)) {
-        if (!told[o.id] && Math.random() > (o.famOath ? .1 : .35)) continue;
+        // 🗝️ sır yemini %10 · 👑 7 gün içinde aile turnuvası şampiyonu %20 · yoksa %35 öğrenir
+        if (!told[o.id] && Math.random() > (o.famOath ? .1 : o.famCrown && Date.now() - o.famCrown < 7 * 864e5 ? .2 : .35)) continue;
         seen[o.id] = o.sexAt;
         const jl = jealousOf(ch) || relV(ch, 'aşk') >= 60;
         if (told[o.id]) kisBump(ch, 4);
         else { kisBump(ch, jl ? 12 : 4); const sp = allParams().find(x => x.id === 'suphe'); if (sp) applyOutcome({ text: '', effects: [{ p: 'p:suphe', d: 10 }] }, [ch.id]); }
-        if (r === 'kardeş') ch.rival = Math.min(5, (+ch.rival || 0) + 1);
+        rvAdd(ch, o, 1);
         return fill(pickOne(told[o.id] ? P.told : jl ? P.jl : P.ok), o);
       }
       if (!said[o.id] && famState(o)) { said[o.id] = 1; return fill(pickOne(P.met), o); }
     }
+    // 🏆 Rekabet 3+: %12 kanıt yarışı lafı
+    const pf = fam.filter(([o]) => o.sexAt && rvGet(ch, o) >= 3);
+    if (pf.length && Math.random() < .12) { const [o, r] = pickOne(pf); return fill(pickOne(RV_FAM[r].proof), o); }
     const nf = fam.find(([o]) => low.includes(nm(o).toLocaleLowerCase('tr')));
     return nf && Math.random() < .3 ? fill(pickOne(FAM_NAME[nf[1]]), nf[0]) : '';
   }
@@ -22425,7 +22910,7 @@
     if (e.famDinner && !(c.famDinner && Date.now() - c.famDinner < 864e5)) return 'sadece 🍽️ aile yemeğinden sonraki 24 saatte';
     if (e.oath && !c.famOath) return 'önce 🗝️ Our Secret ile sır yemini etmiş olmalı';
     if (e.famTold && !Object.keys(c.famTold || {}).length) return 'önce akrabasıyla olanı ona kendin söylemiş olmalısın';
-    if (e.rivalMin && (+c.rival || 0) < e.rivalMin) return `🏆 Rekabet en az ${e.rivalMin} olmalı (şu an ${+c.rival || 0})`;
+    if (e.rivalMin && rvMax(c) < e.rivalMin) return `🏆 Rekabet en az ${e.rivalMin} olmalı (şu an ${rvMax(c)})`;
     return '';
   }
   // 📚 kitap tablosu: aile olayının kapısı tek cümle
@@ -22434,14 +22919,27 @@
   const FAM_DINNER = { _: ['Hoş geldin! Herkes seni bekliyordu 🙈', 'Otur şöyle, yanıma 😌'], anne: ['Hoş geldin, aç mısın? 🍲', 'Demek meşhur misafir sensin 😏'],
     kardeş: ['Selam! Sonunda hep birlikteyiz 😏', 'Onun yanına oturma, benim yanım boş 😈'], kızı: ['Annemin misafiri sen misin? 🙂', 'Masaya bir tabak daha koydum 🍽️'],
     teyze: ['Hoş geldin! Ben teyzesiyim, her şeyi bilirim 😏'], yeğen: ['Selam! Teyzem senden çok bahsetti 🙈'] };
-  function famDinner(c) {
+  /* 🪑 yer seçimi (v1325, famTab): seat = kızın id'si → o keyiflenir, sofradaki diğerlerinin ona Rekabet'i +1 · 'peace' 🕊️ barıştır → herkesin birbirine
+   * Rekabet'i −2 ama Kıskançlık +2 · '' ortaya otur → değişmez */
+  const FAM_SEAT = { got: ['Yanıma oturdun 😌 herkes gördü', 'Biliyordum, yanıma gelirsin 😏', 'Tabağını ben doldururum 🍽️'],
+    miss: ['Tabii, onun yanına… 🙄', 'Yer var burada da, neyse 😒', 'Hıh. Afiyet olsun 😤'],
+    peace: ['Tamam… bu akşamlık barış 🕊️', 'Haklısın, aile aile 😌', 'Peki, kavga yok. Ama gözüm üstünde 😏'] };
+  function famDinner(c, seat) {
     const rel = famOf(c).slice(0, 3), ids = [c.id, ...rel.map(([o]) => o.id)], now = Date.now();
     let g = groups().find(t => t.famDinner && t.members.length === ids.length && ids.every(id => t.members.includes(id)));
     if (!g) { g = { id: Store.uid(), group: true, famDinner: 1, members: ids, title: `🍽️ Aile yemeği · ${c.name.split(' ')[0]}`, created: now, opened: 0 }; threads().push(g); }
-    const ms = msgsOf(g);
+    const ms = msgsOf(g), all = [c, ...rel.map(([o]) => o)], sat = seat && byId(seat);
     ms.push({ id: Store.uid(), from: 'sys', text: '🍽️ Aile yemeği: gergin bakışlar, iğneli laflar. Bu sohbette sadece sohbet ve gündelik olaylar olur.', ts: now });
     ms.push({ id: Store.uid(), from: 'her', who: c.id, text: pickOne(FAM_DINNER._), ts: now + 1 });
     rel.forEach(([o, r], i) => ms.push({ id: Store.uid(), from: 'her', who: o.id, text: pickOne(FAM_DINNER[r] || FAM_DINNER._), ts: now + 2 + i }));
+    if (sat && ids.includes(sat.id)) {
+      ms.push({ id: Store.uid(), from: 'sys', text: `🪑 Yanına oturduğun: ${sat.name.split(' ')[0]}`, ts: now + 10 });
+      ms.push({ id: Store.uid(), from: 'her', who: sat.id, text: pickOne(FAM_SEAT.got), ts: now + 11 });
+      all.filter(x => x.id !== sat.id).forEach((x, i) => { rvAdd(x, sat, 1); if (i < 2) ms.push({ id: Store.uid(), from: 'her', who: x.id, text: pickOne(FAM_SEAT.miss), ts: now + 12 + i }); });
+    } else if (seat === 'peace') {
+      ms.push({ id: Store.uid(), from: 'sys', text: '🕊️ Ortaya oturup herkesi barıştırmaya çalıştın', ts: now + 10 });
+      all.forEach((x, i) => { all.forEach(y => { if (y !== x) rvAdd(x, y, -2); }); kisBump(x, 2); if (i < 2) ms.push({ id: Store.uid(), from: 'her', who: x.id, text: pickOne(FAM_SEAT.peace), ts: now + 11 + i }); });
+    }
     [c, ...rel.map(([o]) => o)].forEach(x => { x.famDinner = now; });
     save();
     return g;
@@ -24655,7 +25153,7 @@
     flix: ['#e50914', '#ff5a5f', '#000000'], live: ['#ff1744', '#ff9100', '#120606'], shop: ['#00bfa5', '#64ffda', '#06171a'], jobs: ['#1e88e5', '#64b5f6', '#07121e'],
     school: ['#5c6bc0', '#9fa8da', '#0a0d1f'], impact: ['#ffd54f', '#4fc3f7', '#0d1424'], gasino: ['#ffd700', '#ff1744', '#140a00'], church: ['#d4af37', '#f5f0e1', '#120f0a'],
     farm: ['#8bc34a', '#ffeb3b', '#0d1406'], massage: ['#26a69a', '#b2dfdb', '#06140f'], secret: ['#00e676', '#1de9b6', '#04120a'], amor: ['#ff4f81', '#ffb3c6', '#1a0710'],
-    clinic: ['#29b6f6', '#b3e5fc', '#05131c'], conf: ['#ab47bc', '#ce93d8', '#12071a'], cr: ['#ff6f00', '#ffca28', '#1a0d00'], ch: ['#ffd54f', '#ff8a65', '#1a1006'],
+    clinic: ['#29b6f6', '#b3e5fc', '#05131c'], health: ['#26a69a', '#a5d6a7', '#061a17'], conf: ['#ab47bc', '#ce93d8', '#12071a'], cr: ['#ff6f00', '#ffca28', '#1a0d00'], ch: ['#ffd54f', '#ff8a65', '#1a1006'],
     events: ['#5c6bc0', '#ef5350', '#0b0d1c'], news: ['#212121', '#8d6e63', '#f5f1e8', '#5d4037'], doodle: ['#4285f4', '#ea4335', '#ffffff', '#5f6368'], guide: ['#00897b', '#4db6ac', '#061412'],
     play: ['#7c4dff', '#00e5ff', '#0a0618'], mag: ['#d4af37', '#e0607e', '#140609'], deephug: ['#ffb020', '#ff5d8f', '#140b16'], station: ['#66c0f4', '#75b022', '#171a21'], booble: ['#4285f4', '#34a853', '#ffffff', '#5f6368'], studio: ['#ff5fa2', '#8c7bff', '#120a1e'], halloween: ['#ff6d00', '#8e24aa', '#0d0610']
   };
@@ -28467,7 +28965,149 @@
     if (e.wetMax != null && w > e.wetMax) return `zaten ıslak (💧 ${WET_LV[w]})`;
     return '';
   };
-  const sleepNight = m => Math.floor((m - 420) / 1440);
+  /* 🔢 v1324 durum sayaçları (Tur 40 / 41 / 43 / 44 / 47; önceden `after` listeleriyle geçiştiriliyordu): th.cnt = { k: { v, at } }, th.stroke = teknik.
+   * CNT: seviyeler, üst sınır, decay (kaç mesajda bir seviye düşer; yoksa düşmez). CNT_EV: olay başlığı → up (+n), set (=n), min (en az), any (yüklerden biri ≥ 1),
+   * stroke (tekniği seçer), need (tekniği şart koşar), kegel (karakterin c.kegel'i +n). Etikete göre otomatik: cntAuto. Olay verisine (system.js) dokunmaz. */
+  const CNT = {
+    vLoad: { ic: '🍑🫙', l: 'Önü dolu', lv: ['boş', '1 yük', '2 yük', 'ağzına kadar'], max: 3, need: 'önce önüne boşalmalısın' },
+    aLoad: { ic: '🍩🫙', l: 'Arkası dolu', lv: ['boş', '1 yük', '2 yük', 'ağzına kadar'], max: 3, need: 'önce arkasına boşalmalısın' },
+    inside: { ic: '🔩', l: 'İçinde', lv: ['dışarıda', 'içinde'], max: 1, need: 'önce boşalıp içinde kalmalısın' },
+    soft: { ic: '🫠', l: 'Sertlik', lv: ['sert', 'cılız', 'kayıyor'], max: 2, need: 'önce içinde cılızlaşmalısın' },
+    spurt: { ic: '🔢', l: 'Vuruşla boşalma', max: 9, need: 'önce vuruşla boşalmalısın' },
+    hug: { ic: '🫂', l: 'Sarılma', lv: ['yok', 'gevşek', 'sıkı', 'kilit'], max: 3, decay: 6, need: 'önce sımsıkı sarılmalısınız' },
+    clench: { ic: '🫦', l: 'Sıkma', max: 5, decay: 6, need: 'önce seni içinde sıkmalı' }
+  };
+  const STROKE_L = { full: 'tam boy', pulse: 'zonklama', circle: 'dairesel', stop: 'dur-kalk', rise: 'hızlanan', angle: 'açı arama', edge: 'uçta', her: 'onun temposu', grind: 'kasık sürtme' };
+  const cntLv = (k, v) => (CNT[k].lv || [])[v] || String(v);
+  const cntOf = (th, k) => {
+    const x = th && th.cnt && th.cnt[k];
+    if (!x || !x.v) return 0;
+    const d = CNT[k].decay;
+    return d ? Math.max(0, x.v - Math.floor((wetN(th) - (+x.at || 0)) / d)) : x.v;
+  };
+  const cntSet = (th, k, v) => { (th.cnt = th.cnt || {})[k] = { v: Math.max(0, Math.min(CNT[k].max, v)), at: wetN(th) }; return th.cnt[k].v; };
+  const CNT_EV = (() => {
+    const m = {};
+    const put = (ts, r) => ts.split('|').forEach(t => {
+      const k = t.toLocaleLowerCase('tr'), o = m[k] = m[k] || {};
+      Object.entries(r).forEach(([f, v]) => { o[f] = v && typeof v === 'object' && !Array.isArray(v) ? Object.assign(o[f] || {}, v) : v; });
+    });
+    // 🫙 Tur 41 dolu dolu (yükler: içine bitişlerde cntAuto +1)
+    put('Top It Up', { min: { vLoad: 1 } }); put('Third Time Inside|Brim Full', { min: { vLoad: 2 } });
+    put('Sloppy Seconds Ride|Squish Squish|Creamy Missionary|Push It Back In|Belly Press|Walk Around Full|Clench Seal', { min: { vLoad: 1 } });
+    put('Full Belly Spoon', { min: { vLoad: 3 } });
+    put('Anal Top Up', { min: { aLoad: 1 } }); put('Three Loads Deep|Gut Brim', { min: { aLoad: 2 } });
+    put('Sloppy Anal|Anal Belly Bulge|Squeeze And Ride|Anal Belly Rub|Plug It Full|Keep It All Day', { min: { aLoad: 1 } });
+    put('Gut Gurgle', { min: { aLoad: 3 } });
+    put('Both Holes Full|Double Leak|Full Body Warm', { min: { vLoad: 1, aLoad: 1 } });
+    put('Slow Pour|Squat And Push|Mirror Drain|Fingers Scoop', { min: { vLoad: 1 }, set: { vLoad: 0 } });
+    put('Anal Pour|Anal Squat Push|Unplug Gush', { min: { aLoad: 1 }, set: { aLoad: 0 } });
+    put('Shower Drain|Heavy Belly Nap|Towel Underneath|Still Leaking Morning|Count The Loads|Panty Soaked|Warm Inside All Day', { any: 1, set: { vLoad: 0, aLoad: 0 } });
+    // 🫠 Tur 40 içinde kal / cılız kal
+    put('Half Hard Inside|Lazy Grind|Squeeze To Keep|Anal Half Hard', { min: { inside: 1 }, set: { soft: 1 } });
+    put('Slipping Out Slowly|Anal Slip Out', { min: { inside: 1 }, set: { soft: 2, inside: 0 } });
+    put('Hard Again Inside|Anal Hard Again', { min: { inside: 1 }, set: { soft: 0 } });
+    put('Soft Second Load|Aftershock Pulse|Milked While Soft|Trickle Inside|Anal Soft Second|Anal Aftershock|Anal Milk Out', { min: { soft: 1 } });
+    put('The Pop|Hand Under|Bathroom Walk', { min: { inside: 1 }, set: { inside: 0, soft: 0 } });
+    put('Still Connected', { min: { inside: 1 } });
+    put('Overflow Count', { min: { spurt: 1 }, set: { spurt: 0 } });
+    // 🎚️ Tur 43 vuruş teknikleri → tekniğe göre bitişler
+    Object.entries({ 'Full Length Strokes': 'full', 'Pulse Only': 'pulse', 'Corkscrew Hips': 'circle', 'Stop And Count': 'stop', 'Rising Tempo': 'rise', 'Angle Hunt': 'angle', 'Edge And Hold': 'edge', 'Her Pace': 'her', 'Grind Not Thrust': 'grind' })
+      .forEach(([t, s]) => put(t, { stroke: s }));
+    Object.entries({ 'Pulse Finish': ['pulse'], 'Full Pull Last Stroke': ['full'], 'Stop Count Spill': ['stop'], 'Grind Together': ['grind', 'her'], 'Edge Spill': ['edge'] })
+      .forEach(([t, s]) => put(t, { need: s }));
+    // 🔒 Tur 44 sıkma (seks olayları cntAuto +1, bitişler ≥ 1)
+    put('Not Letting Go|Pushed Out', { min: { clench: 1 }, set: { clench: 0 } });
+    put('Clench Seal', { set: { clench: 0 } });
+    put('Training Session', { kegel: .5 });
+    put('Duel Lost|Count Lost', { min: { clench: 2 } });
+    // 🫂 Tur 47 sarılma (sarılma olayları cntAuto +1, bitişler ≥ 1)
+    put('Front Hugging|Back Hugging', { up: { hug: 1 } });
+    put('Hug Tighter Finish', { min: { hug: 3 } });
+    put('Five More Minutes|Sticky Unhug|Hug Count|Fall Asleep Hugging', { min: { hug: 1 }, set: { hug: 0 } });
+    return m;
+  })();
+  const CNT_OUT_RE = /pull|cumshot|condom|facial|outside|dışarı/i;
+  // olayın sayaç kuralı: tablo + etiketlerden gelenler (olay nesnesine göre önbellekli; dönen nesne değiştirilmez)
+  const cntCache = new WeakMap();
+  function cntRule(e) {
+    if (!e || typeof e !== 'object') return null;
+    if (cntCache.has(e)) return cntCache.get(e);
+    const r = cntRule0(e);
+    cntCache.set(e, r);
+    return r;
+  }
+  function cntRule0(e) {
+    const tg = (e.tags || []).map(x => String(x).toLocaleLowerCase('tr')), has = t => tg.includes(t), t = String(e.title || '').toLocaleLowerCase('tr');
+    const r = JSON.parse(JSON.stringify(CNT_EV[t] || {})), fin = has('boşalma');
+    const tbl = CNT_EV[t] || {};
+    if (fin && (has('vajinal') || has('anal')) && !has('çekme') && !CNT_OUT_RE.test(e.title) && e.cat !== LES_FIN) r.load = { v: has('vajinal'), a: has('anal') };
+    if (fin && has('vuruşla')) r.up = Object.assign(r.up || {}, { spurt: 3 });
+    if (has('sarılma') && !fin && !(tbl.set || {}).hasOwnProperty('hug')) r.up = Object.assign(r.up || {}, { hug: 1 });
+    if (has('sarılma') && fin) r.min = Object.assign({ hug: 1 }, r.min || {});
+    if (has('daralt') && !fin && !has('içinde') && !has('dolu')) r.up = Object.assign(r.up || {}, { clench: 1 });
+    if (has('daralt') && fin) r.min = Object.assign({ clench: 1 }, r.min || {});
+    // yeni pozisyon (vajinal / anal, bitiş değil, cılız değil): içeride kalma, cılızlık ve teknik biter
+    if (!fin && (has('vajinal') || has('anal')) && !has('cılız') && !tbl.min) r.pos = true;
+    return Object.keys(r).length ? r : null;
+  }
+  const cntThread = c => (openThread && threadsOf(c).includes(openThread) ? openThread : currentThread(c)) || {};
+  const cntBlock = (c, e) => {
+    const r = c && cntRule(e);
+    if (!r) return '';
+    const th = cntThread(c);
+    if (r.any && !cntOf(th, 'vLoad') && !cntOf(th, 'aLoad')) return 'önce içine boşalmalısın (🫙 ikisi de boş)';
+    for (const [k, n] of Object.entries(r.min || {})) {
+      const v = cntOf(th, k);
+      if (v < n) return `${CNT[k].need} (${CNT[k].ic} ${cntLv(k, v)}, en az ${cntLv(k, n)})`;
+    }
+    if (r.need && !r.need.includes(th.stroke)) return `önce bu tekniği kullanmalısın: 🎚️ ${r.need.map(s => STROKE_L[s]).join(' / ')}`;
+    return '';
+  };
+  // olay olunca: sayaçları değiştir, kartta görünen değişimleri döndür (onChanges biçiminde)
+  function cntApply(th, e, c, condom) {
+    const r = cntRule(e), out = [];
+    if (!r || !th) return out;
+    const who = String((c || {}).name || '').split(' ')[0] || 'O', bef = {};
+    Object.keys(CNT).forEach(k => { bef[k] = cntOf(th, k); });
+    const sb = th.stroke || '';
+    if (r.pos) { if (bef.inside) cntSet(th, 'inside', 0); if (bef.soft) cntSet(th, 'soft', 0); if (!r.stroke) th.stroke = ''; }
+    if (r.load) {
+      if (r.load.v && !condom) cntSet(th, 'vLoad', cntOf(th, 'vLoad') + 1);
+      if (r.load.a && !condom) cntSet(th, 'aLoad', cntOf(th, 'aLoad') + 1);
+      if (!(r.set || {}).hasOwnProperty('inside')) cntSet(th, 'inside', 1);
+    }
+    Object.entries(r.up || {}).forEach(([k, n]) => cntSet(th, k, cntOf(th, k) + n + (k === 'clench' && c && +c.kegel >= 5 ? 1 : 0)));
+    Object.entries(r.set || {}).forEach(([k, n]) => cntSet(th, k, n));
+    if (r.stroke) th.stroke = r.stroke;
+    if (r.kegel && c) { const a = +c.kegel || 0; c.kegel = Math.min(10, a + r.kegel); out.push({ who, label: '💪 Kegel', from: String(a), to: String(c.kegel), up: true }); }
+    Object.keys(CNT).forEach(k => {
+      const a = bef[k], b = cntOf(th, k);
+      if (a !== b) out.push({ who: k === 'spurt' ? 'Sen' : who, label: `${CNT[k].ic} ${CNT[k].l}`, from: cntLv(k, a), to: cntLv(k, b), up: b >= a });
+    });
+    if ((th.stroke || '') !== sb) out.push({ who: 'Sen', label: '🎚️ Teknik', from: STROKE_L[sb] || '—', to: STROKE_L[th.stroke] || '—', up: !!th.stroke });
+    return out;
+  }
+  // 🩺 sahne / seans adımlarını sayaçlarla sırayla dener (kondomsuz, düşüşsüz): takılan ilk adım ya da ''. Adım dizi ise seçeneklerden biri yeter
+  function cntSim(steps, byT) {
+    const s = { stroke: '' }, val = k => s[k] || 0;
+    const ok = r => !r || ((!r.any || val('vLoad') || val('aLoad')) && Object.entries(r.min || {}).every(([k, n]) => val(k) >= n) && (!r.need || r.need.includes(s.stroke)));
+    const put = (k, v) => { s[k] = Math.max(0, Math.min(CNT[k].max, v)); };
+    for (const st of steps) {
+      const alts = [].concat(st || []).filter(x => typeof x === 'string'), evs = alts.map(t => byT.get(String(t).toLocaleLowerCase('tr'))).filter(Boolean);
+      if (!evs.length) continue;
+      const e = evs.find(x => ok(cntRule(x)));
+      if (!e) return alts.join(' / ');
+      const r = cntRule(e);
+      if (!r) continue;
+      if (r.pos) { s.inside = 0; s.soft = 0; if (!r.stroke) s.stroke = ''; }
+      if (r.load) { if (r.load.v) put('vLoad', val('vLoad') + 1); if (r.load.a) put('aLoad', val('aLoad') + 1); if (!(r.set || {}).hasOwnProperty('inside')) put('inside', 1); }
+      Object.entries(r.up || {}).forEach(([k, n]) => put(k, val(k) + n));
+      Object.entries(r.set || {}).forEach(([k, n]) => put(k, n));
+      if (r.stroke) s.stroke = r.stroke;
+    }
+    return '';
+  }  const sleepNight = m => Math.floor((m - 420) / 1440);
   const sleepBlock = (c, e) => {
     if (!c || !e || !e.sleep) return '';
     const th = (openThread && threadsOf(c).includes(openThread) ? openThread : currentThread(c)) || {}, m = thMin(th), h = Math.floor((((m % 1440) + 1440) % 1440) / 60);
@@ -28500,6 +29140,8 @@
     }
     const wtb = wetBlock(c, e);
     if (wtb) return wtb;
+    const cnb = cntBlock(c, e);
+    if (cnb) return cnb;
     const wb = wearBlock(c, e);
     if (wb) return wb;
     if (e && e.milk != null && milkV(c) < e.milk) return `göğüsleri boş, Süt en az ${e.milk} olmalı`;
@@ -31223,7 +31865,7 @@
         <tr><td>🩺 CarmenKlinik</td><td>döngü, hamilelik takibi</td><td>sadece gösterir</td></tr>
         <tr><td>🎭 Confessly</td><td>isimsiz aldatma itirafları</td><td>sadece okunur (ilham için)</td></tr>
         <tr><td>✨ CarmenCreative</td><td>yeni pozisyon / olay fikirleri, türevler</td><td>➕ Monia'ya yeni olay → ⚡ kısayol</td></tr>
-        <tr><td>👑 CarmenChoise</td><td>4 / 8 / 16 / 32 kişilik eleme turnuvası, teklifler</td><td>🏆 şampiyon → verdiği sözlerle yeni sohbet</td></tr></table>
+        <tr><td>👑 CarmenChoise</td><td>4 / 8 / 16 / 32 kişilik eleme turnuvası, teklifler, 🙈 kör mod, 🌳 aile turnuvası, 🏆 rekabet</td><td>🏆 şampiyon → verdiği sözlerle yeni sohbet</td></tr></table>
       <p><b>İlan kızları</b>: Carmen.com'da kayıtlı karakterlerinin yanında 36 rastgele ilan kızı vardır (her birinin kendi fotoğraf seti; aynı fotoğrafta iki kişi olmaz). Bir ilan kızına mesaj atınca, rezervasyon, sipariş, başvuru yapınca ya da kostüm giydirince <b>karakterlerine eklenir</b>; ilandaki ücretleri, puanı ve yorumları aynı kalır.</p>` },
     { icon: '🌹', title: 'Carmen.com', sub: 'ilanlar, VIP, kondom şartı, seanslar', body: `
       <p>İlan sitesi. Kartlarda fotoğraf, yaş, şehir, ⭐ puan, boy / kilo / göğüs / kalça ve sevdiği ilk üç olay görünür. Üstte <b>👑 VIP Vitrin</b>; sekmeler Hepsi · ● Çevrimiçi · 👑 VIP · ✨ Yeni. 🔄 Yeni ilanlar bütün ilan kızlarını yeniden üretir (kayıtlı karakterlerin kalır).</p>
@@ -31352,7 +31994,21 @@
         <li><b>💦 Boşalma teklifleri</b>: yüzüne, ağzına, göğüslerine, kalçalarına herkes teklif edebilir; içe boşalma (her turda, bacaklarla kilitleme, arkaya…) sadece ilanında izin veren kızlardan gelir.</li>
         <li><b>✅ Onayla</b>: diğeri bir veda cümlesiyle elenir. Turlar: Son 32 → Son 16 → Çeyrek final → Yarı final → Final.</li>
         <li><b>🏆 Şampiyon</b>: verdiği bütün sözler listelenir; <b>💬 Mesaj at</b> sohbeti bu sözlerle açar (ilan kızıysa karakterlerine eklenir).</li></ul>
-      <p>Turnuva sadece bu sekmede durur; sayfayı yenileyince sıfırlanır. 🔄 Baştan ile istediğin an yeniden başlarsın.</p>` },
+      <h4>🆕 Turnuvanın izi</h4>
+      <ul><li><b>🎯 Tema</b>: Hepsi, Karakterlerim, İlan kızları, VIP, Hotwife, 18–25, 26–34, 35+ ya da 🏅 Şampiyonlar. Adayı yetmeyen boyut kapanır.</li>
+        <li><b>🙈 Kör mod</b>: fotoğraf ve isim gizli, sadece teklifler görünür; kazanan sonunda açılır.</li>
+        <li><b>🎁 Kapalı kart</b>: her kızın ikinci teklifi kapalı gelir. <b>Aç</b> dersen görürsün ama o maçta iki kızın da ek teklif hakkı 1 azalır. Açmadığın kart şampiyonda sürpriz olarak açılır.</li>
+        <li><b>✕ Teklif reddi</b>: maç başına bir teklifi reddedebilirsin; yerine yenisi gelir, kız bunu hatırlar ve bir daha sunmaz.</li>
+        <li><b>🃏 Joker</b>: tercih etmediğin kız maç başına bir kez rakibinin son teklifini kopyalayabilir; indirimse ikiye katlar (en çok %60).</li>
+        <li><b>🏆 Rekabet</b>: elenen kızın kazanana karşı Rekabet'i 1 artar (akrabasıysa 2). Turnuva bitince seninle sohbeti olan en çok üç kaybeden kırgın bir mesaj atar.</li>
+        <li><b>⚔️ Rövanş</b>: birine Rekabet'i 2 ya da daha fazla olan kız, rakibi de turnuvaya girince ilk turda onunla eşleşir ve bir ek teklifle gelir.</li>
+        <li><b>🌳 Aile düellosu ve 🌳 Aile turnuvası</b>: akraba iki kız karşılaşınca özel laflar eder; aile turnuvasında sadece bir ailenin kızları yarışır, şampiyon 7 gün 👑 aile şampiyonu olur.</li>
+        <li><b>🏅 Şampiyonluk</b>: her zafer sayılır, kartında 🏅×n yazar; üç ve üstünde kendine güvenen laflar eder.</li>
+        <li><b>🥈 Finalist</b>: şampiyon ekranında finalde kaybeden kız %25 indirimli bir teselli teklifiyle durur; <b>💬 Ona da yaz</b> onunla sohbet açar.</li>
+        <li><b>🌳 Eşleşme ağacı</b>: maç ekranının altında; kazananlar altın, sıradaki maç parlak.</li>
+        <li><b>📒 Söz defteri</b>: kazananın sözleri ona yazılır; sohbette ara sıra bir sözünü hatırlatır ("Söz vermiştim: şampanya benden 🍾"), hatırlattığı söz üstü çizili görünür.</li>
+        <li><b>📜 Geçmiş</b>: son turnuvalar ve en çok kazananlar giriş ekranında; bu tarayıcıda saklanır.</li></ul>
+      <p>Devam eden turnuva sadece bu sekmede durur; sayfayı yenileyince sıfırlanır (geçmiş, şampiyonluklar ve Rekabet kalır). 🔄 Baştan ile istediğin an yeniden başlarsın.</p>` },
     { icon: '🌟', title: 'Sitelerin kendi dünyası', sub: 'her ilan sitesinin mekaniği, görünümü ve alt barı', body: `
       <p>İlan siteleri artık birbirinin kopyası değil: her birinin <b>kendi görünümü</b>, <b>kendi mekaniği</b> ve sadece o siteyi ilgilendiren <b>alt barı</b> var. Alt barda Booble, Mesajlar ya da Ana sayfa butonu yok; çıkmak için üstteki geri okunu kullan. Sitelerin ana sayfasının üstündeki <b>durum bandı</b> o sitenin canlı bilgisini gösterir (ay evresi, fiş, şüphe, randevu…). Ana 💜 neon tema sitelerde de hissedilir: barların altında beş renkli neon şerit, kartlarda hafif neon parıltı.</p>
       <table class="bk-t"><tr><th>Site</th><th>Görünüm</th><th>Yeni</th></tr>
@@ -32561,10 +33217,18 @@
           <li>Saklarsan her cevabında %35 ihtimalle kendisi öğrenir. O zaman 🕵️ Şüphe 10, Kıskançlık 12 artar (kıskanç değilse 4).</li>
           <li>Akrabası 🗝️ Our Secret ile yemin ettiyse öğrenme ihtimali %10'a düşer.</li>
           <li>Ağaçta her akrabanın altında yazar: 👋 tanıştınız, 🔥 seviştiniz, 👁️ biliyor ya da 🤫 bilmiyor.</li></ul>
-        <h4>🏆 Kardeş rekabeti</h4>
-        <p>Kız kardeşiyle olanı öğrendikçe 🏆 Rekabet sayacı bir artar (en çok 5). Rekabet en az 1 olunca Better Than Her olayı açılır; kendini kanıtlamaya çalışır.</p>
+        <h4>🏆 Rekabet</h4>
+        <p>Rekabet artık kişiden kişiye tutulur: her kızın her rakibine ayrı bir 0–5 sayacı var. 🌳 Aile sekmesinde rakipleri adıyla görünür. 7 gün hiçbir şey olmazsa sayaç 1 azalır.</p>
+        <table class="bk-t"><tr><th>Kademe</th><th>Ad</th></tr>${RV_TIER.slice(1).map((t, i) => `<tr><td>${i + 1}</td><td>${t}</td></tr>`).join('')}</table>
+        <ul><li><b>Artar</b>: hangi akrabasıyla olursa olsun (anne, kızı, kardeş, teyze, yeğen) olanı öğrenince +1; 👑 CarmenChoise'da birine kaybedince +1 (akrabasıysa +2); aile yemeğinde başkasının yanına oturunca +1.</li>
+          <li><b>Eksenler</b>: anne ile kızı gençlik mi tecrübe mi diye, kardeşler "hep o" diye, teyze ile yeğen aile dedikodusu üzerinden yarışır.</li>
+          <li><b>❔ Ondan daha iyi miyim?</b> Seviştiği bir akrabasına Rekabet'i 2 ya da daha fazlaysa bazen sorar. Evet dersen ❤️ Aşk 3 artar, Rekabet 1 azalır; hayır dersen Kıskançlık 8, Rekabet 1 artar. %30 ihtimalle söylenti akrabasına ulaşır ve o da kendi sohbetinde söyler; evet'i duyarsa onun Rekabet'i de artar.</li>
+          <li><b>😈 Kanıt yarışı</b>: Rekabet 3 ve üstündeyse ara sıra "Annem bunu sana yapmadı, değil mi?" gibi laflar eder.</li>
+          <li>Rekabet en az 1 olunca Better Than Her olayı açılır (en yüksek rakip sayacı geçerli).</li></ul>
         <h4>🍽️ Aile yemeği</h4>
-        <p>🌳 Aile sekmesindeki 🍽️ Aile yemeği düğmesi onu ve en çok üç akrabasını aynı sofraya toplar. Bu grup sohbetinde sadece sohbet ve gündelik olaylar olur; gergin bakışlar ve iğneli laflar eksik olmaz. Yemekten sonraki 24 saat Dinner Escape olayı açıktır.</p>
+        <p>🌳 Aile sekmesindeki 🍽️ Aile yemeği düğmesi önce sofrada yer seçtirir, sonra onu ve en çok üç akrabasını aynı sofraya toplar. 🪑 Birinin yanına oturursan o keyiflenir, diğerlerinin ona Rekabet'i 1 artar; 🕊️ Barıştır herkesin birbirine Rekabet'ini 2 düşürür ama Kıskançlık biraz artar; 🍽️ Ortaya otur hiçbir şeyi değiştirmez. Bu grup sohbetinde sadece sohbet ve gündelik olaylar olur. Yemekten sonraki 24 saat Dinner Escape olayı açıktır.</p>
+        <h4>👑 Aile turnuvası</h4>
+        <p>CarmenChoise'da 🌳 Aile turnuvası sadece bir ailenin kızlarını yarıştırır. Kaybeden kazanana karşı Rekabet +2 alır. Şampiyon 7 gün 👑 aile şampiyonu olur: akrabaları onunla olanları %35 yerine %20 ihtimalle öğrenir. <a href="#/kitap/internet">🌐 İnternet Kitabı → CarmenChoise</a></p>
         <h4>🔥 Aile olayları</h4>
         <p>Hepsi onunla birebir olur; akrabası hiçbir sahnede yer almaz, sadece gerilimin sebebidir.</p>
         <table class="bk-t"><tr><th>Olay</th><th>Ne zaman açık</th><th>Ne olur</th></tr>${allEvents().filter(e => /^mvfm/.test(e.id)).map(e => `<tr><td>${e.emojis || ''} <b>${esc(e.title)}</b></td><td>${esc(famBlockTxt(e))}</td><td>${esc(evTell(e))}</td></tr>`).join('')}</table>
@@ -34916,7 +35580,7 @@
       ['Smudged Mascara', 'Diz çöktüm, makyajım kusursuz. Sen yüzüme gelirsen rimelim akar, Smudged Mascara olur.'],
       ['Jewel Drops', 'Başımı geriye attım, kolyem göğsümde. Sen boynuma gelirsen damlalar inci gibi kalır, Jewel Drops olur.']]],
     // 🫠 Tur 40: içinde kalma, cılız kalma, girerken / soktukça boşalma (system.js mvec* / mvsi*)
-    ['🫠', 'İçinde kal, cılız kal', 'girerken, soktukça, boşalınca', 'Bu bölüm boşalma anının kendisi ve hemen sonrası. Bazen daha girerken dayanamazsın, bazen her vuruşta bir dalga daha gelir. Boşaldıktan sonra da hikâye bitmez: içimde kalırsın, yarı sert, aşırı hassas; ya yavaşça kayıp çıkarsın ya da içimde yeniden sertleşirsin. Soktukça boşalmak için 💦 Cum\'un dolu olmalı; cılızken gelen ikinci boşalma ancak hâlâ içimdeyken olur. Hepsi ya vajinal ya anal, aynı delikte kalır.', [
+    ['🫠', 'İçinde kal, cılız kal', 'girerken, soktukça, boşalınca', 'Bu bölüm boşalma anının kendisi ve hemen sonrası. Bazen daha girerken dayanamazsın, bazen her vuruşta bir dalga daha gelir. Boşaldıktan sonra da hikâye bitmez: içimde kalırsın, yarı sert, aşırı hassas; ya yavaşça kayıp çıkarsın ya da içimde yeniden sertleşirsin. Soktukça boşalmak için 💦 Cum\'un dolu olmalı; cılızken gelen ikinci boşalma ancak hâlâ içimdeyken olur. Hepsi ya vajinal ya anal, aynı delikte kalır. 🔢 Artık sayılıyor: içimde kaldığın, cılızladığın ve kaç vuruşta boşaldığın durum kartında görünür; yeni bir pozisyon bu hâli bitirir.', [
       ['First Push Finish', 'Bacaklarımı açtım, ıslağım. Sen ucunu yerleştirip ilk itişte içime gelirsen First Push Finish olur.'],
       ['Halfway In', 'Yavaşça giriyorsun. Sen yarı yolda gelirsen kalçamı itip seni sonuna kadar alırım, Halfway In olur.'],
       ['Too Tight To Hold', 'İçim sımsıkı. Sen girerken kasılmama dayanamazsan Too Tight To Hold olur.'],
@@ -34964,7 +35628,7 @@
       ['Still Connected', 'Hâlâ içimdesin. Sen çıkmadan benimle konuşursan Still Connected olur.'],
       ['Bathroom Walk', 'Banyoya gidiyorum, sızıyor. Sen bakarsan Bathroom Walk olur; bakma!']]],
     // 🫙 Tur 41: vajina / bağırsak dölle dolar (system.js mvlv* / mvlo* / mvlx*)
-    ['🫙', 'Dolu dolu', 'önüm, arkam, ikisi birden', 'Bu bölümde her yük içimde kalıyor ve birikiyor. Önce bir, sonra iki, sonra ağzıma kadar; ister önüme ister arkama. Dolu halimle sevişmeye devam ederiz: her girişte taşar, ıslak sesler çıkar, karnım hafifçe şişer, gurulder bile. Sonra ya tıpayla bütün gün taşırım ya da senin önünde boşaltırım. "Üstüne" yükler ancak dolu olayından sonra gelir; pompalı yükler için 💦 Cum\'un dolu olmalı.', [
+    ['🫙', 'Dolu dolu', 'önüm, arkam, ikisi birden', 'Bu bölümde her yük içimde kalıyor ve birikiyor. Önce bir, sonra iki, sonra ağzıma kadar; ister önüme ister arkama. Dolu halimle sevişmeye devam ederiz: her girişte taşar, ıslak sesler çıkar, karnım hafifçe şişer, gurulder bile. Sonra ya tıpayla bütün gün taşırım ya da senin önünde boşaltırım. "Üstüne" yükler ancak dolu olayından sonra gelir; pompalı yükler için 💦 Cum\'un dolu olmalı. 🔢 Artık her kondomsuz içine bitiş önümü ya da arkamı bir yük doldurur; Brim Full ve Gut Brim ancak iki yükten sonra, boşaltma olayları sayacı sıfırlar.', [
       ['First Load', 'Bacaklarımı açtım, boşum. Sen en dibe ilk yükünü bırakırsan "bir" derim, First Load olur.'],
       ['Top It Up', 'İçim zaten dolu. Sen bir kez daha içime gelirsen Top It Up olur.'],
       ['Cervix Flood', 'Sonuna kadar içimdesin. Sen en derinde gelirsen sıcaklık içime yayılır, Cervix Flood olur.'],
@@ -35095,7 +35759,7 @@
       ['Kitchen Counter Finish', '🍷💦🍩 Tezgâha eğilmişim. Sen arkama boşalırsan Kitchen Counter Finish olur.'],
       ['Patient Lesson', '🌸💦🍩 Acele etmedin. Sen sabırla arkama boşalırsan Patient Lesson olur.']]],
     // 🎚️ Pozisyon ve vuruş
-    ['🎚️', 'Pozisyon ve vuruş', 'teknik, açı, delik, fantezi', 'Bu bölümde önemli olan sadece pozisyon değil, nasıl yaptığın. Tamamen çıkıp girmek, hiç çıkmadan zonklamak, kalçanı döndürmek, sayarak durmak. Sonra yeni açılar: başım yataktan sarkar, bacaklarımız makas olur, bir önüme bir arkama girersin. Ağzım ve göğüslerimle yeni oyunlar, en sonda da gerçekte olmayacak fanteziler: dizimin arkası, topuzum, jöle bir beden, düğüm. Her birinin kendi bitişi var.', [
+    ['🎚️', 'Pozisyon ve vuruş', 'teknik, açı, delik, fantezi', 'Bu bölümde önemli olan sadece pozisyon değil, nasıl yaptığın. Tamamen çıkıp girmek, hiç çıkmadan zonklamak, kalçanı döndürmek, sayarak durmak. Sonra yeni açılar: başım yataktan sarkar, bacaklarımız makas olur, bir önüme bir arkama girersin. Ağzım ve göğüslerimle yeni oyunlar, en sonda da gerçekte olmayacak fanteziler: dizimin arkası, topuzum, jöle bir beden, düğüm. Her birinin kendi bitişi var. 🎚️ Artık hangi tekniği kullandığın hatırlanıyor: Pulse Finish sadece Pulse Only\'den, Edge Spill sadece Edge And Hold\'dan sonra gelir.', [
       ['Full Length Strokes', 'Bacaklarımı açtım, acelem yok. Sen her seferinde tamamen çıkıp sonuna kadar girersen Full Length Strokes olur.'],
       ['Pulse Only', 'Sonuna kadar içimdesin. Sen hiç çıkmadan sadece zonklarsan Pulse Only olur; ben de sıkarak cevap veririm.'],
       ['Corkscrew Hips', 'Sırtüstü yatıyorum. Sen kalçanı döndürerek girersen her vuruş başka bir yere değer, Corkscrew Hips olur.'],
@@ -35184,7 +35848,7 @@
       ['Jelly Glow', 'İçimdesin, teninin altında görünüyorsun. Sen boşalırsan içimde parlar, Jelly Glow olur.'],
       ['Locked Knot', 'Kilitliyiz. Sen içime boşalırsan ayrılamayız, Locked Knot olur; böyle beklersin.']]],
     // 🔒 İçeride sıkma
-    ['🔒', 'İçeride sıkma', 'daralt, sağ, bırakma', 'Bu bölümde sen içimdeyken ben de çalışıyorum. Girer girmez bir kez sıkarım, çıkarken bırakmam, dipten girişe dalga yürütürüm, kalp atışı ritminde sıkarım. Bazen oyun: düello, sayma, tahmin, Kegel antrenmanı. Arkamla da yaparım: halka halka. Sonunda ya sıkıp çıkarırım ya da o kadar sıkı tutarım ki çekemezsin; bittikten sonra bile bırakmayabilirim.', [
+    ['🔒', 'İçeride sıkma', 'daralt, sağ, bırakma', 'Bu bölümde sen içimdeyken ben de çalışıyorum. Girer girmez bir kez sıkarım, çıkarken bırakmam, dipten girişe dalga yürütürüm, kalp atışı ritminde sıkarım. Bazen oyun: düello, sayma, tahmin, Kegel antrenmanı. Arkamla da yaparım: halka halka. Sonunda ya sıkıp çıkarırım ya da o kadar sıkı tutarım ki çekemezsin; bittikten sonra bile bırakmayabilirim. 🫦 Artık her sıkışımı sayıyorum: sıkarken bitişler ancak bir sıkmadan sonra gelir, Training Session da Kegel\'imi güçlendirir.', [
       ['First Clench', 'Bacaklarımı açtım. Sen içime girer girmez seni bir kez sıkarım, First Clench olur.'],
       ['Clench On Pullout', 'İçimdesin. Sen her çıkışta seni sıkarım, girişte gevşerim; Clench On Pullout olur.'],
       ['Clench On Push', 'İçimdesin. Sen her girişinde daralırım, beni yeniden açman gerekir; Clench On Push olur.'],
@@ -35264,7 +35928,7 @@
       ['Lotion Back', 'Yüzüstü yattım, losyon orada. Sen sırtıma ve kollarıma sürersen kurumuş izleri bulursun, Lotion Back olur.'],
       ['New Favorite Spot', 'Başım göğsünde. Sen en sevdiğin yeri seçersen oraya yıldız çizerim, New Favorite Spot olur.']]],
     // 🫂 Sarılarak
-    ['🫂', 'Sarılarak', 'içinde ya da aramızda', 'Bu bölümde her şey bir sarılmayla oluyor. Ya sarılırken içimdesin: sana koala gibi asılırım, göğüs göğüse kalbimi duyarsın, slow dans ederiz, kapıda seni karşılar ve bırakmam. Ya da sarılmam seni aramıza sıkıştırır: karnımızın, göğüslerimin ya da uyluklarımın arasında. Bittikten sonra da bırakmam; bir dakika daha, beş dakika daha.', [
+    ['🫂', 'Sarılarak', 'içinde ya da aramızda', 'Bu bölümde her şey bir sarılmayla oluyor. Ya sarılırken içimdesin: sana koala gibi asılırım, göğüs göğüse kalbimi duyarsın, slow dans ederiz, kapıda seni karşılar ve bırakmam. Ya da sarılmam seni aramıza sıkıştırır: karnımızın, göğüslerimin ya da uyluklarımın arasında. Bittikten sonra da bırakmam; bir dakika daha, beş dakika daha. 🫂 Artık sarılmamız sayılıyor: gevşek, sıkı, kilit; Hug Tighter Finish ancak kilitteyken gelir, birkaç mesaj sarılmazsak gevşer.', [
       ['Koala Hug Sex', 'Kollarım boynunda, bacaklarım belinde. Sen hiç kıpırdamazsan sarılmamı sıkıp gevşeterek hareket ederim, Koala Hug Sex olur.'],
       ['Heartbeat Hug', 'Altındayım, göğüs göğüse. Sen bana sımsıkı sarılıp çok yavaş hareket edersen kalbimi duyarsın, Heartbeat Hug olur.'],
       ['Pinned Arms Hug', 'Yüzüstüyüm. Sen arkama girip kollarımı göğsümde çaprazlayarak kilitlersen Pinned Arms Hug olur.'],
@@ -35433,7 +36097,23 @@
     { icon: '🗂️', title: 'Alt kategoriler', sub: 'kalabalık kategoriler nasıl bölünür', get body() {
       const cs = moCats().filter(c => subRules(c).length && poolOf(c).length);
       return `<p>Olayı çok olan kategoriler 📜 olay seçicide, 🎓 CarmenEvents'te, 🧪 Bot deneyinde ve 📜 Olay rehberinde alt başlıklara bölünür. Bir olay, sıradaki ilk uyduğu alt başlıkta durur.</p>
-        ${cs.map(c => `<h4>${esc(c.icon || '')} ${esc(c.label || '')} · ${poolOf(c).length} olay</h4><table class="bk-t"><tr><th>Alt kategori</th><th>Olaylar</th></tr>${subGroups(c, poolOf(c)).map(({ s, evs }) => `<tr><td>${s.icon} ${esc(s.label)} <small>· ${evs.length}</small></td><td>${evs.map(e => evEmo(e) + esc(e.title)).join(', ')}</td></tr>`).join('')}</table>`).join('')}`; } }] });
+        ${cs.map(c => `<h4>${esc(c.icon || '')} ${esc(c.label || '')} · ${poolOf(c).length} olay</h4><table class="bk-t"><tr><th>Alt kategori</th><th>Olaylar</th></tr>${subGroups(c, poolOf(c)).map(({ s, evs }) => `<tr><td>${s.icon} ${esc(s.label)} <small>· ${evs.length}</small></td><td>${evs.map(e => evEmo(e) + esc(e.title)).join(', ')}</td></tr>`).join('')}</table>`).join('')}`; } },
+    // 🔢 v1324 durum sayaçları (cntRule'dan canlı: artıran / şart koşan / sıfırlayan olaylar)
+    { icon: '🔢', title: 'Durum sayaçları', sub: 'dolu, içinde, sarılı, sıkıyor, teknik', get body() {
+      const all = allEvents().map(e => [e, cntRule(e)]).filter(x => x[1]), nm = e => evEmo(e) + esc(e.title);
+      const list = f => { const xs = all.filter(([e, r]) => f(e, r)).map(([e]) => nm(e)); return xs.length ? `${xs.slice(0, 40).join(', ')}${xs.length > 40 ? ` <small>+${xs.length - 40}</small>` : ''}` : '–'; };
+      const rows = Object.keys(CNT).map(k => `<tr><td>${CNT[k].ic} <b>${esc(CNT[k].l)}</b><br><small>${(CNT[k].lv || []).map(esc).join(' → ') || `0–${CNT[k].max}`}${CNT[k].decay ? ` · her ${CNT[k].decay} mesajda bir düşer` : ''}</small></td>
+        <td>${k === 'vLoad' ? '🍑 kondomsuz vajinal içine her bitiş (+1)' : k === 'aLoad' ? '🍩 kondomsuz anal içine her bitiş (+1)' : k === 'inside' ? '💦 içine her bitiş' : list((e, r) => (r.up || {})[k] || (r.set || {})[k] > 0)}</td>
+        <td>${list((e, r) => (r.min || {})[k] || (r.any && (k === 'vLoad' || k === 'aLoad')))}</td><td>${list((e, r) => (r.set || {})[k] === 0)}</td></tr>`).join('');
+      const st = Object.keys(STROKE_L).map(s => `<tr><td>🎚️ ${esc(STROKE_L[s])}</td><td>${list((e, r) => r.stroke === s)}</td><td>${list((e, r) => (r.need || []).includes(s))}</td></tr>`).join('');
+      return `<p>Bazı olaylar artık sohbette ne olduğunu hatırlıyor. İçine kaç kez boşaldığın, hâlâ içinde olup olmadığın, ne kadar sıkı sarıldığınız, onun seni kaç kez sıktığı ve hangi tekniği kullandığın sayılıyor. Sayaçlar durum kartında küçük bir çipte görünür (🍑🫙 1 yük · 🫂 sıkı); sıfırken görünmez.</p>
+        <p>Sayacı yetmeyen olay seçicide çıkmaz ve nedenini yazar: "önce sımsıkı sarılmalısınız", "önce önüne boşalmalısın". ⚡ Kısayollar sayacı tutan olayları 🔢 Durum uygun diye öne çıkarır.</p>
+        <table class="bk-t"><tr><th>Sayaç</th><th>Artıran</th><th>Şart koşan</th><th>Sıfırlayan</th></tr>${rows}</table>
+        <h4>🎚️ Teknik</h4><p>Vuruş tekniği olayları tekniği seçer; tekniğe özel bitişler sadece o teknikten sonra gelir. Yeni bir pozisyon tekniği, içinde kalmayı ve cılızlığı bitirir.</p>
+        <table class="bk-t"><tr><th>Teknik</th><th>Seçen</th><th>Ardından bitiş</th></tr>${st}</table>
+        <h4>💪 Kegel</h4><p>${nm(allEvents().find(e => e.title === 'Training Session') || { title: 'Training Session' })} her seferinde onun Kegel'ini +0,5 artırır (en fazla 10). Kegel 5'e gelince her sıkma olayı 🫦 Sıkma'yı bir fazla artırır. Kegel karakterde kalır, sohbetler arasında sürer.</p>
+        ${bkChat('🫙 Örnek', [['ev', `📜 ${bkEv('First Load')}`], ['note', '🍑🫙 Önü dolu: boş → 1 yük'], ['her', '"Bir," diyor gülerek, "saymaya devam edeceğim."'], ['ev', `📜 ${bkEv('Top It Up')}`], ['note', '🍑🫙 1 yük → 2 yük · artık Brim Full açık'], ['ev', `📜 ${bkEv('Slow Pour')}`], ['note', '🍑🫙 2 yük → boş']])}
+        <p>Sahnelerdeki adımlar bu kapılara göre sıralanır; 🩺 <a href="#/dogrula">Veri doğrulayıcı</a> takılan bir adım olursa gösterir.</p>`; } }] });
   // ✨ Carmen 2.0 Yenilikleri: yeni bot kuralları (note: 'Carmen 2.0') ve sade araç çubuğu
   const C2_RULES = () => ((Stories.BOT_RULES || {}).rules || []).filter(r => r.note === 'Carmen 2.0');
   BOOKS.push({ id: 'yeni', icon: '✨', title: 'Carmen 2.0 Yenilikleri', sub: 'yeni iltifatlar, teklifler, sevişme ve sonrası, sade sohbet', chips: ['kitapçık', 'yeni'], chapters: [
@@ -36160,7 +36840,7 @@
         <li><b>🎂 Doğum günleri</b>: her karakterin bir doğum günü var. O gün yaşı bir artar, ana sayfa sana hatırlatır.</li>
         <li><b>🏙️ Şehir</b>: semt göstergesi, hava efektleri, 💼 vardiya ile para kazanma.</li>
         <li><b>🏠 Ana sayfa</b>: 📅 Bugün paneli, 💡 Şimdi ne yapsam?, ☀️ Günün kızı, 🔎 global arama, ⚙️ bölüm gizleme.</li>
-        <li><b>🗺️ Ben</b>: 🎟️ haftalık görevler, 8 yeni 🏅 rozet, 🕰️ saat ısı haritası, en sevdiğin olay türleri ve yerler.</li>
+        <li><b>🗺️ Ben</b>: 🎟️ haftalık görevler, 8 yeni 🏅 rozet, 🕰️ saat ısı haritası, en sevdiğin olay türleri ve yerler, 🧭 Keşif kartı (kaç siteyi gezdin, hangilerine hiç uğramadın).</li>
         <li><b>👩 Profil</b>: herkese açık 🌟 Özet sekmesi.</li>
         <li><b>📚 Kitaplar</b>: okuduğun sayfalar ✓ ile işaretlenir; 📕 Benim hikâyem senin geçmişinden yazılır.</li>
         <li><b>📇 Rehber</b>: tanıdığın herkes, 💞 ilişki aşamaları, 🕸️ ilişki ağı, ✨ hayaller, 📍 şu an nerede.</li>
@@ -36202,7 +36882,7 @@
       <p>Ana sayfa artık <b>önce sen, sonra vitrin</b> sırasında:</p>
       <ol><li><b>📅 Bugün başlığı</b>: tek satırda tarih, hava ve sıcaklık, şehir saati ve Carmen'deki kaçıncı günün olduğu. Altındaki şeritte 📰 günün manşeti, yaklaşan 🎂 doğum günleri ve şehrin 🎉 programı var.</li>
         <li><b>💬 Kaldığın yerden</b>: son 8 sohbetin büyük avatarlarla yan yana. 🔵 okunmamış, 👥 grup; 👀 soluk olanlar izlediğin karı-koca ve ikili sohbetler. Sondaki 📇 Rehber'e gider.</li>
-        <li><b>💡 Şimdi ne yapsam?</b>: en fazla 3 büyük kart. Doğum günü, süren 📖 bölüm, görev ödülü ya da haftalık görev, şehirdeki etkinlik, 🎲 günün olayı ve sıradaki 🗺️ görev.</li>
+        <li><b>💡 Şimdi ne yapsam?</b>: en fazla 3 büyük kart. Doğum günü, süren 📖 bölüm, görev ödülü ya da haftalık görev, şehirdeki etkinlik, 🎲 günün olayı, sıradaki 🗺️ görev ve yer kalırsa 🧭 henüz hiç uğramadığın bir site.</li>
         <li><b>☀️ Günün kızı</b> (gündüz) ya da <b>🌙 Gecenin kızı</b> (şehir saati 20:00–06:00): büyük fotoğraflı vitrin. Gecenin sloganı da bu kartta.</li>
         <li><b>🔥 Tinder / Bumble / Fans</b>, sonra <b>📰 Haber · 📖 Dergi · 🍿 Flix</b>: üçü tek bir kaydırmalı şeritte.</li>
         <li>En altta ilan vitrini, VIP vitrin ve ilan akışı (aynı kaldı).</li></ol>
@@ -36448,6 +37128,18 @@
     if (e.wet < 0) out.push(`🧺 kurutur: Islaklık −${-e.wet}`);
     if (e.wetFx === 'dry') out.push('☀️ kurutur: Islaklık sıfırlanır');
     if (e.wetMin) out.push(`💧 sadece en az ${WET_LV[e.wetMin]} iken açılır`);
+    // 🔢 durum sayaçları (v1324)
+    { const r = cntRule(e);
+      if (r) {
+        if (r.load) out.push(`🫙 içine boşalınca: ${[r.load.v && '🍑 Önü dolu +1', r.load.a && '🍩 Arkası dolu +1'].filter(Boolean).join(', ')} (kondomluysa sayılmaz)`);
+        Object.entries(r.up || {}).forEach(([k, n]) => out.push(`${CNT[k].ic} ${CNT[k].l} +${n}`));
+        Object.entries(r.set || {}).forEach(([k, n]) => out.push(`${CNT[k].ic} ${CNT[k].l} → ${cntLv(k, n)}`));
+        Object.entries(r.min || {}).forEach(([k, n]) => out.push(`${CNT[k].ic} sadece ${CNT[k].l} en az ${cntLv(k, n)} iken açılır`));
+        if (r.any) out.push('🫙 sadece önü ya da arkası doluyken açılır');
+        if (r.stroke) out.push(`🎚️ tekniği seçer: ${STROKE_L[r.stroke]}`);
+        if (r.need) out.push(`🎚️ sadece şu teknikten sonra: ${r.need.map(s => STROKE_L[s]).join(' / ')}`);
+        if (r.kegel) out.push(`💪 Kegel +${r.kegel} (5'ten sonra her sıkma +1 fazla)`);
+      } }
     if ((e.wear || []).length) { const its = (Stories.CLOTHES || {}).items || [], nm = e.wear.map(id => (its.find(x => x.id === id) || {}).name).filter(Boolean); out.push(`👗 sadece şunlardan biri üstündeyken: ${nm.slice(0, 6).join(', ')}${nm.length > 6 ? ` +${nm.length - 6}` : ''}`); }
     return out;
   }
@@ -36584,6 +37276,20 @@
       box.querySelectorAll('.evg-res').forEach(r => r.remove());
     };
     const q = $('#evgQ'), box = $('#evgList');
+    // ⚡ kartlar 30'ar 30'ar çizilir (hepsi birden ~28 sn sürüyordu); son karta yaklaşınca ya da "+N olay daha"ya dokununca sıradaki parça
+    const EVG_PAGE = 30;
+    let list = [], shown = 0, io = null;
+    const evgMore = () => {
+      const old = box.querySelector('[data-evgmore]');
+      if (old) { if (io) io.unobserve(old); old.remove(); }
+      const part = list.slice(shown, shown + EVG_PAGE);
+      shown += part.length;
+      box.insertAdjacentHTML('beforeend', part.map(h => card(h.e, h.c)).join('')
+        + (shown < list.length ? `<button type="button" class="btn ghost sm block" data-evgmore style="margin:10px 0">+${list.length - shown} olay daha</button>` : ''));
+      const b = box.querySelector('[data-evgmore]');
+      if (b && io) io.observe(b);
+    };
+    if ('IntersectionObserver' in window) io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting) && box.isConnected) evgMore(); }, { rootMargin: '600px' });
     const draw = () => {
       const f = evbFold(q.value.trim());
       ui.evgQ = q.value;
@@ -36591,10 +37297,14 @@
       const hits = cats.flatMap(({ c, evs }) => evs.filter(e => !f || evbFold(e.title).includes(f) || evbFold(c.label + subTxt(e)).includes(f)).map(e => ({ e, c })));
       const rank = h => evbFold(h.e.title).startsWith(f) ? 2 : evbFold(h.e.title).includes(f) ? 1 : 0;
       if (f) hits.sort((a, b) => rank(b) - rank(a));
-      box.innerHTML = hits.length ? hits.slice(0, f ? 200 : 1e4).map(h => card(h.e, h.c)).join('') : '<div class="card about" style="margin-top:10px">Bu adla olay yok</div>';
+      if (io) io.disconnect();
+      list = hits; shown = 0;
+      box.innerHTML = hits.length ? '' : '<div class="card about" style="margin-top:10px">Bu adla olay yok</div>';
+      if (hits.length) evgMore();
     };
     q.oninput = draw;
     box.onclick = ev => {
+      if (ev.target.closest('[data-evgmore]')) return evgMore();
       const el = ev.target.closest('[data-evg]');
       if (!el) return;
       // ➕ "+N cevap / kural daha": gizli kardeşleri açar
@@ -36714,6 +37424,11 @@
     .evw-act{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
     html[data-skin="fr"] .sheet.evw-sh{border-radius:10px}html[data-skin="fr"] .evw-h b{font-family:var(--fr-serif);color:var(--purple)}
     html[data-skin="fr"] .evw-tg span{background:var(--chip)}html[data-skin="fr"] .evw-tip{border-radius:8px;background:var(--purple-soft);box-shadow:inset 3px 0 0 var(--fr-gold)}</style>`;
+  // 📗 gerçek hayatta karşılığı olan olaylar → CarmenSağlık konusu [desen (başlık + etiketler), konu]
+  const HS_EV = [[/condom (break|slip)|morning.after|forgot.*pill|missed pill/i, 'acil'], [/condom|kondom|\bpill\b|çekme|pull.?out|withdraw/i, 'korunma'],
+    [/pregnan|hamile|conceive|ovulat|fertile|mating press/i, 'gebelik'], [/safe ?word|consent|güvenli kelime/i, 'riza']];
+  const hsEvLink = e => { const s = [e.title, ...(e.tags || [])].join(' '), m = HS_EV.find(x => x[0].test(s));
+    return m ? `<a class="evw-tip" href="#/saglik/${m[1]}" data-hl style="display:block;text-decoration:none;color:inherit">📗 Gerçekte ne yapılır? CarmenSağlık'ta oku ›</a>` : ''; };
   function evWin(e, onPin) {
     if (!e) return;
     const c = catOfEv(e), d = evTell(e), inf = evbInfo(e), tg = [...new Set(e.tags || [])];
@@ -36723,11 +37438,12 @@
       ${limbFigOf(e.title)}
       ${tg.length ? `<div class="evw-tg">${tg.map(t => `<span>#${esc(t)}</span>`).join('')}</div>` : ''}
       <div class="evw-tip">💡 ${esc(evnTip(e, c))}</div>
+      ${hsEvLink(e)}
       <b>🎯 Nasıl tetiklenir</b><ul>${evbTriggers(e).map(x => `<li>${x}</li>`).join('')}</ul>
       ${inf.length ? `<b>📌 Sohbete etkisi</b><ul>${inf.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
       <div class="evw-act"><button type="button" class="btn ghost sm" data-wp>${pinB()}</button><button type="button" class="btn sm" data-wx>Tamam</button></div></div>`, 'evw-sh');
     sh.el.onclick = ev => {
-      if (ev.target.closest('[data-wx]')) return sh.close();
+      if (ev.target.closest('[data-wx]') || ev.target.closest('[data-hl]')) return sh.close();
       const b = ev.target.closest('[data-wp]');
       if (b) { pinToggle(e.id); b.textContent = pinB(); if (onPin) onPin(e.id); }
     };
@@ -38150,6 +38866,9 @@
     add('🗃️', 'Kategorisiz sahne', Stories.sceneCat ? SC.filter(s => Stories.sceneCat(s.id).id === 'diger').map(s => s.id) : [], 'CarmenEvents\'te ✨ Diğer altında kalır.');
     { const m = new Map(); SC.forEach(s => { const k = low(s.open); m.set(k, [...(m.get(k) || []), s.id]); });
       add('👯', 'Aynı açılışlı sahneler', [...m].filter(([, v]) => v.length > 1).map(([k, v]) => `${k}: ${v.join(' / ')}`), 'Bilgi: açılış yazılınca karakterin sitesinin sahnesi, sonra onunla en az tamamlanmış olan açılır; seçici, ⚡ çip ya da arama ile seçilen sahne kesin o açılır.'); out[out.length - 1].info = 1; }
+    { const byT = new Map(evs.map(e => [low(e.title), e]));
+      add('🔢', 'Sahne / seans: durum sayacında takılan adım', [...SC.map(s => [s.id, [s.open, ...(s.steps || []), s.fin]]), ...SEANS_ALL.map(t => [t.name, [...t.seq, ...(t.fin || [])]])]
+        .map(([id, st]) => [id, cntSim(st, byT)]).filter(x => x[1]).map(([id, b]) => `${id}: ${b}`), 'Bu adım sohbette sayaç kapısına takılır (ör. önce sarılma / içine boşalma gerekir): sahneye önce sayacı dolduran bir adım ekle ya da adımı değiştir.'); }
     add('💞', 'Seans: bulunamayan olay', SEANS_ALL.flatMap(t => [...t.seq, ...(t.fin || [])].filter(x => !has(x)).map(x => `${t.name}: ${x}`)), 'Seans Kitabı sırasında olmayan olay: seansta atlanır, kitapta adı görünür.');
     add('📖', 'Bölüm: olmayan sahne', (Stories.EPISODES || []).flatMap(e => (e.scenes || []).filter(id => !scIds.has(id)).map(id => `${e.id}: ${id}`)), 'Bölüm o sahnede takılır.');
     const used = new Set();
@@ -39110,6 +39829,7 @@
         ${top.length ? `<div class="sec-title">🏆 En çok yazıştıkların</div>${top.map((c, i) => `<a class="me-hist" href="#/p/${c.id}">${avatar(c, 36)}<span><b>${['🥇', '🥈', '🥉'][i]} ${esc(c.name)}</b><small>${msgCount(c)} mesaj</small></span></a>`).join('')}` : ''}
       </div>
       ${c3StatsCard()}
+      ${c3ExploreCard()}
       <div class="card" style="margin-top:12px">
         <div class="sec-title" style="margin-top:0">🏅 Rozetler <small>· ${got}/${BADGES.length}</small></div>
         <div class="me-badges">${BADGES.map(([ic, n, d, ok]) => `<span class="me-badge${ok ? ' on' : ''}" title="${esc(d)}"><i>${ok ? ic : '🔒'}</i><b>${esc(n)}</b><small>${esc(d)}</small></span>`).join('')}</div>

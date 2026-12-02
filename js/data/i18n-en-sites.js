@@ -4094,3 +4094,48 @@ Stories.I18n.add({
   'Bir kızı 1 bin takipçiye taşı': 'Get a girl to 1K followers', 'Bir kızı 10 bin takipçiye taşı': 'Get a girl to 10K followers', 'Bir kızı 100 bin takipçiye taşı': 'Get a girl to 100K followers', 'Bir kızı 1 milyon takipçiye taşı': 'Get a girl to 1M followers', '3 kızlık kadro': 'A roster of 3 girls', 'İlk kez platform değiştir': 'Switch platforms for the first time', 'Toplam 1 milyar beğeni': '1 billion likes in total',
   'CarmenStation\'da clicker: Fans Ajansı': 'A clicker on CarmenStation: Fans Agency'
 });
+
+// v1325 👑 CarmenChoise: mod / tema, kapalı kart, ret, joker, rövanş, aile turnuvası, ağaç, söz defteri, geçmiş · 🏆 rekabet profil + aile yemeği yeri · haber
+Stories.I18n.add({
+  'Kör': 'Blind', 'Fotoğraflar ve isimler açık': 'Photos and names visible', 'Sadece teklifler görünür; kazanan sonunda açılır': 'Only the offers are visible; the winner is revealed at the end',
+  'Karakterlerim': 'My characters', 'İlan kızları': 'Ad girls', 'Şampiyonlar': 'Champions',
+  '{} aday bu temada': '{} candidates in this theme', 'kör mod: kazanan sonunda açılır': 'blind mode: the winner is revealed at the end',
+  'Aile turnuvası': 'Family tournament', 'Sadece bir ailenin kızları yarışır; kaybeden kazanana karşı': "Only one family's girls compete; the loser gets", 'Rekabet +2 alır. Şampiyon 7 gün': 'Rivalry +2 against the winner. For 7 days the champion is the', 'aile şampiyonu olur: akrabaları onunla olanları daha geç öğrenir.': 'family champion: her relatives find out about her later.',
+  '{} kişi': '{} people', 'Söz defteri': 'Promise book', 'Hatırlattı': 'Reminded', 'Bekliyor': 'Waiting', 'En çok kazananlar: {}': 'Most wins: {}', 'aile': 'family', 'finalde {}': 'in the final: {}',
+  'Kapalı kart': 'Face-down card', 'Açarsan bu maçta ek teklif hakkı 1 azalır': 'Opening it costs 1 extra offer this match', 'Kazanırsa açılır': 'Revealed if she wins', 'Bu teklifi istemiyorum': "I don't want this offer",
+  'Eşleşme ağacı': 'Bracket', 'bay': 'bye', 'Gizli aday': 'Hidden candidate', 'Gizli aday elendi: "{}"': 'Hidden candidate is out: "{}"', 'kör': 'blind', 'aile turnuvası': 'family tournament', '{} kişilik turnuva': '{}-girl tournament',
+  'Aile düellosu': 'Family duel', 'Aile düellosu: {} ve {}': 'Family duel: {} and {}', "kaybedenin Rekabet'i +2": "loser's Rivalry +2", 'Rövanş: {} hesap soruyor': 'Rematch: {} wants revenge', 'ek teklifle geldi': 'came with an extra offer',
+  'Bu maçtaki ret hakkını kullandın': 'You used your rejection for this match', 'Maç başına bir teklifi reddedebilirsin; kız bunu hatırlar': 'You can reject one offer per match; she remembers it', 'Kalan ek teklif hakkı: {}': 'Extra offers left: {}',
+  'Onayla: diğeri elensin': 'Confirm: the other one is out', 'Ona da yaz': 'Message her too', 'Ailenin şampiyonu benim': "I'm the family champion",
+  'Annem mi? Tecrübe güzel ama ben daha tazeyim': "My mom? Experience is nice but I'm fresher", 'Anneciğim, bu sefer bana bırak': 'Mommy, leave this one to me', 'Kızım genç, ben ne yapacağını bilirim': 'My daughter is young, I know what to do',
+  'Kızım, ayıp oluyor… ama beni seçecek': "Sweetie, this is awkward… but he'll pick me", 'Yine mi sen? Bu sefer ben kazanacağım': "You again? This time I'm winning", 'Kardeşimi seçme, o hep yarı yolda bırakır': "Don't pick my sister, she always quits halfway",
+  'Teyzeciğim, sıra gençlerde': "Auntie, it's the young ones' turn", 'Teyzem anlatır, ben yaparım': 'My aunt talks, I do', 'Yeğenim tatlı ama daha çok şey öğrenecek': 'My niece is sweet but she still has a lot to learn', 'Teyzesini seç, pişman olmazsın': "Pick her aunt, you won't regret it",
+  'Geçen sefer beni elemiştin… bu sefer olmaz': 'You knocked me out last time… not this time', 'Rövanş! Bu sefer fazlasıyla geldim': 'Rematch! I came with more this time', 'Ona kaybetmeyi unutmadım, al bakalım': "I haven't forgotten losing to her, take this",
+  'Şampiyonu tanıyorsun': 'You know the champion', 'yine beni seç': 'pick me again', 'Kaç kere kazandım, saymayı bıraktım': "I've won so many times I stopped counting", 'Kupalarım rafta, sıradaki sensin': 'My trophies are on the shelf, you are next',
+  'Onun verdiğini ben de veriyorum, hem de fazlasıyla!': "I'll give what she gives, and more!", 'Kopyaladım, üstüne koydum': 'Copied it and topped it', 'O ne verirse ben ikiye katlarım': 'Whatever she gives, I double',
+  'Onunkinin iki katı indirim': 'Twice her discount', 'Onunkinin aynısı, üstüne bir öpücük': 'Same as hers, plus a kiss',
+  'Peki, onu istemiyorsun': "Okay, you don't want that", 'şuna ne dersin?': 'how about this?', 'Tamam, not ettim': 'Okay, noted', 'bir daha sunmam': "I won't offer it again", 'Anlaşıldı… başka bir şey': 'Got it… something else',
+  'Kartımı açtın! Sürpriz…': 'You turned my card! Surprise…', 'Merak ettin değil mi?': 'You were curious, weren\'t you?',
+  'Aile içinde kaybetmek… bunu unutmam': "Losing within the family… I won't forget this", 'Bu sofrada konuşulacak': 'This will be discussed at the dinner table', 'Kutla bakalım… şimdilik': 'Go ahead, celebrate… for now',
+  'Finalde kaybettim ama… bir gün beni ara': 'I lost in the final but… call me someday', 'Neredeyse kazanıyordum': 'I almost won', 'sana bir teselli teklifim var': 'I have a consolation offer for you', 'İkinci oldum ama sana birinci gibi davranırım': "I came second but I'll treat you like number one",
+  '{} %25 indirimli': '{} 25% off', 'Teselli sözüm': 'My consolation promise',
+  'CarmenChoise şampiyonluğu': 'CarmenChoise championships',
+  // 🏆 profil · aile yemeği
+  'Kıvılcım': 'Spark', 'Laf sokma': 'Jabs', 'Kapışma': 'Clash', 'Savaş': 'War', '7 günde bir 1 azalır': 'drops by 1 every 7 days',
+  'Aile şampiyonu': 'Family champion', 'Aile turnuvasını kazandı: 7 gün akrabaları onunla olanları daha geç öğrenir': 'Won the family tournament: for 7 days her relatives find out about her later',
+  'Sofrada kimin yanına oturursun?': 'Who do you sit next to at the table?', 'Barıştır': 'Make peace', 'Ortaya otur': 'Sit in the middle', "Herkesin Rekabet'i −2, Kıskançlık biraz artar": "Everyone's Rivalry −2, Jealousy rises a little",
+  "Yanına oturduğun keyiflenir, diğerlerinin ona 🏆 Rekabet'i 1 artar.": 'The one you sit by is pleased; the others\' 🏆 Rivalry toward her rises by 1.',
+  '{} olmalı (şu an {})': 'must be {} (now {})',
+  // 📰 haber
+  'Rekabet kişiden kişiye: CarmenChoise unutmuyor': "Person-to-person rivalry: CarmenChoise doesn't forget",
+  'Kızlar artık kime rakip olduklarını biliyor. CarmenChoise\'da elenen kız kazananı unutmuyor, ailede anne ile kızı, teyze ile yeğen de kardeşler gibi yarışıyor. Turnuvaya kör mod, tema, kapalı kart, teklif reddi, eşleşme ağacı ve aile turnuvası geldi.': "The girls now know who their rivals are. On CarmenChoise the eliminated girl doesn't forget the winner, and in the family mother and daughter, aunt and niece compete just like sisters. The tournament gets blind mode, themes, face-down cards, offer rejection, a bracket and a family tournament.",
+  'Her kızın her rakibine ayrı 0–5 sayacı var: Kıvılcım, Laf sokma, Yarış, Kapışma, Savaş. 7 gün sessiz kalırsa soğur.': 'Each girl has a separate 0–5 counter for each rival: Spark, Jabs, Race, Clash, War. It cools down after 7 quiet days.',
+  'Anne, kızı, kardeş, teyze, yeğen: hepsi olanı öğrenince rekabete girer. "Ondan daha iyi miyim?" sorusuna cevabın söylenti olarak akrabasına ulaşabilir. Aile yemeğinde kimin yanına oturduğun da sayılır.': 'Mother, daughter, sister, aunt, niece: all of them become rivals once they find out. Your answer to "Am I better than her?" can reach her relative as gossip. Who you sit next to at family dinner counts too.',
+  'Choise': 'Choise', 'Kör mod, 🎯 tema filtresi, 🎁 kapalı kart, ✕ teklif reddi, 🃏 joker, ⚔️ rövanş, 🌳 aile turnuvası, 🥈 finalist teselli teklifi, 🌳 eşleşme ağacı.': 'Blind mode, 🎯 theme filter, 🎁 face-down card, ✕ offer rejection, 🃏 joker, ⚔️ rematch, 🌳 family tournament, 🥈 runner-up consolation offer, 🌳 bracket.',
+  'Şampiyonun sözleri ona yazılır, sohbette sözünü hatırlatır. Geçmiş ve şampiyonluklar giriş ekranında.': "The champion's promises are written down and she reminds you of them in chat. History and championships are on the start screen.",
+  'Grup Kitabı → 🌳 Aile bağları ve İnternet Kitabı → 👑 CarmenChoise güncellendi.': 'Group Book → 🌳 Family ties and Internet Book → 👑 CarmenChoise were updated.',
+  'Turnuvada onu eledin; ertesi gün sohbetine kırgın bir mesaj düşüyor: "Duydum, o kazanmış."': 'You knocked her out of the tournament; the next day a hurt message lands in your chat: "I heard she won."',
+  'Bir sonraki turnuvada ilk maçta yine karşılaşıyorlar; bu sefer bir teklif fazlasıyla geliyor.': 'In the next tournament they meet again in the first match; this time she comes with one more offer.',
+  'Aile yemeğinde yanına oturduğun kız gülümsüyor, kız kardeşi tabağını sertçe bırakıyor.': 'At family dinner the girl you sit next to smiles, and her sister slams her plate down.',
+  'kör mod, 🌳 aile turnuvası, 🏆 rekabet': 'blind mode, 🌳 family tournament, 🏆 rivalry'
+});

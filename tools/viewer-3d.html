@@ -1,0 +1,362 @@
+<!doctype html>
+<!-- Template for tools/recolor-3d.py (placeholders __NAME__ __BOYA__ __ORIG__ __PAL__ __PAINT__ __RIG__).
+     "Iskelet": drag the rig.json joints, weights are recomputed here (same rules as make_rig).
+     Anime toon shader + "Duzelt" mode: paint fixes onto the model's vertices (not the texture: in projected models
+     hair underside and the clothes behind it share texels). Fixes autosave to localStorage; "Kaydet" writes
+     duzeltme.bin -> put it next to model.glb, recolor-3d.py embeds it on the next build. -->
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D - __NAME__</title>
+<style>body{margin:0;overflow:hidden;background:linear-gradient(#2b2540,#14121c);color:#eee;font-family:sans-serif;font-size:13px}
+#ui{position:fixed;top:12px;left:12px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 230px)}
+button{background:#3a3354;color:#eee;border:1px solid #6a5f94;border-radius:8px;padding:7px 12px;cursor:pointer}button.on{background:#8c6cf0}
+#fix{position:fixed;left:12px;top:56px;width:250px;background:#231f33ee;border:1px solid #6a5f94;border-radius:10px;padding:10px;display:none}
+#fix.open{display:block}#fix .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+#sw span{width:24px;height:24px;border-radius:6px;border:2px solid #0000;cursor:pointer;display:inline-block}#sw span.on{border-color:#fff}
+#cur{width:34px;height:28px;border:0;padding:0;background:none}small{color:#b9b0d6}
+aside{position:fixed;top:12px;right:12px;width:180px}aside img{width:100%;background:#fff2;border-radius:8px}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<div id="ui"><button data-m="toon" class="on">Anime shader</button><button data-m="flat">Boyali</button><button data-m="orig">Orijinal model</button>
+<button id="rot">Dondur: acik</button><button id="fixb">Duzelt</button><button id="rigb" style="display:none">Iskelet</button></div>
+<div id="rigp" style="position:fixed;left:12px;top:56px;width:250px;background:#231f33ee;border:1px solid #6a5f94;border-radius:10px;padding:10px;display:none">
+  <div class="row" style="display:flex;gap:6px;align-items:center;margin:6px 0"><label><input type="checkbox" id="sym" checked> Simetrik (sol = sag)</label></div>
+  <div class="row" style="display:flex;gap:6px;align-items:center;margin:6px 0"><label><input type="checkbox" id="xray" checked> Modeli saydam goster</label></div>
+  <div class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"><button id="rigtest">Dene: El salla</button><button id="rigreset">Sifirla</button><button id="rigsave">Kaydet</button></div>
+  <small>Eklem kurelerini sol tikla surukle (kameraya paralel duzlemde) · Sag tik: dondur.<br>Birakinca agirliklar yeniden hesaplanir. Degisiklikler otomatik saklanir; "Kaydet" rig.json yazar.</small>
+  <div id="rigmsg" style="margin-top:6px;color:#ffd27a"></div>
+</div>
+<div id="anim" style="position:fixed;bottom:12px;left:12px;display:none;gap:6px;flex-wrap:wrap"><button data-a="">Dur (A-poz)</button><button data-a="bekle">Bekle</button><button data-a="salla">El salla</button><button data-a="yuru">Yuru</button><button data-a="dans">Dans</button><button id="glb">GLB indir (iskelet + animasyon)</button></div>
+<div id="fix">
+  <div class="row"><button data-t="brush" class="on">Firca</button><button data-t="erase">Silgi</button><button data-t="pick">Damlalik</button></div>
+  <div class="row" id="sw"></div>
+  <div class="row"><input type="color" id="cur"><small>secili renk</small></div>
+  <div class="row"><small>Firca</small><input type="range" id="rad" min="0.4" max="10" step="0.2" value="2.5" style="flex:1"><small id="radv"></small></div>
+  <div class="row"><button id="undo">Geri al</button><button id="clear">Sifirla</button><button id="save">Kaydet</button></div>
+  <small>Sol tik: boya · Sag tik surukle: dondur · Tekerlek: yakinlas · Ctrl+Z: geri al.<br>Duzeltmeler otomatik saklanir; "Kaydet" ile duzeltme.bin dosyasini modelin klasorune kaydet.</small>
+</div>
+<aside><img src="figur.png"><p>__NAME__</p></aside>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+const RIG = __RIG__;
+const NAME = '__NAME__', PAL = __PAL__, B64 = { boya: '__BOYA__', orig: '__ORIG__', paint: '__PAINT__' }, KEY = 'fix3d:' + NAME;
+const buf = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
+const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+R.setPixelRatio(Math.min(2, devicePixelRatio)); R.setSize(innerWidth, innerHeight); document.body.appendChild(R.domElement);
+const S = new THREE.Scene(), C = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, .01, 100);
+S.add(new THREE.HemisphereLight(0xffffff, 0x554466, 1.6)); const dl = new THREE.DirectionalLight(0xffffff, 2); dl.position.set(1, 2, 2); S.add(dl);
+const ctl = new OrbitControls(C, R.domElement); ctl.enableDamping = true; ctl.autoRotate = true; ctl.autoRotateSpeed = 1.5;
+const LIGHT = new THREE.Vector3(.5, .9, .7).normalize();
+// base color = texture, replaced by the painted fix where paint.a > 0 (paint is sRGB -> linear)
+const BASE = `vec3 base=mix(texture2D(map,vUv).rgb,pow(vP.rgb,vec3(2.2)),vP.a);`;
+// skinning chunks are no-ops unless the mesh is a SkinnedMesh (USE_SKINNING)
+const VS = `attribute vec4 paint; varying vec2 vUv; varying vec3 vN; varying vec3 vV; varying vec4 vP; uniform float w;
+  #include <common>
+  #include <skinning_pars_vertex>
+  void main(){ vUv=uv; vP=paint;
+    #include <beginnormal_vertex>
+    #include <skinbase_vertex>
+    #include <skinnormal_vertex>
+    #include <begin_vertex>
+    #include <skinning_vertex>
+    vec4 mv=modelViewMatrix*vec4(transformed+normalize(objectNormal)*w,1.);
+    vN=normalize(normalMatrix*objectNormal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }`;
+const FS_HEAD = `uniform sampler2D map; uniform vec3 lightDir, shadow, rim; varying vec2 vUv; varying vec3 vN; varying vec3 vV; varying vec4 vP;`;
+const mat = (map, fs, { w = 0, ...o } = {}) => new THREE.ShaderMaterial({ ...o, vertexShader: VS, fragmentShader: FS_HEAD + fs,
+  uniforms: { map: { value: map }, w: { value: w }, lightDir: { value: LIGHT }, shadow: { value: new THREE.Color('#e3b9c6') }, rim: { value: new THREE.Color('#fff4f8') } } });
+const toonFS = `void main(){ ${BASE}
+  vec3 n=normalize(vN), l=normalize((viewMatrix*vec4(lightDir,0.)).xyz);
+  float nl=dot(n,l)*.5+.5, lit=smoothstep(.47,.53,nl), mid=smoothstep(.25,.3,nl);
+  vec3 col=base*mix(shadow*mix(.8,1.,mid),vec3(1.),lit);
+  float fr=1.-max(dot(n,normalize(vV)),0.); col+=rim*smoothstep(.68,.74,fr)*.38*lit;
+  float sp=pow(max(dot(n,normalize(l+normalize(vV))),0.),80.); col+=vec3(1.)*smoothstep(.45,.5,sp)*.18;
+  gl_FragColor=vec4(col,1.);
+  #include <colorspace_fragment>
+}`;
+const flatFS = `void main(){ ${BASE} float k=.82+.18*max(dot(normalize(vN),normalize(vV)),0.); gl_FragColor=vec4(base*k,1.);
+  #include <colorspace_fragment>
+}`;
+const lineFS = `void main(){ ${BASE} gl_FragColor=vec4(base*.28,1.);
+  #include <colorspace_fragment>
+}`;
+// smooth normals across UV seams (same position -> same normal) + neighbor averaging: clean cel bands
+function smoothNormals(geo, passes = 3) {
+  const pos = geo.attributes.position, idx = geo.index ? geo.index.array : [...Array(pos.count).keys()], key = new Int32Array(pos.count), K = new Map();
+  for (let i = 0; i < pos.count; i++) { const k = pos.getX(i).toFixed(4) + ',' + pos.getY(i).toFixed(4) + ',' + pos.getZ(i).toFixed(4); if (!K.has(k)) K.set(k, K.size); key[i] = K.get(k); }
+  let N = new Float32Array(K.size * 3); const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), nb = Array.from({ length: K.size }, () => new Set());
+  for (let t = 0; t < idx.length; t += 3) {
+    const [i, j, k] = [idx[t], idx[t + 1], idx[t + 2]]; a.fromBufferAttribute(pos, i); b.fromBufferAttribute(pos, j); c.fromBufferAttribute(pos, k);
+    const n = b.sub(a).cross(c.sub(a)); for (const v of [key[i], key[j], key[k]]) { N[v * 3] += n.x; N[v * 3 + 1] += n.y; N[v * 3 + 2] += n.z; }
+    nb[key[i]].add(key[j]).add(key[k]); nb[key[j]].add(key[i]).add(key[k]); nb[key[k]].add(key[i]).add(key[j]);
+  }
+  for (let p = 0; p < passes; p++) { const M2 = N.slice(); nb.forEach((s, v) => s.forEach(w => { M2[v * 3] += N[w * 3]; M2[v * 3 + 1] += N[w * 3 + 1]; M2[v * 3 + 2] += N[w * 3 + 2]; })); N = M2; }
+  const out = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) { const v = key[i]; a.set(N[v * 3], N[v * 3 + 1], N[v * 3 + 2]).normalize(); out.set([a.x, a.y, a.z], i * 3); }
+  geo.setAttribute('normal', new THREE.BufferAttribute(out, 3));
+}
+const L = new GLTFLoader();
+const load = k => new Promise(res => L.parse(buf(B64[k]), '', g => res(g.scene)));
+const [boya, orig] = await Promise.all([load('boya'), load('orig')]);
+boya.updateMatrixWorld(true);
+let src = null; boya.traverse(o => { if (o.isMesh && !src) src = o; });
+const G = src.geometry.clone(); G.applyMatrix4(src.matrixWorld); smoothNormals(G);
+const map = src.material.map, NV = G.attributes.position.count;
+// 🖌️ fixes: RGBA per vertex
+const paint = new THREE.BufferAttribute(new Uint8Array(NV * 4), 4, true); G.setAttribute('paint', paint);
+const restore = s => { try { const a = new Uint8Array(buf(s)); if (a.length === NV * 4) { paint.array.set(a); return true; } } catch (e) { } return false; };
+(localStorage[KEY] && restore(localStorage[KEY])) || (B64.paint && restore(B64.paint));
+G.computeBoundingBox(); G.computeBoundingSphere();
+const box = G.boundingBox, size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
+// 🦴 skeleton (rig.json from recolor-3d.py): bones at the A-pose joints, rest rotations = identity
+const SERVED = location.protocol.startsWith('http'); // opened through tools/studio-server.py (Carmen Studio) -> saves go to the model folder
+const b64 = a => { let s = ''; for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
+const V3 = a => new THREE.Vector3(...a);
+const RIGGED = !!(RIG && new Uint8Array(buf(RIG.skinIndex)).length === NV * 4), EDITABLE = RIGGED && !!RIG.joints, RKEY = 'rig3d:' + NAME;
+let skeleton = null, bones = [], mixer = null, J = EDITABLE ? JSON.parse(JSON.stringify(RIG.joints)) : null;
+const skinned = [];
+// same rules as recolor-3d.py make_rig: 2 nearest bone segments, arm bones only outside the shoulder and not below the
+// shoulder -> fingertip line, leg bones only below the hip on their side
+function skinWeights(J) {
+  const P = G.attributes.position.array, r = RIG.right, u = RIG.unit, c = RIG.c, y0 = RIG.y0, SEG = RIG.seg, nb = SEG.length;
+  const A = SEG.map(s => J[s[0]]), B = SEG.map(s => J[s[1]]), dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+  const arms = [[1, [5, 6, 7], J.SL, J.TL], [-1, [8, 9, 10], J.SR, J.TR]].map(([s, ids, Sj, Tj]) => { const run = Math.max(1e-6, s * (dot(Tj, r) - dot(Sj, r))); return { s, ids, Sj, Sr: dot(Sj, r), run, slope: (Sj[1] - Tj[1]) / run }; });
+  const si = new Uint16Array(NV * 4), sw = new Float32Array(NV * 4), d = new Float64Array(nb);
+  for (let i = 0; i < NV; i++) {
+    const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], pr = x * r[0] + y * r[1] + z * r[2];
+    for (let b = 0; b < nb; b++) {
+      const a = A[b], e = B[b], abx = e[0] - a[0], aby = e[1] - a[1], abz = e[2] - a[2], L2 = abx * abx + aby * aby + abz * abz || 1e-9;
+      const t = Math.min(1, Math.max(0, ((x - a[0]) * abx + (y - a[1]) * aby + (z - a[2]) * abz) / L2));
+      d[b] = Math.hypot(x - a[0] - t * abx, y - a[1] - t * aby, z - a[2] - t * abz);
+    }
+    for (const A_ of arms) { const dl = A_.s * (pr - A_.Sr), dy = A_.Sj[1] - y; if (y > A_.Sj[1] + 3 * u || dl < -1.5 * u || (dy > Math.max(dl, 0) * A_.slope + 7 * u && dl < .6 * A_.run)) A_.ids.forEach(k => d[k] = Infinity); }
+    for (const [s, ids] of [[1, [11, 12, 13]], [-1, [14, 15, 16]]]) if (y > (RIG.y52 ?? y0 + 52 * u) || s * (pr - c) < -1.5 * u) ids.forEach(k => d[k] = Infinity);
+    let b1 = 0, b2 = 1; if (d[b2] < d[b1]) [b1, b2] = [b2, b1];
+    for (let b = 2; b < nb; b++) { if (d[b] < d[b1]) { b2 = b1; b1 = b; } else if (d[b] < d[b2]) b2 = b; }
+    let w1 = isFinite(d[b1]) ? (d[b1] + .4 * u) ** -4 : 1, w2 = isFinite(d[b2]) ? (d[b2] + .4 * u) ** -4 : 0; const ws = w1 + w2 || 1;
+    si[i * 4] = b1; si[i * 4 + 1] = b2; sw[i * 4] = w1 / ws; sw[i * 4 + 1] = w2 / ws;
+  }
+  return { si, sw };
+}
+// (re)build bones from the joints; weights from rig.json (embedded) or recomputed (after editing)
+function buildRig(recompute) {
+  if (recompute) { const { si, sw } = skinWeights(J); G.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); G.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4)); }
+  else { G.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(Uint16Array.from(new Uint8Array(buf(RIG.skinIndex))), 4)); G.setAttribute('skinWeight', new THREE.Float32BufferAttribute(Float32Array.from(new Uint8Array(buf(RIG.skinWeight)), v => v / 255), 4)); }
+  if (bones.length) bones[0].removeFromParent();
+  const head = i => J ? J[RIG.seg[i][0]] : RIG.bones[i].pos;
+  bones = RIG.bones.map(b => { const bn = new THREE.Bone(); bn.name = b.name; return bn; });
+  RIG.bones.forEach((b, i) => { const p = V3(head(i)); if (b.parent >= 0) { p.sub(V3(head(b.parent))); bones[b.parent].add(bones[i]); } bones[i].position.copy(p); });
+  S.add(bones[0]); bones[0].updateMatrixWorld(true); skeleton = new THREE.Skeleton(bones);
+  skinned.forEach(m => m.bind(skeleton));
+  if (mixer) mixer.stopAllAction(); mixer = new THREE.AnimationMixer(bones[0]);
+}
+const mk = m => { const o = RIGGED ? new THREE.SkinnedMesh(G, m) : new THREE.Mesh(G, m); if (RIGGED) { o.frustumCulled = false; skinned.push(o); } return o; };
+const toon = new THREE.Group(), toonMesh = mk(mat(map, toonFS)); toon.add(toonMesh, mk(mat(map, lineFS, { side: THREE.BackSide, w: size.y * .0022 })));
+const flatMesh = mk(mat(map, flatFS));
+if (RIGGED) {
+  let saved = null; try { saved = EDITABLE && localStorage[RKEY] ? JSON.parse(localStorage[RKEY]) : null; } catch (e) { }
+  if (saved && Object.keys(saved).length === Object.keys(J).length) { J = saved; buildRig(true); } else buildRig(false);
+}
+// POST a file into the model folder (studio-server.py rebuilds index.html); false when not served
+async function serverSave(file, body) {
+  if (!SERVED) return false;
+  const r = await fetch(`/api/save?model=${encodeURIComponent(NAME)}&file=${file}`, { method: 'POST', body });
+  if (!r.ok) throw new Error(await r.text()); return true;
+}
+const M = { toon, flat: flatMesh, orig };
+Object.values(M).forEach(g => { g.visible = false; S.add(g); }); toon.visible = true;
+let mode = 'toon';
+ctl.target.copy(ctr); C.position.set(ctr.x, ctr.y + size.y * .05, ctr.z + size.y * 2.4); ctl.update();
+const setMode = m => { mode = m; document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x.dataset.m === m)); Object.entries(M).forEach(([k, g]) => g.visible = k === m); };
+document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => setMode(b.dataset.m));
+const setRot = on => { ctl.autoRotate = on; rot.textContent = 'Dondur: ' + (on ? 'acik' : 'kapali'); };
+rot.onclick = () => setRot(!ctl.autoRotate);
+addEventListener('resize', () => { C.aspect = innerWidth / innerHeight; C.updateProjectionMatrix(); R.setSize(innerWidth, innerHeight); });
+
+// ---- Duzelt (fix) mode ----
+let editing = false, tool = 'brush', color = PAL[0] || '#ff0000', painting = false;
+const undo = [], sw = document.getElementById('sw'), cur = document.getElementById('cur');
+const setColor = c => { color = c; cur.value = c; sw.querySelectorAll('span').forEach(s => s.classList.toggle('on', s.dataset.c === c)); };
+PAL.forEach(c => { const s = document.createElement('span'); s.style.background = c; s.dataset.c = c; s.title = c; s.onclick = () => { setColor(c); setTool('brush'); }; sw.appendChild(s); });
+cur.oninput = () => setColor(cur.value);
+const setTool = t => { tool = t; document.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x.dataset.t === t)); };
+document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => setTool(b.dataset.t));
+radv.textContent = rad.value; rad.oninput = () => radv.textContent = rad.value;
+// panels sit below the toolbar (it wraps to two rows in narrow windows)
+const placePanels = () => { const t = document.getElementById('ui').getBoundingClientRect().bottom + 8 + 'px'; fix.style.top = t; rigp.style.top = t; };
+addEventListener('resize', placePanels);
+fixb.onclick = () => {
+  placePanels();
+  editing = !editing; fixb.classList.toggle('on', editing); fix.classList.toggle('open', editing);
+  if (editing) { setRot(false); if (mode === 'orig') setMode('toon'); playAnim(''); }
+  ctl.mouseButtons = editing ? { LEFT: null, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE } : { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+};
+const persist = () => { let s = ''; const a = paint.array; for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); try { localStorage[KEY] = btoa(s); } catch (e) { } };
+const pushUndo = () => { undo.push(paint.array.slice()); if (undo.length > 30) undo.shift(); };
+const doUndo = () => { const a = undo.pop(); if (a) { paint.array.set(a); paint.needsUpdate = true; persist(); } };
+document.getElementById('undo').onclick = doUndo;
+addEventListener('keydown', e => { if (editing && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); doUndo(); } });
+document.getElementById('clear').onclick = () => { if (!confirm('Tum duzeltmeler silinsin mi?')) return; pushUndo(); paint.array.fill(0); paint.needsUpdate = true; persist(); };
+document.getElementById('save').onclick = async () => {
+  const blob = new Blob([paint.array], { type: 'application/octet-stream' });
+  try { if (await serverSave('duzeltme.bin', blob)) { alert('Duzeltme modele kaydedildi.'); return; } } catch (e) { alert('Kaydedilemedi: ' + e.message); return; }
+  try { const h = await showSaveFilePicker({ suggestedName: 'duzeltme.bin' }); const w = await h.createWritable(); await w.write(blob); await w.close(); return; }
+  catch (e) { if (e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'duzeltme.bin'; a.click();
+};
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+const hitAt = e => { ptr.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(ptr, C); return ray.intersectObject(mode === 'flat' ? flatMesh : toonMesh, false)[0]; };
+let texCv = null;
+function texColor(uv) {
+  if (!texCv) { texCv = document.createElement('canvas'); texCv.width = map.image.width; texCv.height = map.image.height; texCv.getContext('2d').drawImage(map.image, 0, 0); }
+  const x = Math.min(texCv.width - 1, Math.max(0, Math.floor(uv.x * texCv.width))), y = Math.min(texCv.height - 1, Math.max(0, Math.floor((map.flipY ? 1 - uv.y : uv.y) * texCv.height)));
+  const d = texCv.getContext('2d').getImageData(x, y, 1, 1).data; return '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+function apply(h) {
+  const r = size.y * rad.value / 100, r2 = r * r, p = h.point, P = G.attributes.position.array, a = paint.array;
+  const s = color.replace('#', ''), sr = [0, 2, 4].map(i => parseInt(s.substr(i, 2), 16));
+  for (let i = 0; i < NV; i++) {
+    const dx = P[i * 3] - p.x, dy = P[i * 3 + 1] - p.y, dz = P[i * 3 + 2] - p.z; if (dx * dx + dy * dy + dz * dz > r2) continue;
+    if (tool === 'erase') a[i * 4 + 3] = 0; else { a[i * 4] = sr[0]; a[i * 4 + 1] = sr[1]; a[i * 4 + 2] = sr[2]; a[i * 4 + 3] = 255; }
+  }
+  paint.needsUpdate = true;
+}
+R.domElement.addEventListener('pointerdown', e => {
+  if (!editing || e.button !== 0) return; const h = hitAt(e); if (!h) return;
+  if (tool === 'pick') { const v = h.face.a, a = paint.array; setColor(a[v * 4 + 3] ? '#' + [0, 1, 2].map(k => a[v * 4 + k].toString(16).padStart(2, '0')).join('') : texColor(h.uv)); setTool('brush'); return; }
+  pushUndo(); painting = true; apply(h);
+});
+let pend = null;
+R.domElement.addEventListener('pointermove', e => { if (!painting) return; pend = e; });
+addEventListener('pointerup', () => { if (painting) { painting = false; persist(); } });
+
+// ---- 🎬 animations (procedural keyframes -> AnimationClip, so they also export to GLB) ----
+// rotations are [axis, angle] lists applied in order; axes: f = front (roll: arm up/down), r = right (pitch: swing), u = up (yaw)
+// L = the character's left (+right axis): lowering the left arm = -angle about f, the right arm = +angle
+const AX = RIG ? { f: new THREE.Vector3(...RIG.front), r: new THREE.Vector3(...RIG.right), u: new THREE.Vector3(0, 1, 0) } : null;
+const qa = (ax, a) => new THREE.Quaternion().setFromAxisAngle(AX[ax], a);
+const P2 = Math.PI * 2, pos0 = x => Math.max(0, x);
+const ANIMS = {
+  bekle: { T: 4, f: t => { const w = P2 * t / 4; return {
+    'upperarm.L': [['f', -.72 + .03 * Math.sin(w)]], 'upperarm.R': [['f', .72 - .03 * Math.sin(w)]], 'forearm.L': [['f', -.1]], 'forearm.R': [['f', .1]],
+    spine: [['r', .02 * Math.sin(w)]], chest: [['r', .015 * Math.sin(w)]], head: [['u', .12 * Math.sin(w / 2)], ['f', .03 * Math.sin(w)]] }; } },
+  salla: { T: 2, f: t => { const k = Math.sin(P2 * 2 * t); return {
+    'upperarm.L': [['f', -.72]], 'forearm.L': [['f', -.1]], 'upperarm.R': [['f', -1.25]], 'forearm.R': [['f', -(.95 + .35 * k)]], 'hand.R': [['f', -.2 * k]],
+    chest: [['f', .04]], head: [['f', .08], ['u', -.1]] }; } },
+  yuru: { T: 1.2, f: t => { const w = P2 * t / 1.2, s = Math.sin(w); return {
+    'thigh.L': [['r', -.38 * s]], 'thigh.R': [['r', .38 * s]], 'shin.L': [['r', .55 * pos0(-Math.sin(w + .9))]], 'shin.R': [['r', .55 * pos0(Math.sin(w + .9))]],
+    'foot.L': [['r', -.15 * s]], 'foot.R': [['r', .15 * s]],
+    'upperarm.L': [['f', -.75], ['r', .3 * s]], 'upperarm.R': [['f', .75], ['r', -.3 * s]], 'forearm.L': [['r', -.2 - .15 * pos0(-s)]], 'forearm.R': [['r', -.2 - .15 * pos0(s)]],
+    hips: [['u', -.06 * s]], chest: [['u', .08 * s]], head: [['u', -.04 * s]] }; } },
+  dans: { T: 2, f: t => { const w = P2 * t / 2, s = Math.sin(w), d = Math.sin(2 * w); return {
+    hips: [['f', .12 * s]], spine: [['f', -.08 * s]], chest: [['f', -.1 * s]], head: [['f', .12 * s], ['u', .15 * Math.sin(w / 2)]],
+    'upperarm.L': [['f', -.45 + .3 * d]], 'upperarm.R': [['f', .45 - .3 * d]], 'forearm.L': [['f', .9]], 'forearm.R': [['f', -.9]],
+    'thigh.L': [['r', -.18 * pos0(s)]], 'shin.L': [['r', .35 * pos0(s)]], 'thigh.R': [['r', -.18 * pos0(-s)]], 'shin.R': [['r', .35 * pos0(-s)]] }; } }
+};
+const clips = {};
+function clipOf(name) {
+  if (clips[name]) return clips[name];
+  const A = ANIMS[name], fps = 30, n = Math.round(A.T * fps), times = [], vals = {};
+  for (let k = 0; k <= n; k++) {
+    const t = k / fps, pose = A.f(t); times.push(t);
+    RIG.bones.forEach(b => { const q = new THREE.Quaternion(); (pose[b.name] || []).forEach(([ax, a]) => q.premultiply(qa(ax, a))); (vals[b.name] ||= []).push(q.x, q.y, q.z, q.w); });
+  }
+  return clips[name] = new THREE.AnimationClip(name, A.T, RIG.bones.map(b => new THREE.QuaternionKeyframeTrack(b.name + '.quaternion', times, vals[b.name])));
+}
+const clock = new THREE.Clock();
+function playAnim(name) {
+  if (!mixer) return; mixer.stopAllAction(); skeleton.pose();
+  document.querySelectorAll('[data-a]').forEach(x => x.classList.toggle('on', x.dataset.a === name));
+  if (name) mixer.clipAction(clipOf(name)).play();
+}
+if (skeleton) {
+  document.getElementById('anim').style.display = 'flex';
+  document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { if (editing) fixb.click(); playAnim(b.dataset.a); });
+  // export: skinned mesh (standard material + texture) + skeleton + all clips -> <name>-rig.glb
+  document.getElementById('glb').onclick = () => {
+    playAnim(''); const grp = new THREE.Group(), em = new THREE.SkinnedMesh(G, new THREE.MeshStandardMaterial({ map, roughness: 1, metalness: 0 }));
+    grp.add(em, bones[0]); grp.updateMatrixWorld(true); em.bind(skeleton);
+    new GLTFExporter().parse(grp, res => {
+      S.add(bones[0]);
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([res], { type: 'model/gltf-binary' })); a.download = NAME + '-rig.glb'; a.click();
+    }, e => { S.add(bones[0]); alert('GLB disa aktarilamadi: ' + e); }, { binary: true, animations: Object.keys(ANIMS).map(clipOf) });
+  };
+}
+const Q = new URLSearchParams(location.search), qm = Q.get('m'); if (qm && M[qm === 'boya' ? 'flat' : qm]) setMode(qm === 'boya' ? 'flat' : qm);
+if (Q.has('yaw') || Q.has('zoom')) {
+  setRot(false); const y = +Q.get('yaw') || 0, z = +Q.get('zoom') || 1, r = size.y * 2.4 / z, t = ctr.clone(); if (z > 1) t.y = box.max.y - size.y * .07;
+  ctl.target.copy(t); C.position.set(t.x + Math.sin(y) * r, t.y + size.y * .05 / z, t.z + Math.cos(y) * r); ctl.update(); }
+// ---- 🦴 skeleton editor: draggable joint spheres + bone lines (drawn on top of the model) ----
+let rigEdit = false, drag = null;
+const helpers = new THREE.Group(); helpers.visible = false; helpers.renderOrder = 999; S.add(helpers);
+const jointMesh = {}, lineGeo = new THREE.BufferGeometry(), linkGeo = new THREE.BufferGeometry();
+const SIDE_COL = k => /L$/.test(k) ? 0x4fd1ff : /R$/.test(k) ? 0xff6fa8 : 0xffe066;
+if (EDITABLE) {
+  const rad = size.y * .012;
+  Object.keys(J).forEach(k => { const m = new THREE.Mesh(new THREE.SphereGeometry(rad, 12, 8), new THREE.MeshBasicMaterial({ color: SIDE_COL(k), depthTest: false, transparent: true, opacity: .95 }));
+    m.renderOrder = 1000; m.userData.k = k; jointMesh[k] = m; helpers.add(m); });
+  const ls = new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({ color: 0xffffff, depthTest: false, transparent: true, opacity: .8 })); ls.renderOrder = 999; helpers.add(ls);
+  const lk = new THREE.LineSegments(linkGeo, new THREE.LineDashedMaterial({ color: 0xffe066, dashSize: size.y * .012, gapSize: size.y * .008, depthTest: false, transparent: true, opacity: .9 })); lk.renderOrder = 999; helpers.add(lk);
+  rigb.style.display = '';
+}
+// parent links: a bone whose head is not its parent's tail hangs from the parent's head (chest -> shoulders,
+// hips -> hip joints). They are real in the hierarchy (the parent moves them); drawn dashed so the skeleton reads as one piece
+const LINKS = RIG && RIG.seg ? RIG.bones.map((b, i) => b.parent >= 0 && RIG.seg[i][0] !== RIG.seg[b.parent][1] ? [RIG.seg[b.parent][0], RIG.seg[i][0]] : null).filter(Boolean) : [];
+function syncHelpers() {
+  if (!EDITABLE) return;
+  Object.entries(jointMesh).forEach(([k, m]) => m.position.fromArray(J[k]));
+  lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(RIG.seg.flatMap(([a, b]) => [...J[a], ...J[b]]), 3));
+  linkGeo.setAttribute('position', new THREE.Float32BufferAttribute(LINKS.flatMap(([a, b]) => [...J[a], ...J[b]]), 3));
+  helpers.children.forEach(o => o.isLineSegments && o.computeLineDistances());
+}
+// mirror partner: SL <-> SR ... (last letter), reflected across the body's center plane (right axis)
+const mate = k => /^[A-Z][LR]$/.test(k) ? k[0] + (k[1] === 'L' ? 'R' : 'L') : null;
+const mirror = p => { const r = RIG.right, d = 2 * ((p[0] * r[0] + p[1] * r[1] + p[2] * r[2]) - RIG.c); return [p[0] - d * r[0], p[1] - d * r[1], p[2] - d * r[2]]; };
+const setXray = on => [toonMesh.material, flatMesh.material].forEach(m => { m.transparent = on; m.opacity = on ? .45 : 1; m.depthWrite = !on; m.needsUpdate = true; });
+const rigMsg = t => { rigmsg.textContent = t; };
+rigb.onclick = () => {
+  placePanels();
+  rigEdit = !rigEdit; rigb.classList.toggle('on', rigEdit); rigp.style.display = rigEdit ? 'block' : 'none'; helpers.visible = rigEdit;
+  if (rigEdit) { if (editing) fixb.click(); setRot(false); playAnim(''); syncHelpers(); if (mode === 'orig') setMode('toon'); }
+  setXray(rigEdit && xray.checked);
+  ctl.mouseButtons = rigEdit ? { LEFT: null, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE } : { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+};
+xray.onchange = () => setXray(rigEdit && xray.checked);
+const plane = new THREE.Plane(), hitP = new THREE.Vector3();
+R.domElement.addEventListener('pointerdown', e => {
+  if (!rigEdit || e.button !== 0) return;
+  ptr.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(ptr, C);
+  const h = ray.intersectObjects(Object.values(jointMesh), false)[0]; if (!h) return;
+  drag = h.object.userData.k; plane.setFromNormalAndCoplanarPoint(C.getWorldDirection(new THREE.Vector3()), V3(J[drag]));
+  rigMsg(drag + ' tasiniyor...');
+});
+R.domElement.addEventListener('pointermove', e => {
+  if (!drag) return;
+  ptr.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(ptr, C);
+  if (!ray.ray.intersectPlane(plane, hitP)) return;
+  J[drag] = hitP.toArray(); const m = sym.checked && mate(drag); if (m) J[m] = mirror(J[drag]);
+  syncHelpers();
+});
+addEventListener('pointerup', () => {
+  if (!drag) return; drag = null; rigMsg('Agirliklar hesaplaniyor...');
+  setTimeout(() => { const t = performance.now(); buildRig(true); localStorage[RKEY] = JSON.stringify(J); rigMsg(`Guncellendi (${Math.round(performance.now() - t)} ms).`); }, 20);
+});
+document.getElementById('rigtest').onclick = () => { rigb.click(); playAnim('salla'); };
+document.getElementById('rigreset').onclick = () => {
+  if (!confirm('Iskelet ilk haline donsun mu?')) return;
+  J = JSON.parse(JSON.stringify(RIG.joints)); delete localStorage[RKEY]; buildRig(false); syncHelpers(); rigMsg('Ilk haline dondu.');
+};
+document.getElementById('rigsave').onclick = async () => {
+  const { si, sw } = skinWeights(J), w8 = new Uint8Array(NV * 4);
+  for (let i = 0; i < NV; i++) { w8[i * 4 + 1] = Math.round(sw[i * 4 + 1] * 255); w8[i * 4] = 255 - w8[i * 4 + 1]; }
+  const out = { ...RIG, joints: J, bones: RIG.bones.map((b, i) => ({ ...b, pos: J[RIG.seg[i][0]] })), skinIndex: b64(Uint8Array.from(si)), skinWeight: b64(w8) };
+  const body = JSON.stringify(out);
+  try { if (await serverSave('rig.json', body)) { rigMsg('rig.json modele kaydedildi.'); return; } } catch (e) { rigMsg('Kaydedilemedi: ' + e.message); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], { type: 'application/json' })); a.download = 'rig.json'; a.click();
+  rigMsg('rig.json indirildi: modelin klasorune koyup "recolor-3d.py <klasor> --viewer" calistir.');
+};
+if (Q.has('rig') && EDITABLE) rigb.click();
+if (mixer && Q.has('anim')) { playAnim(Q.get('anim')); if (Q.has('t')) { mixer.setTime(+Q.get('t')); mixer.timeScale = 0; } }
+R.setAnimationLoop(() => { if (mixer) mixer.update(clock.getDelta()); if (pend) { const h = hitAt(pend); pend = null; if (h) apply(h); } ctl.update(); R.render(S, C); });
+</script></body></html>
