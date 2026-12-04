@@ -43,8 +43,8 @@
 
   // 🖼️ profil fotoğrafı yerine figür portresi (🧪 Deneyler → 2D figür → 📸 Profil pozu; amor-stories:figava = '1'); poz / kadraj karakter başına amor-stories:figpose { id: { pose, frame } }
   const figLS = (k, v) => { try { if (v !== undefined) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); return localStorage.getItem(k); } catch (e) { return null; } };
-  // 🎌 çizim stili (v1242): 'anime' (varsayılan) ya da 'real', bu tarayıcıda (amor-stories:figstyle); 🧪 #/figur'dan değişir
-  const figStyle = v => { if (v) figLS('amor-stories:figstyle', v); const s = figLS('amor-stories:figstyle') || 'anime'; if (Stories.Fig && Stories.Fig.setStyle) Stories.Fig.setStyle(s); return s; };
+  // 🎌 çizim stili (v1242): 'anime' (varsayılan), 'kyo' (🎐 zarif anime, v1329) ya da 'real', bu tarayıcıda (amor-stories:figstyle); 🧪 #/figur'dan değişir
+  const figStyle = v => { if (v) figLS('amor-stories:figstyle', v); const s = figLS('amor-stories:figstyle') || 'kyo'; if (Stories.Fig && Stories.Fig.setStyle) Stories.Fig.setStyle(s); return s; };
   figStyle();
   // v1235: fotoğraflar kaldırıldı → portre her zaman açık
   const figAvaOn = () => true;
@@ -96,7 +96,7 @@
     } catch (e) { return c; }
   }
   const figAvatar = (c, css) => { const p = figPoseOf(c.id); return figShot(figDressed(c), { pose: p.pose || figDefPose(c), frame: p.frame || 'head', scene: p.scene, size: figPx(css || 64), expr: figExpr(c, p) }); };
-  const figUse = c => !!(c && c.id && c.traits && Stories.Fig && figAvaOn());
+  const figUse = c => !!(c && c.id && c.traits && Stories.Fig && figAvaOn() && c.mod !== 'vroid');
   // 📔 portre albümü: her profil pozu farklı bir mekanda (ilki şu anki yer), profil kapağı seçili pozun bel üstü portresi
   // 📔 albüm: 16 kare; ilki profil pozu (ya da karaktere özgü varsayılan), gerisi bütün pozlardan karaktere göre farklı bir dizi (her kız başka pozlarda)
   function figAlbum(c) {
@@ -6174,13 +6174,8 @@
     const inp = $('#bbQ'), res = $('#bbRes'), site = view.querySelector('.bb-site');
     const upd = () => { ui.bbQ = inp.value; site.classList.toggle('has-q', !!bbNorm(inp.value) || inp.value.trim() === '*'); res.innerHTML = results(); };
     view.querySelector('.bb-all').onclick = () => { inp.value = '*'; upd(); };
-    inp.oninput = upd;
-    $('#bbForm').onsubmit = e => {
-      e.preventDefault(); upd();
-      const h = bbSearch(inp.value), n = bbNorm(inp.value);
-      const exact = h.find(s => bbNorm(s.url) === n || bbNorm(s.url).replace(/ com$/, '') === n || bbNorm(bbPlain(s.logo)) === n);
-      if (exact || h.length === 1) location.hash = (exact || h[0]).href;
-    };
+    inp.oninput = () => { if (!inp.value.trim()) upd(); };
+    $('#bbForm').onsubmit = e => { e.preventDefault(); upd(); };
     $('#bbLucky').onclick = () => { const h = bbSearch(inp.value); location.hash = (h[0] || sites[Math.floor(Math.random() * sites.length)]).href; };
     res.onclick = e => {
       const f = e.target.closest('[data-bbq]'), l = e.target.closest('[data-bbl]');
@@ -38599,7 +38594,7 @@
           ${pg.map(([, ps], i) => `<div class="lab-chips" data-fgpgl="${i}"${i === st.pg ? '' : ' hidden'}>${ps.map(p => `<button type="button" class="lab-chip${p === st.pose ? ' on' : ''}" data-fgp="${p}">${FIG_POSE[p] || p}</button>`).join('')}</div>`).join('')}`)}
         ${pane('ex', `<div class="lab-chips">${['', ...F.EXPRS].map(e => `<button type="button" class="lab-chip${(st.ex || '') === e ? ' on' : ''}" data-fgex="${e}">${e ? FIG_EX[e] : '🎬 Pozun ifadesi'}</button>`).join('')}</div>`)}
         ${pane('look', `<div class="lab-chips">${FIG_UND.map(([k, l]) => `<button type="button" class="lab-chip${(st.und || '') === k ? ' on' : ''}" data-fgun="${k}">${l}</button>`).join('')}</div>
-          <div class="lab-chips" style="margin-top:8px">${[['anime', '🎌 Anime'], ['real', '📷 Gerçekçi']].map(([k, l]) => `<button type="button" class="lab-chip${figStyle() === k ? ' on' : ''}" data-fgst="${k}">${l}</button>`).join('')}</div>
+          <div class="lab-chips" style="margin-top:8px">${[['anime', '🎌 Anime'], ['kyo', '🎐 Zarif anime'], ['real', '📷 Gerçekçi']].map(([k, l]) => `<button type="button" class="lab-chip${figStyle() === k ? ' on' : ''}" data-fgst="${k}">${l}</button>`).join('')}</div>
           <p class="about" style="margin:10px 0 4px">Figür bu özelliklerden çizilir; 🎲 olanlar seçilmemiş, karaktere göre sabit tahmin.</p>
           <div class="lab-chips no-i18n" id="fgInfo"></div>`)}
         ${pane('giy', '<div id="fgG"></div>')}

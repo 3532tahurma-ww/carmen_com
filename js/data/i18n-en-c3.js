@@ -311,7 +311,7 @@ Stories.I18n.add({
   'Belirgin elmacık': 'High cheekbones', 'Yumuşak elmacık': 'Soft cheekbones', 'Dolgun yanak': 'Full cheeks',
   'Sivri çene': 'Pointed chin', 'Yuvarlak çene': 'Round chin', 'Köşeli çene': 'Square chin', 'Gamzeli çene': 'Cleft chin',
   'Düz': 'Straight', 'Dalgalı': 'Wavy', 'Kıvırcık': 'Curly', 'Sık kıvırcık': 'Coily', 'Açık saç': 'Loose', 'At kuyruğu': 'Ponytail', 'Yüksek at kuyruğu': 'High ponytail',
-  'Örgü': 'Braid', 'Gerçekçi': 'Realistic',
+  'Örgü': 'Braid', 'Gerçekçi': 'Realistic', 'Zarif anime': 'Elegant anime',
   // 🎌 Anime renk teması + sohbet teması
   'Anime gece': 'Anime night', 'Anime sohbet: sakura pembesi, lavanta, gök mavisi; manga balonları': 'Anime chat: sakura pink, lavender, sky blue; manga speech bubbles',
   'CarmenFans gece': 'CarmenFans night', 'CarmenFans sohbet: sade beyaz, gök mavisi baloncuklar': 'CarmenFans chat: clean white, sky blue bubbles',

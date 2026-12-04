@@ -74,6 +74,19 @@ Stories.MODS = (() => {
       ]
     },
     {
+      // VRoid pilot: 3D render profil/ifade fotoğrafları (tools/vrm-portraits.js → mods/vroid/<anahtar>/). Bu moddan gelen
+      // karakterlerde 2D figür yerine bu fotoğraflar gösterilir (app.js figUse). Görünüş = traits (render de bunlardan üretilir).
+      id: 'vroid', name: 'VRoid', icon: '🧊', desc: 'Pilot · 3D render profil ve ifade fotoğrafları',
+      characters: [
+        scanned('vroid', 'mira', { name: 'Mira Solenne', age: '24', city: 'İzmir', job: 'Barista', colors: ['#f7b2c4', '#e0628f'],
+          bio: 'Kahven hazır, sen nerdesin?', traits: ['Hair Color: Red', 'Hairstyle: Half-up', 'Skin Tone: Fair', 'Eye Color: Green', 'Body Type: Petite', 'Style: Casual', 'Neşeli', 'Flörtöz', 'Emoji sever'],
+          about: 'Sahil kenarındaki küçük bir kafede çalışır; her müşterinin siparişini ezbere bilir.\nNeşesi bulaşıcıdır ama kırıldığında susar ve bunu kahve köpüğüne çizdiği kalplerle belli eder.' }),
+        scanned('vroid', 'juno', { name: 'Juno Hartley', age: '27', city: 'İstanbul', job: 'Mimar', colors: ['#9fb8f5', '#3c5bd6'],
+          bio: 'Plan yapmadan adım atmam.', traits: ['Hair Color: Black', 'Hairstyle: Hime Cut', 'Skin Tone: Olive', 'Eye Color: Brown', 'Body Type: Athletic', 'Style: Elegant', 'Ciddi', 'Mantıklı', 'Resmi konuşur'],
+          about: 'Gece yarısına kadar maket başında kalan, titiz bir mimar. Duygularını da çizim gibi ölçüp biçer.\nGüvendiği kişiye karşı beklenmedik şekilde yumuşaktır; ona en sevdiği binanın çatısını gösterir.' })
+      ]
+    },
+    {
       // Genshin: mods/genshin/<Ad>.png (tek resim); rol olayları system.js'te "Ad – …" başlıklı (fantKey fxrp<ad>)
       id: 'genshin', name: 'Genshin', icon: '✨', desc: 'Yelan, Clorinde, Mavuika, Xianyun · kişilikleri hazır · rol olayları 🎭 Role-play\'de',
       characters: [
