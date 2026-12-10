@@ -80,6 +80,8 @@ Stories.Themes = {
     { id: 'site-secret', site: 1, label: 'CarmenSecret', css: 'radial-gradient(circle at 50% 0, rgba(46, 125, 50, .3), transparent 55%), linear-gradient(180deg, #0c1f0d 0%, #050d06 100%)' },
     { id: 'site-stay', site: 1, label: 'CarmenStay', css: 'radial-gradient(circle at 50% 0, rgba(212, 164, 55, .22), transparent 55%), linear-gradient(180deg, #2b2118 0%, #1a140e 100%)' },
     { id: 'halloween', label: '🎃 Halloween', css: 'radial-gradient(circle at 12% 92%, rgba(255, 170, 60, .45) 0, rgba(255, 120, 20, .12) 12%, transparent 26%), radial-gradient(circle at 90% 86%, rgba(255, 150, 40, .38) 0, rgba(255, 110, 20, .1) 10%, transparent 22%), radial-gradient(circle at 50% -10%, rgba(156, 39, 176, .45) 0, transparent 55%), linear-gradient(180deg, #2a0f3d 0%, #1a0b26 55%, #0d0612 100%)' },
+    // 🪬 Oryantal: bordo gazino, tepeden altın ışık, köşelerde pembe-altın parıltı, ince altın pul halkaları
+    { id: 'oryantal', label: '🪬 Oryantal', css: 'radial-gradient(circle at 50% -10%, rgba(255, 201, 77, .35), transparent 55%), radial-gradient(circle at 0% 100%, rgba(233, 30, 99, .28), transparent 45%), radial-gradient(circle at 100% 85%, rgba(212, 160, 23, .22), transparent 40%), repeating-radial-gradient(circle at 50% 120%, transparent 0 22px, rgba(212, 160, 23, .07) 22px 24px), linear-gradient(180deg, #3a0d1c 0%, #22060f 60%, #12030a 100%)' },
     // 🎞️ hareketli arka planlar (cls → css/stories.css; css = tema penceresindeki önizleme)
     { id: 'yagmurlu-cam', label: '🌧️ Yağmurlu cam', cls: 'bg-yagmurlu-cam', css: 'linear-gradient(180deg, #2b3a4e 0%, #18222f 100%)' },
     { id: 'mum-isigi', label: '🕯️ Mum ışığı', cls: 'bg-mum-isigi', css: 'radial-gradient(circle at 50% 100%, rgba(255, 170, 70, .55), transparent 60%), #1e120a' },
@@ -157,6 +159,7 @@ Stories.Themes = {
     { id: 'gece-neonu', label: 'Gece neonu', me: 'rgba(40,5,30,.7)', meBorder: '2px solid #ec4899', her: 'rgba(15,10,35,.75)', herBorder: '2px solid #22d3ee', shadow: '0 0 12px rgba(236,72,153,.6)' },
     { id: 'galaksi', label: 'Galaksi', me: 'radial-gradient(circle at 15% 25%, rgba(255,255,255,.8) 0 1px, transparent 2px), radial-gradient(circle at 72% 60%, rgba(255,255,255,.7) 0 1px, transparent 2px), radial-gradient(circle at 45% 82%, rgba(255,255,255,.6) 0 1px, transparent 2px), linear-gradient(135deg, #6d28d9, #db2777)', her: 'radial-gradient(circle at 15% 25%, rgba(255,255,255,.8) 0 1px, transparent 2px), radial-gradient(circle at 72% 60%, rgba(255,255,255,.7) 0 1px, transparent 2px), radial-gradient(circle at 45% 82%, rgba(255,255,255,.6) 0 1px, transparent 2px), linear-gradient(135deg, #1e1b4b, #4c1d95)' },
     { id: 'halloween', label: '🎃 Halloween', me: 'linear-gradient(135deg, #ff9a3c, #ff6a00 60%, #e65100)', meFg: '#2a0f00', her: 'linear-gradient(135deg, #3b1457, #24103a)', herFg: '#ffe0b8', herBorder: '1.5px solid rgba(255, 140, 40, .55)', radius: '18px', shadow: '0 0 14px rgba(255, 140, 40, .35)' },
+    { id: 'oryantal', label: '🪬 Oryantal', me: 'linear-gradient(135deg, #f5c542, #d4a017 55%, #b8860b)', meFg: '#3a0d1c', her: 'linear-gradient(135deg, #5a1230, #3a0d1c)', herFg: '#ffe9b8', herBorder: '1.5px solid rgba(212, 160, 23, .6)', radius: '20px', tail: '6px', shadow: '0 0 12px rgba(212, 160, 23, .3)' },
     // 🌐 site baloncukları (site: 1 → yalnızca "Site temaları"nda)
     { id: 'site-carmen', site: 1, label: 'Carmen.com', me: 'linear-gradient(135deg, #e91e63, #ad1457)', her: '#2e1022', herBorder: '1px solid rgba(255, 64, 129, .3)', radius: '20px' },
     { id: 'site-gothic', site: 1, label: 'CarmenGothic', me: '#7f0000', her: '#1b1416', herFg: '#e8d9dc', herBorder: '1px solid #3a1f24', radius: '6px', tail: '2px', font: "Georgia, 'Times New Roman', serif" },
@@ -197,6 +200,7 @@ Stories.Themes = {
     { id: 'farm', icon: '🚜', label: 'CarmenFarm', routes: ['ciftlik'], bg: 'site-farm', bubble: 'site-farm' },
     { id: 'massage', icon: '💆', label: 'CarmenMassage', routes: ['masaj'], bg: 'site-massage', bubble: 'site-massage' },
     { id: 'secret', icon: '🐍', label: 'CarmenSecret', routes: ['gizli'], bg: 'site-secret', bubble: 'site-secret' },
+    { id: 'belly', icon: '🪬', label: 'CarmenOryantal', routes: ['dans'], bg: 'oryantal', bubble: 'oryantal' },
     { id: 'stay', icon: '🏨', label: 'CarmenStay', routes: ['otel'], bg: 'site-stay', bubble: 'altin-isilti' },
     { id: 'clinic', icon: '🏥', label: 'CarmenKlinik', routes: ['klinik'], bg: 'pastel-mavi', bubble: 'site-clinic' },
     { id: 'amor', icon: '💘', label: 'Amor', routes: ['amor'], bg: 'amor', bubble: 'amor' }

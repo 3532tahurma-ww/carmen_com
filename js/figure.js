@@ -9,6 +9,8 @@ Stories.Fig = (() => {
   // 🎌 çizim stili (v1242): 'anime' (varsayılan; iri parlak gözler, cel gölge, kontür, canlı renkler) ya da 'real' (v1238–1241 gerçekçi çizim) · Fig.setStyle
   // 🎐 'kyo' (v1329): anime + duygusal / zarif tarz (L.an ve L.kyo): katmanlı iris, saydam kâkül, saç geçişi + teller, renkli dış kontür, bloom + sıcak renk, suluboya arka plan
   let FIG_STYLE = 'kyo';
+  // 🔬 'det' (v1337, yalnız Carmen Studio deneyi): kyo'nun hepsi + L.det ayrıntı katmanı (iris lifleri, tek tek kirpik / kaş kılı, burun deliği, dudak, saç telleri, köprücük / karın / diz, kumaş kıvrımı) · KYO(): kyo ya da det
+  const KYO = () => FIG_STYLE === 'kyo' || FIG_STYLE === 'det';
   // ⚡ ayrıntı seviyesi (draw her çizimde ayarlar): 0 tam · 1 orta (~170 px altı: saç / kaş / kirpik telleri, iris dokusu, ten ayrıntısı yok) · 2 küçük (~75 px altı, şehir: yumuşak gölge, desen, hacim gölgesi yok, basit yüz / el)
   // HB: küçük tam boy figürde (anime) baş biraz büyür, yüz / ifade okunur kalsın (draw ayarlar; portrede 1)
   // SEAM: önden çizimde gövde siluet noktaları (kollar çizilirken; armDraw omuz dikişini gizler)
@@ -190,7 +192,7 @@ Stories.Fig = (() => {
       // 🧬 beden ayrıntısı: kas (Athletic / Muscular / Toned) ya da yumuşaklık (Weight), 💅 oje (Manicure / Long Nails)
       mus: male ? 1 : body === 'Muscular' ? 1 : body === 'Athletic' || body === 'Toned' ? .6 : 0, soft: Math.max(0, wf) * 4,
       nail: male ? null : GT ? GT.lip : T.has('Manicure') || T.has('Long Nails') ? (goth ? '#1d1820' : mk === 'h' ? '#b0123f' : '#d9566f') : null, nl: !male && (T.has('Long Nails') || !!GT),
-      male, style, S, mk: GT ? 'h' : mk, seed: (pick(c, 'sd', [0, 1, 2, 3, 4, 5, 6, 7]) * .7), O: gothO(fruitO(vividO(unSkin(outfitOf(c, style, male, top, bot), skinC, top), an), FR), GT), an, kyo: FIG_STYLE === 'kyo', lightHair: GT ? GT.hair === '#eef0f8' : hk === 'Blonde' || hk === 'Platinum',
+      male, style, S, mk: GT ? 'h' : mk, seed: (pick(c, 'sd', [0, 1, 2, 3, 4, 5, 6, 7]) * .7), O: gothO(fruitO(vividO(unSkin(outfitOf(c, style, male, top, bot), skinC, top), an), FR), GT), an, kyo: KYO(), det: FIG_STYLE === 'det', lightHair: GT ? GT.hair === '#eef0f8' : hk === 'Blonde' || hk === 'Platinum',
       skin: FR ? mix(skinC, FR.tint[0], FR.tint[1]) : GT ? mix(skinC, GT.tint[0], GT.tint[1]) : skinC, hair: FR ? FR.hair : GT ? GT.hair : HR[hk] || HR.Brown, fruit: c.msType && FR ? c.msType : '',
       hl: male ? 8 : HLEN[hl] !== undefined ? HLEN[hl] : 30, hf: male ? 'short' : hs === 'Hime Cut' ? 'hime' : hs === 'Wet Slicked' ? 'slick' : hl === 'Pixie' ? 'pixie' : c.hairFront || pick(c, 'hf', ['bangs', 'side', 'middle', 'curtain', 'swept', 'wispy']), dye,
       eye: FR ? FR.eye : GT ? GT.eye : EY[tr('Eye Color')] || EY[op('eye', Object.keys(EYE))] || EY[pick(c, 'go', ['Brown', 'Hazel', 'Green', 'Blue'])], lip: LIP[tr('Lip Shape')] || (male ? LIP.Thin : LIP[op('lips', Object.keys(LIP))] || LIP.Natural),
@@ -245,7 +247,7 @@ Stories.Fig = (() => {
   function limb2(g, P, j, col, edge, lw, skip = true, hide) {
     const A = limbPts(P.slice(0, j + 1)), B = limbPts(P.slice(j)), J = P[j], jr = J[2] / 2;
     // 🎐 kyo çizgi kalınlığı: kontür ışık yanında (sol üst) incelir, sağ alta kaydırılmış ikinci çizim gölge yanında kalınlaştırır (iç yarısını dolgu örter)
-    const kw = FIG_STYLE === 'kyo' && LOD < 2;
+    const kw = KYO() && LOD < 2;
     if (edge) { const st0 = () => {
       g.beginPath(); cat(g, skip ? A.slice(0, -1) : A, !skip); if (!skip) g.closePath(); g.stroke();
       g.beginPath(); cat(g, B, true); g.closePath(); g.stroke();
@@ -277,7 +279,7 @@ Stories.Fig = (() => {
   }
   const mix = (a, b, t) => { const p = c => { const n = parseInt(c.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }, A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
   // 🎐 kyo: ten iç kontürü koyu tenden dış kontürün mürdümüne kayar (siyahımsı değil sıcak çizgi) · KYO_BL eklem allığı (yanakla aynı)
-  const KYO_BL = '#ff5f86', KYO_SH = '#7a3a5e', kInk = L => L.kyo && /^#[0-9a-f]{6}$/i.test(L.skin) ? mix(mix(L.skin, '#000000', .45), '#4a2236', .45) : shade(L.skin, -.45);
+  const KYO_BL = '#ff5f86', KYO_SH = '#7a3a5e', kSh = (c, k) => /^#[0-9a-f]{6}$/i.test(c) ? mix(c, KYO_SH, k) : shade(c, -k * .8),kInk = L => L.kyo && /^#[0-9a-f]{6}$/i.test(L.skin) ? mix(mix(L.skin, '#000000', .45), '#4a2236', .45) : shade(L.skin, -.45);
   // 💇 ön saç: saç çizgisi kafatasını izler (ortadan / yandan ayrık, kâkül, kısa); tutam çizgileri ve parlaklık
   // yw: baş dönüşü (¾) → ayrım ve saç çizgisi o yana kayar · toplu saçta (at kuyruğu, topuz, örgü) yüz yanı tutamı yok · kıvırcıkta tepede bukleler
   function hairFront(g, L, cy, r, yw = 0) {
@@ -314,13 +316,30 @@ Stories.Fig = (() => {
       // 🎌 cel saç: alt kısım tek gölge tonu (dalgalı sınır), tepede kesik ışık halkası, birkaç koyu tutam çizgisi, kontür
       g.save(); g.beginPath(); cat(g, P, true); g.closePath(); g.clip();
       g.fillStyle = L.kyo ? alpha(shade(L.hair, -.22), .55) : shade(L.hair, -.2); g.beginPath(); g.moveTo(-R - 6, cy - 3.2); for (let i = 1; i <= 8; i++) { const x = -R - 6 + i * (R * 2 + 12) / 8; g.quadraticCurveTo(x - (R * 2 + 12) / 16, cy - 4.8 + (i % 2) * 2.4, x, cy - 3.2); } g.lineTo(R + 6, cy + 30); g.lineTo(-R - 6, cy + 30); g.closePath(); g.fill();
+      // 🎐 v1336 kyo: stüdyo "melek halkası" — saydam gri yay yerine opak, doygun açık saç renginde dolu bant; üst kenar kafa kavsini izler,
+      // alt kenar aşağı sivri zikzak (tel demetleri), uçlar incelir; ışık sol üstten → sol parça en büyük; ortasında daha açık ince çekirdek
+      if (L.kyo && LOD < 2) {
+        const hl = vivid(L.hair, 1.05, L.lightHair ? .14 : .22), core = vivid(L.hair, 1, L.lightHair ? .26 : .38), ex0 = -1.2, ey0 = cy - 4, rx = r * .84, ry = 10.8;
+        const P2 = (a, k) => [ex0 + Math.cos(a) * rx * k, ey0 + Math.sin(a) * ry * k];
+        const band = (a0, a1, th, n, col, zig) => { const T = [], B = [];
+          for (let i = 0; i <= n * 2; i++) { const u = i / (n * 2), a = Math.PI * (a0 + (a1 - a0) * u), env = Math.pow(Math.sin(u * Math.PI), .5);
+            T.push(P2(a, 1 + th * .25 * env)); B.push(P2(a, 1 - th * env * (zig ? (i % 2 ? 1 + ((i * 5) % 3) * .5 : .25) : .5))); }
+          g.fillStyle = col; g.beginPath(); g.moveTo(...T[0]); T.forEach(p => g.lineTo(...p)); for (let i = B.length - 1; i >= 0; i--) g.lineTo(...B[i]); g.closePath(); g.fill(); };
+        for (const [a0, a1, th, n] of [[1.14, 1.37, .2, 3], [1.41, 1.6, .17, 3], [1.64, 1.76, .13, 2]]) { band(a0, a1, th, n, hl, 1); if (!LOD) band(a0 + .04, a1 - .04, th * .3, 6, core, 0); }
+      } else {
       g.strokeStyle = alpha(shade(L.hair, L.lightHair ? .55 : .5), L.lightHair ? .9 : .75); g.lineWidth = 1.5; g.lineCap = 'round';
       for (const [a0, a1] of [[1.18, 1.32], [1.38, 1.56], [1.62, 1.74]]) { g.beginPath(); g.ellipse(-.5, cy - 4, r * .82, 10.6, 0, Math.PI * a0, Math.PI * a1); g.stroke(); }
       // ışık halkasının alt kenarı tırtıklı: aşağı sarkan farklı boyda kısa parlak çizgiler (referanstaki parlak tel demetleri)
       if (!LOD) { g.lineWidth = .55; for (let i = 0; i < 20; i++) { if (i % 5 === 4) continue; const a = Math.PI * (1.18 + i / 19 * .56), x = -.5 + Math.cos(a) * r * .82, y = cy - 4 + Math.sin(a) * 10.6, l = .9 + ((i * 7) % 5) * .5; line(g, x, y, x + Math.cos(a) * .25, y + l); } }
+      }
       g.lineCap = 'butt'; g.strokeStyle = alpha(shade(L.hair, -.45), .55); g.lineWidth = .35;
-      const ns = LOD ? 0 : L.kyo ? 13 : 6; if (L.kyo) g.lineWidth = .22;
+      const ns = LOD ? 0 : L.det ? 24 : L.kyo ? 13 : 6; if (L.kyo) g.lineWidth = L.det ? .16 : .22;
       for (let i = 0; i < ns; i++) { const u = i / (ns - 1), ang = Math.PI * (1.08 + u * .84), ex = Math.cos(ang) * (R + 2), ey = cy - 2 + (1 - Math.abs(Math.cos(ang))) * 2; g.beginPath(); g.moveTo(part[0], part[1]); g.quadraticCurveTo(part[0] + ex * .55, cy - 15.5, ex, ey + (long ? 8 : 2)); g.stroke(); }
+      // 🔬 det: koyu tellerin arasında açık ince teller (saç dokusu)
+      if (L.det && !LOD) { g.strokeStyle = alpha(vivid(L.hair, 1, .3), .35); g.lineWidth = .14;
+        for (let i = 0; i < 12; i++) { const u = (i + .5) / 12, ang = Math.PI * (1.1 + u * .8), ex = Math.cos(ang) * (R + 2), ey = cy - 2 + (1 - Math.abs(Math.cos(ang))) * 2; g.beginPath(); g.moveTo(part[0] + ex * .08, part[1] + 1); g.quadraticCurveTo(part[0] + ex * .6, cy - 14.5, ex * .96, ey + (long ? 6 : 1)); g.stroke(); }
+        // tutam uçlarında iç gölge (saç çizgisi boyunca koyu yumuşak kenar) → katman hissi
+        g.strokeStyle = alpha(shade(L.hair, -.4), .3); g.lineWidth = 1.4; g.lineJoin = 'round'; g.beginPath(); cat(g, line_.map(hx), false); g.stroke(); g.lineJoin = 'miter'; }
       g.restore();
       g.strokeStyle = shade(L.hair, -.5); g.lineWidth = .55; g.beginPath(); cat(g, P, true); g.closePath(); g.stroke();
       // 🎐 kyo: tepeden taşan birkaç ince uçuşan tel
@@ -375,10 +394,12 @@ Stories.Fig = (() => {
       const B = (a, b, c) => { const p = [mp(...a), mp(...b), mp(...c)]; g.bezierCurveTo(p[0][0], p[0][1], p[1][0], p[1][1], p[2][0], p[2][1]); };
       g.beginPath(); g.moveTo(0, cy - r - .5);
       B([R * .62 * F.fw, cy - r - .5], [R * F.fw + .3, cy - r * .55], [R + .2, cy + 1]);
-      B([R + .1, cy + 5.6], [R * (.9 + j * .06), cy + 10], [R * .46 * j + tw, cb - 2.2]);
-      B([R * .28 * j + tw, cb - .8], [tw + .7, cb - .05], [0, cb]);
-      B([-tw - .7, cb - .05], [-R * .28 * j - tw, cb - .8], [-R * .46 * j - tw, cb - 2.2]);
-      B([-R * (.9 + j * .06), cy + 10], [-R - .1, cy + 5.6], [-R - .2, cy + 1]);
+      // 🎐 kyo: elmacık kemiğinden çeneye daha dik iniş, daha dar sivri çene (stüdyo model sayfası: yanak göz hizasında en geniş)
+      const ck = F.ky ? .83 : .9, cj = F.ky ? .4 : .46, tc = F.ky ? tw * .7 : tw, c2 = F.ky ? .25 : .28, c3 = F.ky ? .55 : .7;
+      B([R + .1, cy + 5.6], [R * (ck + j * .06), cy + 10], [R * cj * j + tc, cb - 2.2]);
+      B([R * c2 * j + tc, cb - .8], [tc + c3, cb - .05], [0, cb]);
+      B([-tc - c3, cb - .05], [-R * c2 * j - tc, cb - .8], [-R * cj * j - tc, cb - 2.2]);
+      B([-R * (ck + j * .06), cy + 10], [-R - .1, cy + 5.6], [-R - .2, cy + 1]);
       B([-R * F.fw - .3, cy - r * .55], [-R * .62 * F.fw, cy - r - .5], [0, cy - r - .5]); g.closePath();
       return;
     }
@@ -550,7 +571,9 @@ Stories.Fig = (() => {
   function animeFace(g, L, cy, r, t, E, eye, yw = 0) {
     E = E || EX0;
     const sk = L.skin, T = L.T, ES = L.es || EYES.Almond, BW = L.bw || BROW.Natural, FC = L.face || { cw: 1, cl: 0 }, NS = L.ns || NOSE.Straight, FV = L.fv || FV0, ax = AEX + FV.ex;
-    const ink = mix(sk, '#3a1626', .78), dark = L.lightHair ? '#4a2a22' : '#22161f', bk = ((t + L.seed) % 4.2) < .13, [gx, gy] = eye;
+    // 😉 göz kırpma kare kare (stüdyo: açık → yarı → kapalı → yarı → açık), interpolasyon yok
+    const bp = (t + L.seed) % 4.2, bk = bp >= .035 && bp < .1, bh = bp < .13 && !bk, [gx, gy] = eye;
+    const ink = mix(sk, '#3a1626', .78), dark = L.lightHair ? '#4a2a22' : '#22161f';
     const Rr = r * FC.cw + 1, sy = Math.sin(yw), cyw = Math.cos(yw), zk = .55;
     const PX = (x, dz = 0) => yw ? x * cyw + (Math.sqrt(Math.max(0, Rr * Rr - x * x)) * zk + dz) * sy : x;
     const at = (x, dz, fn, fx = 1) => { if (!yw && fx === 1) return fn(); const k = yw ? cyw - zk * x / Math.sqrt(Math.max(1, Rr * Rr - x * x)) * sy : 1; g.save(); g.translate(PX(x, dz), 0); g.scale(clamp(k, .3, 1.2) * fx, 1); g.translate(-x, 0); fn(); g.restore(); };
@@ -565,20 +588,26 @@ Stories.Fig = (() => {
     for (const sd of [-1, 1]) at(sd * ax, 0, () => {
       // 👁️ göz: Eye Shape genişlik / yükseklik / dış köşe; lid üst kapağı indirir (− iri), sq alt kapağı kaldırır
       // v1297: Eye Shape farkları büyütüldü (genişlik ×2, yükseklik ×1.6, eğim ×2) + FV karaktere özel ince ayar
-      const ex = sd * ax, ey = cy + 1.4 + FV.ey, w = (L.kyo ? 4 : 4.2) * (1 + (ES.w / 3.3 - 1) * 2) * FV.es, H = clamp((L.kyo ? 6.3 : 5.6) * (1 + (ES.hh / 1.62 - 1) * 1.6) * FV.eh, 3.6, L.kyo ? 8 : 7.2), tl = ES.tl * 2 + FV.et, sq = clamp(E.sq + Math.max(0, E.sm - .6) * .5, 0, 1);
-      const top = ey - H * .62 * clamp(1 - E.lid * .75, .08, 1.3), bot = ey + H * .38 * (1 - sq * .6), inn = [ex - sd * w, ey + .2], out = [ex + sd * w, ey - .5 + tl];
+      // 🎐 v1335 kyo: göz daha uzun / dar (stüdyo kadın gözü ≈ boy = en), kaş kırpmada inmez (top0)
+      const ex = sd * ax, ey = cy + 1.4 + FV.ey, w = (L.kyo ? 3.85 : 4.2) * (1 + (ES.w / 3.3 - 1) * 2) * FV.es, H = clamp((L.kyo ? 7.1 : 5.6) * (1 + (ES.hh / 1.62 - 1) * 1.6) * FV.eh, 3.6, L.kyo ? 8.8 : 7.2), tl = ES.tl * 2 + FV.et, sq = clamp(E.sq + Math.max(0, E.sm - .6) * .5, 0, 1);
+      const lid = bh ? Math.max(E.lid, .72) : E.lid, top0 = ey - H * .62 * clamp(1 - E.lid * .75, .08, 1.3);
+      const top = ey - H * .62 * clamp(1 - lid * .75, .08, 1.3), bot = ey + H * .38 * (1 - sq * .6), inn = [ex - sd * w, ey + .2], out = [ex + sd * w, ey - .5 + tl];
       const shut = eye[2] || bk || (E.wk && sd === -1) || E.lid > .9 || (E.sm > .9 && sq > .5);
       const up = () => { g.moveTo(...inn); g.bezierCurveTo(inn[0] + sd * w * .25, top - .2, ex + sd * w * .55, top - .1, out[0], out[1]); };
       const lo = () => g.bezierCurveTo(ex + sd * w * .6, bot, ex - sd * w * .5, bot + .1, inn[0], inn[1]);
       if (shut) {
         // kapalı: gülerken ∩ (^^), uykuda / göz kırparken ‿; dış köşede kirpik
         const hap = E.sm > .4;
-        g.strokeStyle = dark; g.lineWidth = .95; g.lineCap = 'round'; g.beginPath(); g.moveTo(...inn); g.quadraticCurveTo(ex, hap ? ey - 2.3 : ey + 1.4, out[0], out[1] + (hap ? .6 : 0)); g.stroke();
+        g.strokeStyle = dark; g.lineWidth = .95; g.lineCap = 'round'; g.beginPath(); g.moveTo(...inn); g.quadraticCurveTo(ex, hap ? ey - 2.3 : ey + 1.4, out[0], out[1] + (hap ? .6 : 0));
+        // 🎐 kyo: uçlara doğru incelen dolu hilal (fırça darbesi gibi)
+        if (L.kyo) { g.quadraticCurveTo(ex, (hap ? ey - 2.3 : ey + 1.4) + 1.5, ...inn); g.fillStyle = dark; g.fill(); } else g.stroke();
         if (!L.male) { g.lineWidth = .4; line(g, out[0], out[1] + (hap ? .6 : 0), out[0] + sd * 1, out[1] + (hap ? .1 : -.4)); }
         g.lineCap = 'butt';
       } else {
         g.save(); g.beginPath(); up(); lo(); g.closePath(); g.fillStyle = '#ffffff'; g.fill(); g.clip();
         ell(g, ex, top + .2, w * 1.1, 1.2, '#d6dcf4');
+        // 🔬 det: göz akı köşelerde gölgeli (küre hissi)
+        if (L.det && !LOD) { soft(g, inn[0] + sd * .7, inn[1], 1.5, 1.7, '#c4adc6', .7); soft(g, out[0] - sd * .7, out[1] + .4, 1.5, 1.9, '#b4b2d6', .65); }
         // iris kapaklardan taşar (üst / alt kapak keser): referanstaki gibi uzun oval, koyu dış halka
         const rx = w * .52, ry = H * .72, sur = E.oh > .5 && E.br > .5, ix = ex + gx * .7, iy = ey + .1 + gy * .5;
         const ig = g.createLinearGradient(0, iy - ry, 0, iy + ry);
@@ -594,6 +623,13 @@ Stories.Fig = (() => {
           g.strokeStyle = alpha(shade(L.eye, -.55), .5); g.lineWidth = .18; g.beginPath(); g.ellipse(ix, iy + ry * .05, rx * .64, ry * .64, 0, 0, Math.PI * 2); g.stroke();
           const nr = L.kyo ? 22 : 12; g.strokeStyle = alpha(shade(L.eye, .55), .32); g.lineWidth = L.kyo ? .1 : .14; for (let i = 0; i < nr; i++) { const a = i / nr * Math.PI * 2; line(g, ix + Math.cos(a) * rx * .3, iy + Math.sin(a) * ry * .3, ix + Math.cos(a) * rx * .9, iy + Math.sin(a) * ry * .9); }
         }
+        // 🔬 det: iki tonlu ince iris lifleri + bebek çevresinde tırtıklı yaka + koyu dış (limbal) halka
+        if (L.det && !LOD) { g.lineWidth = .1;
+          for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2 + (i % 3) * .03, r0 = .36 + (i * 7 % 5) * .03, r1 = .7 + (i * 11 % 7) * .035;
+            g.strokeStyle = i % 2 ? alpha(shade(L.eye, -.6), .55) : alpha(shade(L.eye, .7), .48); line(g, ix + Math.cos(a) * rx * r0, iy + Math.sin(a) * ry * r0, ix + Math.cos(a) * rx * r1, iy + Math.sin(a) * ry * r1); }
+          g.strokeStyle = alpha(shade(L.eye, -.5), .78); g.lineWidth = .17; g.beginPath();
+          for (let i = 0; i <= 28; i++) { const a = i / 28 * Math.PI * 2, k = i % 2 ? .4 : .48; g.lineTo(ix + Math.cos(a) * rx * k, iy + Math.sin(a) * ry * k); } g.closePath(); g.stroke();
+          g.strokeStyle = alpha(shade(L.eye, -.85), .72); g.lineWidth = .45; g.beginPath(); g.ellipse(ix, iy, rx * .94, ry * .94, 0, 0, Math.PI * 2); g.stroke(); }
         // üst kapağın iris üstüne düşen gölgesi
         g.fillStyle = alpha(shade(L.eye, -.8), .42); g.beginPath(); g.ellipse(ix, top - .3, rx * 1.4, H * .42, 0, 0, Math.PI * 2); g.fill();
         g.restore();
@@ -613,6 +649,9 @@ Stories.Fig = (() => {
         if (E.tr > .3) ell(g, ix + rx * .1, iy + ry * .5, rx * .6, .35, 'rgba(255,255,255,.7)');
         // 🎐 kyo: yanda renkli dikey yansıma + altta ikinci küçük ışık
         if (L.kyo && LOD < 2) { ell(g, ix + rx * .52, iy - ry * .12, .3, .8, alpha(shade(L.eye, .85), .9)); ell(g, ix - rx * .5, iy + ry * .38, .22, .22, 'rgba(255,255,255,.75)'); }
+        // 🔬 det: kornea yansıması (sol üstte ince ışık yayı + minik pırıltılar)
+        if (L.det && !LOD) { g.strokeStyle = 'rgba(255,255,255,.62)'; g.lineWidth = .18; g.beginPath(); g.ellipse(ix, iy, rx * .62, ry * .62, 0, Math.PI * 1.1, Math.PI * 1.42); g.stroke();
+          ell(g, ix + rx * .12, iy - ry * .5, .12, .12, 'rgba(255,255,255,.8)'); ell(g, ix - rx * .2, iy + ry * .62, .1, .1, 'rgba(255,255,255,.6)'); }
         g.restore();
         // kalın üst kirpik çizgisi (dışa doğru kalınlaşır) + dış köşe kanadı + kadınlarda kirpik uçları
         // iç göz köşesi pembe
@@ -622,13 +661,22 @@ Stories.Fig = (() => {
         for (let i = 0; i <= 12; i++) { const u = i / 12, v = 1 - u, p = [0, 1].map(k => v * v * v * inn[k] + 3 * v * v * u * c1[k] + 3 * v * u * u * c2[k] + u * u * u * out[k]); U.push([p[0], p[1] - (.3 + (tk - .3) * Math.pow(u, 1.3))]); D.push(p); }
         g.fillStyle = dark; g.beginPath(); g.moveTo(...D[0]); U.forEach(p => g.lineTo(...p));
         // 🪶 v1297 kirpik stili (L.lsh 2): uzun dış kanat
-        const wg = (L.lash ? 1.9 : 1.5) * (L.lsh === 2 ? 1.5 : 1);
+        const wg = (L.lash ? 1.9 : 1.5) * (L.lsh === 2 ? 1.5 : 1) * (L.kyo ? .7 : 1);
         if (!L.male) { g.lineTo(out[0] + sd * wg, out[1] - .55 - tk * .3 - (L.lsh === 2 ? .45 : 0)); g.lineTo(out[0] + sd * .2, out[1] - .05); }
         for (let i = D.length - 1; i >= 0; i--) g.lineTo(...D[i]);
         g.closePath(); g.fill();
+        // 🎐 kyo: kirpik hattının alt kenarı göz renginin koyusu (siyah → kahve geçişi, stüdyo boyama)
+        if (L.kyo && !LOD) { g.strokeStyle = alpha(shade(L.eye, -.45), .85); g.lineWidth = .38; g.beginPath(); D.slice(2).forEach((p, i) => i ? g.lineTo(p[0], p[1] - .12) : g.moveTo(p[0], p[1] - .12)); g.stroke(); }
         g.strokeStyle = dark; g.lineCap = 'round';
-        if (!L.male) { g.lineWidth = L.lash ? .42 : .32; const n = (L.lash ? 4 : 3) + (L.kyo ? 1 : 0);
+        // 🎐 kyo: tek tek diken yerine hatta kaynaşan 3 kavisli topak kirpik (anime kirpik dili)
+        if (!L.male && L.kyo) { g.fillStyle = dark; const n = L.lash ? 4 : 3;
+          for (let k = 0; k < n; k++) { const i = 8 + k * (L.lash ? 1 : 1.5) | 0, p = U[i], a = U[i - 1], b = U[Math.min(12, i + 1)], l = .75 + k * .18 + (L.lash ? .2 : 0), tp = [p[0] + sd * (.9 + k * .35) * l, p[1] - l * (.62 - k * .14)];
+            g.beginPath(); g.moveTo(...a); g.quadraticCurveTo(p[0] + sd * .1, p[1] - l * .5, ...tp); g.quadraticCurveTo(p[0] + sd * .4, p[1] - l * .15, ...b); g.closePath(); g.fill(); } }
+        else if (!L.male) { g.lineWidth = L.lash ? .42 : .32; const n = L.lash ? 4 : 3;
           for (let i = 0; i < n; i++) { const p = U[7 + i * (L.lash ? 1 : 1.5) | 0]; line(g, p[0], p[1] + .2, p[0] + sd * (.7 + i * .3), p[1] - .7 + i * .12); } }
+        // 🔬 det: topakların arasında tek tek ince kirpik telleri (dışa doğru uzar, dışa-yukarı kıvrılır)
+        if (!L.male && L.det && !LOD) { g.strokeStyle = dark; g.lineWidth = .15;
+          for (let i = 4; i <= 12; i++) { const p = U[i], u = i / 12, l = .38 + u * .9 + ((i * 5) % 3) * .1; g.beginPath(); g.moveTo(p[0], p[1] + .15); g.quadraticCurveTo(p[0] + sd * l * .15, p[1] - l * .7, p[0] + sd * l * (.35 + u * .55), p[1] - l * (.85 - u * .25)); g.stroke(); } }
         // alt kapak: dış üçte birde kalınlaşan kısa kirpik, ortaya doğru incelen çizgi; çift kapak çizgisi
         // alt kapak göz şeklinin eğrisini izler (lo): dıştan ortaya ince çizgi, kadınlarda dış uçta kalınlaşan kısa kirpik
         const l1 = [ex + sd * w * .6, bot], l2 = [ex - sd * w * .5, bot + .1], lp = u => { const v = 1 - u; return [0, 1].map(k => v * v * v * out[k] + 3 * v * v * u * l1[k] + 3 * v * u * u * l2[k] + u * u * u * inn[k] + (k ? .15 : 0)); };
@@ -637,6 +685,10 @@ Stories.Fig = (() => {
         if (!L.male) lstroke(.02, .3, .5, .8);
         // 🪶 v1297 alt kirpikler (L.lsh 1): alt kapak boyunca aşağı küçük çizgiler
         if (L.lsh === 1 && !LOD) { g.strokeStyle = alpha(dark, .7); g.lineWidth = .22; for (const u of [.12, .26, .42]) { const p = lp(u); line(g, p[0], p[1], p[0] + sd * .25, p[1] + .75); } }
+        // 🔬 det: alt kapakta nemli iç kenar (açık pembe) + dış yarıda ince alt kirpikler + üst kapak derisinde hafif gölge
+        if (L.det && !LOD) { g.strokeStyle = 'rgba(255,222,228,.7)'; g.lineWidth = .22; g.beginPath(); for (let i = 0; i <= 8; i++) { const p = lp(.08 + .72 * i / 8); if (i) g.lineTo(p[0], p[1] - .3); else g.moveTo(p[0], p[1] - .3); } g.stroke();
+          if (!L.male) { g.strokeStyle = alpha(dark, .78); g.lineWidth = .13; for (const u of [.06, .14, .22, .31, .4, .5]) { const p = lp(u), l = .72 - u * .8; line(g, p[0], p[1], p[0] + sd * l * .45, p[1] + l * .8); } }
+          soft(g, ex + sd * w * .25, top - .75, w * .95, .75, KYO_SH, .26); }
         if (ES.cr !== 0 || L.kyo) { g.strokeStyle = alpha(ink, .45); g.lineWidth = .28; g.beginPath(); g.moveTo(ex - sd * w * .2, top - 1.05); g.quadraticCurveTo(ex + sd * w * .5, top - 1.3, out[0] - sd * .2, out[1] - 1.2); g.stroke(); }
         g.lineCap = 'butt';
       }
@@ -647,10 +699,14 @@ Stories.Fig = (() => {
         if (E.tr > .6) { g.strokeStyle = 'rgba(150,210,255,.6)'; g.lineWidth = .7; line(g, x0, y0 + 2, x0 + sd * .3, y0 + 7); }
       }
       // 🤨 ince kaş (Brows: kalınlık / kemer); ifade: br kaldırır, bi iç ucu (üzgün ↑ / kızgın ↓)
-      const wk = E.wk && sd === -1, th = (L.male ? 1.3 : 1) * (BW[0] / .9) * .55 * FV.bt, arch = BW[1], by = top - 2.2 + FV.by;
+      const wk = E.wk && sd === -1, th = (L.male ? 1.3 : 1) * (BW[0] / .9) * .55 * FV.bt, arch = BW[1], by = top0 - 2.2 + FV.by;
       const dIn = -E.br * 1.3 - E.bi * 1.3 + (wk ? .5 : 0), dAr = -E.br * 1.4 - E.bi * .3 - (sd === 1 ? E.sk * .7 : 0) + (wk ? .6 : 0), dTl = -E.br + E.bi * .6;
       const A = [ex - sd * w * .85, by + .5 + dIn + FV.ba], M = [ex + sd * .4, by - 1 + dAr - arch * .7], B = [ex + sd * w * 1.1, by + .6 + dTl + arch * .3 - FV.ba * .6];
       g.fillStyle = shade(L.hair, L.lightHair ? -.4 : -.1); g.beginPath(); g.moveTo(...A); g.quadraticCurveTo(M[0], M[1], ...B); g.quadraticCurveTo(M[0], M[1] - th * 1.6, A[0], A[1] - th * .9); g.closePath(); g.fill();
+      // 🔬 det: kaş kılları (iç uçta yukarı, ortadan dışa doğru yatık)
+      if (L.det && !LOD) { g.strokeStyle = alpha(shade(L.hair, L.lightHair ? -.55 : -.3), .68); g.lineWidth = .11;
+        for (let i = 0; i <= 14; i++) { const u = i / 14, v = 1 - u, x = v * v * A[0] + 2 * v * u * M[0] + u * u * B[0], y = v * v * A[1] + 2 * v * u * M[1] + u * u * B[1] - th * (1 - u) * .5, ang = u < .25 ? -1.25 : -.35, l = .6 - u * .25;
+          line(g, x, y + .2, x + sd * Math.cos(ang) * l, y + Math.sin(ang) * l * (u < .25 ? 1 : .6)); } }
       // 💎 v1303 kaş piercing: sağ kaşın dış ucunda dikey çubuk (iki top)
       if (sd === 1 && T.has('Eyebrow Piercing')) { const px = B[0] - 1.3, py = B[1] - .2; ell(g, px, py - 1.2, .28, .28, '#d8d8d8'); ell(g, px + .15, py + .9, .28, .28, '#d8d8d8'); }
     }, FE);
@@ -660,6 +716,9 @@ Stories.Fig = (() => {
       // referans: çizgi yok, burun ucunun gölge yanında küçük kama gölge + ucunda nokta ışık
       g.fillStyle = alpha(shade(sk, -.32), L.kyo ? .5 : .75); g.beginPath(); g.moveTo(1 * nw, cy + 5.9 + ny); g.quadraticCurveTo(1.1 * nw, cy + 7.3 + ny, .05, cy + 7.9 + ny); g.quadraticCurveTo(.9 * nw, cy + 7.9 + ny, 1.35 * nw, cy + 7.2 + ny); g.closePath(); g.fill();
       soft(g, .9, cy + 7.6 + ny, .9 * nw, .45, shade(sk, -.3), .25); soft(g, -.4, cy + 6 + ny, .5 * tip, .8 * tip, '#ffffff', .35);
+      // 🔬 det: iki küçük burun deliği + burun sırtında ince ışık
+      if (L.det && !LOD) { for (const s of [-1, 1]) ell(g, s * .95 * nw + .25, cy + 7.85 + ny, .39, .18, alpha(shade(sk, -.45), .48));
+        g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = .26; g.lineCap = 'round'; line(g, -.35, cy + 2.6 + ny, -.4, cy + 5.4 + ny); g.lineCap = 'butt'; }
       if (T.has('Nose Piercing')) ell(g, 1.6 * nw, cy + 7 + ny, .4, .4, '#ffd34d');
       // 💎 v1303 septum halkası
       if (T.has('Septum Piercing')) { g.strokeStyle = '#d0d0d0'; g.lineWidth = .32; g.beginPath(); g.arc(.1, cy + 8.1 + ny, .6, .2, Math.PI - .2); g.stroke(); }
@@ -679,10 +738,26 @@ Stories.Fig = (() => {
         // 🦷 bazı karakterlerde tek sivri köpek dişi (referanstaki gibi), üst dudaktan sarkar
         if (gap > .6 && !L.male && [1, 4, 6].includes(Math.round(L.seed / .7))) { const tq = .27, fx = -lw * .46, fy = (1 - tq) ** 2 * yL + 2 * tq * (1 - tq) * (cU - .4) + tq * tq * yR;
           g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(fx - .55, fy - .3); g.lineTo(fx + .05, fy + 1.15); g.lineTo(fx + .5, fy - .2); g.closePath(); g.fill(); }
+        // 🔬 det: ağız içi derinlik (üstte koyu), üst dişlerin alt gölgesi + diş araları, dilde ışık
+        if (L.det && !LOD) { soft(g, 0, cU + gap * .25, lw * .7, gap * .4 + .3, '#4a0f1e', .3);
+          if (E.tth || sm > .55) { const ty = Math.min(yL, yR) + (cU - Math.min(yL, yR)) * .5 + .2; g.fillStyle = 'rgba(150,150,190,.35)'; g.fillRect(-lw, ty - .35, lw * 2, .35); g.strokeStyle = 'rgba(160,160,200,.45)'; g.lineWidth = .08; for (const x of [-.55, 0, .55]) line(g, x * lw * .5, ty - 1.4, x * lw * .5, ty); }
+          ell(g, -lw * .15, (cU + cL) / 2 + gap * .3, lw * .2, .18, 'rgba(255,220,230,.6)'); }
         g.restore();
         g.strokeStyle = ink; g.lineWidth = .4; g.beginPath(); g.moveTo(-lw, yL); g.quadraticCurveTo(0, cU - .4, lw, yR); g.quadraticCurveTo(0, cL, -lw, yL); g.closePath(); g.stroke();
+        // 🔬 det: açık ağızda alt dudak (renk + parlama), üst dudak ince renk, köşelerde gölge
+        if (L.det && !LOD && !lipC) { const lc = mix(sk, '#d0586c', .45), m = (yL + 2 * cL + yR) / 4;
+          g.fillStyle = alpha(lc, .6); g.beginPath(); g.moveTo(-lw * .6, m - .5); g.quadraticCurveTo(0, m + 1.6, lw * .6, m - .5); g.quadraticCurveTo(0, m + .4, -lw * .6, m - .5); g.fill(); ell(g, -lw * .18, m + .75, .34, .13, 'rgba(255,255,255,.85)');
+          g.fillStyle = alpha(lc, .45); g.beginPath(); g.moveTo(-lw * .75, yL - .1); g.quadraticCurveTo(-lw * .3, cU - 1.5, 0, cU - 1.05); g.quadraticCurveTo(lw * .3, cU - 1.5, lw * .75, yR - .1); g.quadraticCurveTo(0, cU - .6, -lw * .75, yL - .1); g.fill();
+          for (const s of [-1, 1]) soft(g, s * (lw + .3), s < 0 ? yL : yR, .45, .35, KYO_SH, .35); }
       } else {
-        g.strokeStyle = ink; g.lineWidth = .45; g.lineCap = 'round'; g.beginPath(); g.moveTo(-lw, yL); g.quadraticCurveTo(0, cU, lw, yR); g.stroke(); g.lineCap = 'butt';
+        if (L.kyo) { g.fillStyle = ink; g.beginPath(); g.moveTo(-lw, yL); g.quadraticCurveTo(0, cU - .3, lw, yR); g.quadraticCurveTo(0, cU + .55, -lw, yL); g.fill();
+          if (!lipC && !full && !LOD) { g.strokeStyle = alpha(ink, .3); g.lineWidth = .3; g.lineCap = 'round'; g.beginPath(); g.moveTo(-lw * .28, my + 2 + sm * .3); g.quadraticCurveTo(0, my + 2.35 + sm * .3, lw * .28, my + 2 + sm * .3); g.stroke(); g.lineCap = 'butt'; }
+          // 🔬 det: hafif renkli üst dudak (kupid yayı), alt dudakta yumuşak renk + parlama, ağız köşesinde gölge
+          if (L.det && !LOD && !lipC) { const lc = mix(sk, '#d0586c', .45);
+            g.fillStyle = alpha(lc, .6); g.beginPath(); g.moveTo(-lw * .8, yL + .05); g.quadraticCurveTo(-lw * .3, my - .9, -.25, my - .55); g.lineTo(0, my - .35); g.lineTo(.25, my - .55); g.quadraticCurveTo(lw * .3, my - .9, lw * .8, yR + .05); g.quadraticCurveTo(0, cU - .1, -lw * .8, yL + .05); g.fill();
+            if (!full) { soft(g, 0, my + 1.25 + sm * .3, lw * .5, .6, lc, .68); ell(g, -lw * .18, my + 1.1 + sm * .3, .34, .13, 'rgba(255,255,255,.85)'); }
+            for (const s of [-1, 1]) soft(g, s * (lw + .35), (s < 0 ? yL : yR) + .1, .4, .3, KYO_SH, .38); } }
+        else { g.strokeStyle = ink; g.lineWidth = .45; g.lineCap = 'round'; g.beginPath(); g.moveTo(-lw, yL); g.quadraticCurveTo(0, cU, lw, yR); g.stroke(); g.lineCap = 'butt'; }
         if (lipC || full) { g.fillStyle = alpha(lipC || mix(sk, '#d0586c', .6), lipC ? .85 : .55); g.beginPath(); g.moveTo(-lw * .55, my + .7 + sm * .5); g.quadraticCurveTo(0, my + 1.6 + (full ? .4 : 0) + sm * .4, lw * .55, my + .7 + sm * .5); g.quadraticCurveTo(0, my + 1, -lw * .55, my + .7 + sm * .5); g.fill(); ell(g, -.4, my + 1.1, .28, .14, 'rgba(255,255,255,.75)'); }
       }
       if (E.tg) { const ty = my + gap + .9; g.fillStyle = '#ff7d92'; g.beginPath(); g.ellipse(0, ty, lw * .55, 1.5, 0, 0, Math.PI); g.fill(); g.strokeStyle = ink; g.lineWidth = .3; g.stroke(); line(g, 0, ty, 0, ty + .9); }
@@ -716,6 +791,8 @@ Stories.Fig = (() => {
       if (LOD < 2) { g.save(); g.beginPath(); cat(g, Q, true); g.closePath(); g.clip(); g.fillStyle = shade(hc, -.28); g.beginPath(); cat(g, limbPts(P.map(p => [p[0] + p[2] * .45, p[1], p[2] * .6]), .8), true); g.closePath(); g.fill(); g.restore(); }
       g.strokeStyle = alpha(shade(hc, .3), .3); g.lineWidth = .35; g.beginPath(); cat(g, P.map(p => [p[0] - p[2] * .15, p[1]]), false); g.stroke();
       g.strokeStyle = alpha(shade(hc, -.35), .3); g.beginPath(); cat(g, P.map(p => [p[0] + p[2] * .2, p[1]]), false); g.stroke();
+      // 🔬 det: kuyrukta ek ince teller (açık / koyu sırayla)
+      if (L.det && !LOD) { g.save(); g.beginPath(); cat(g, Q, true); g.closePath(); g.clip(); g.lineWidth = .2; for (const k of [-.5, -.3, -.05, .1, .32, .5]) { g.strokeStyle = k < 0 ? alpha(shade(hc, .35), .35) : alpha(shade(hc, -.4), .4); g.beginPath(); cat(g, P.map(p => [p[0] + p[2] * k, p[1]]), false); g.stroke(); } g.restore(); }
       if (L.dye) { const xs = Q.map(p => p[0]), ys = Q.map(p => p[1]); g.save(); g.beginPath(); cat(g, Q, true); g.closePath(); g.clip(); dyeOv(g, L, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)); g.restore(); } };
     // 🫧 balon at kuyruğu: kuyruk lastiklerle boğum boğum balonlara bölünür (her balon cel gölgeli + parlak), aradaki lastikler karakter renginde
     const bubbleTail = (x0, y0, x1, y1, w) => { const n = Math.max(3, Math.round((y1 - y0) / 7)), sx = Math.sin(TT * 2.4) * 1.1;
@@ -786,7 +863,8 @@ Stories.Fig = (() => {
       for (const sd of [-1, 1]) { g.beginPath(); for (let k = 0; k <= 8; k++) { const u = .15 + k / 8 * .6, x = sd * (w + (wb - w) * u - 2.2) + s * u + wv(u), y = cy + (b - 5 - cy) * u; if (k) g.lineTo(x, y); else g.moveTo(x, y); } g.stroke(); }
       g.lineCap = 'butt'; g.restore(); }
     if (L.an) { g.strokeStyle = shade(hc, -.5); g.lineWidth = .55; path(); g.stroke(); }
-    if (hl > 8 && !LOD) { g.save(); path(); g.clip(); for (let i = 0; i < 14; i++) { const x = -w + (i + .5) * (w * 2 / 14); g.strokeStyle = i % 3 ? alpha(shade(hc, -.35), .35) : alpha(shade(hc, .3), .3); g.lineWidth = .4; g.beginPath();
+    // 🔬 det: arka saçta iki kat sık, ince teller
+    if (hl > 8 && !LOD) { g.save(); path(); g.clip(); const nn = L.det ? 30 : 14; for (let i = 0; i < nn; i++) { const x = -w + (i + .5) * (w * 2 / nn); g.strokeStyle = i % 3 ? alpha(shade(hc, -.35), L.det ? .42 : .35) : alpha(shade(hc, .3), L.det ? .38 : .3); g.lineWidth = L.det ? .24 : .4; g.beginPath();
       for (let k = 0; k <= 10; k++) { const u = k / 10, yy = cy - 6 + (b + 8 - cy) * u, xx = x * (.7 + .3 * u) + s * u * u + wv(Math.min(1, u)) + Math.sin(u * (6 + tx * 3) + i) * wa; if (k) g.lineTo(xx, yy); else g.moveTo(xx, yy); } g.stroke(); } g.restore(); }
     // 🎌 uzun açık saçta siluetten taşan ince uçuşan tutamlar (zincirle birlikte salınır)
     // 🎀 ince örgüler: kütle boyunca sık dikey örgü sıraları (küçük çapraz halkalar)
@@ -866,7 +944,7 @@ Stories.Fig = (() => {
   }
   // 🙂 önden baş (baş ölçeğinde: cy -81, r 16); E ifade, sw saç sallanması, yw ¾ dönüş
   function headFront(g, L, t, eye, E, sw = 0, yw = 0) {
-    const r = 16, cy = -81, F = L.face || { cw: 1 }, R = r * F.cw, ys = Math.sign(yw), FA = L.an ? { ...F, an: 1 } : F;
+    const r = 16, cy = -81, F = L.face || { cw: 1 }, R = r * F.cw, ys = Math.sign(yw), FA = L.an ? { ...F, an: 1, ky: L.kyo } : F;
     for (const sd of [-1, 1]) {
       if (yw && sd === ys && Math.abs(yw) > .15) continue;   // dönülen yandaki kulak başın arkasında kalır
       const x = sd * (R - .2) - yw * 1.5;
@@ -879,8 +957,8 @@ Stories.Fig = (() => {
     if (L.an) {
       // 🎌 cel: düz ten, sağ yanak / çene altında sert kenarlı gölge, kâkül altında gölge şeridi, renkli kontür
       g.fillStyle = L.skin; g.fill(); g.save(); headPath(g, cy, r, FA, yw); g.clip();
-      g.fillStyle = shade(L.skin, -.1); g.beginPath(); g.moveTo(R * .6 + yw * 3, cy - r - 2); g.bezierCurveTo(R * .98, cy - 2, R * .72, cy + 10, yw * 4 + 1.5, cy + r + 5); g.lineTo(R + 5, cy + r + 5); g.lineTo(R + 5, cy - r - 2); g.closePath(); g.fill();
-      g.fillStyle = shade(L.skin, -.07); g.beginPath(); g.ellipse(0, cy - 6.2, R * 1.05, 3.4, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = L.kyo ? kSh(L.skin, .13) : shade(L.skin, -.1); g.beginPath(); g.moveTo(R * .6 + yw * 3, cy - r - 2); g.bezierCurveTo(R * .98, cy - 2, R * .72, cy + 10, yw * 4 + 1.5, cy + r + 5); g.lineTo(R + 5, cy + r + 5); g.lineTo(R + 5, cy - r - 2); g.closePath(); g.fill();
+      if (!L.kyo || L.hf === 'slick') { g.fillStyle = shade(L.skin, -.07); g.beginPath(); g.ellipse(0, cy - 6.2, R * 1.05, 3.4, 0, 0, Math.PI * 2); g.fill(); }
       g.restore(); headPath(g, cy, r, FA, yw); g.strokeStyle = shade(L.skin, -.48); g.lineWidth = L.kyo ? .45 : .6; g.stroke();
       // 🎐 kyo: yanak / çene (sağ alt, gölge yanı) kontürü kalın; yalnız yüzün dışına taşan kısmı görünür
       if (L.kyo && LOD < 2) { g.save(); g.beginPath(); g.rect(-60, -160, 120, 160); headPath(g, cy, r, FA, yw); g.clip('evenodd'); g.translate(.5, .4); headPath(g, cy, r, FA, yw); g.lineWidth = .7; g.stroke(); g.restore(); }
@@ -891,6 +969,9 @@ Stories.Fig = (() => {
     if (HFP && (L.dye || L.hs === 'Wet Slicked')) { const xs = HFP.map(p => p[0]), ys = HFP.map(p => p[1]); g.save(); g.beginPath(); cat(g, HFP, true); g.closePath(); g.clip(); dyeOv(g, L, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), 'front'); wetOv(g, L, Math.min(...xs), Math.min(...ys), Math.max(...xs), cy - 2); g.restore(); }
     // 🎐 kyo: saydam kâkül — kaşlar ve gözler kâkülün altından hafifçe görünür (yüz, kâkül + göz bandına kırpılıp soluk yeniden çizilir)
     if (L.kyo && HFP && !LOD && L.hf !== 'slick') { g.save(); g.beginPath(); cat(g, HFP, true); g.closePath(); g.clip(); g.beginPath(); g.rect(-R - 4, cy - 8.5, R * 2 + 8, 14); g.clip(); g.globalAlpha = .3; animeFace(g, L, cy, r, t, E, eye, yw); g.restore(); }
+    // 🎐 kyo: kâkülün alına / kaşa / göz üstüne düşen sert kenarlı gölgesi (ışık sol üstten → sağ alta kayar); multiply: göz ayrıntısı altta kalır
+    if (L.kyo && HFP && LOD < 2 && L.hf !== 'slick') { g.save(); headPath(g, cy, r, FA, yw); g.clip(); g.beginPath(); g.rect(-60, -160, 120, 160); cat(g, HFP, true); g.closePath(); g.clip('evenodd');
+      g.translate(.7, 2); g.beginPath(); cat(g, HFP, true); g.closePath(); g.globalCompositeOperation = 'multiply'; g.fillStyle = mix('#ffffff', KYO_SH, .36); g.fill(); g.restore(); }
     hairExtra(g, L, cy, R, sw, yw);
     // 🎌 ön tutamlar: uzun açık saçta yüzün iki yanından göğse iner; sivri uçlu, iç yarısı cel gölgeli, ışık şeritli, ayrık ikinci uç; zincir gibi salınır
     if (L.an && L.hl > 20 && looseHs(L.hs) && !['Drill Curls', 'Hime Cut', 'Wet Slicked'].includes(L.hs) && LOD < 2) for (const sd of [-1, 1]) {
@@ -1267,6 +1348,10 @@ Stories.Fig = (() => {
     kahramankost: { s: 'dress', k: 'cat', c: '#1f3fbf', gl: 1, emblem: 1, acc: ['cape:red', 'mask'] }, amigokost: { s: 'dress', k: 'set', top: 'crop', bot: 'plise', c: '#d81b60', acc: ['pompom'] },
     salopet: { s: 'bot', k: 'pants', hi: 1, bib: 1, seam: 1, w: 1.1, c: '#4a6fa5' }, salvar: { s: 'bot', k: 'pants', harem: 1, sh: .6, w: 1.3, coins: 1, cuff: 1, c: '#b388ff' },
     payetsutyen: { s: 'bra', k: 'bra', gl: 1, pat: 'sparkle', coins: 1, c: '#d4af37' },
+    // 🪬 oryantal parçalar (clothes.js v1343): kalça şalı, baladi, boncuk / tribal sütyen, tül kanat, peçe, göbek zinciri
+    kalcasali: { s: 'bot', k: 'skirt', h: -44, fl: 2, wrap: 1, sh: .5, coins: 1, c: '#d4a017' }, baladi: { s: 'dress', h: -2, fl: 2, nk: 'v', sl: 'none', slit: 1, gl: 1, pat: 'sparkle', c: '#8e1538' },
+    boncuksutyen: { s: 'bra', k: 'bra', gl: 1, pat: 'sparkle', coins: 1, c: '#c9ccd6' }, tribalsutyen: { s: 'bra', k: 'bra', pat: 'dots', coins: 1, c: '#6d4c41' },
+    isiskanat: { s: 'top', sl: 'long', nk: 'open', ln: 'thigh', sh: .35, gl: 1, c: '#ffd54f' }, pece: { s: 'col', c: '#ffd54f', lace: 1 }, gobekzincir: { s: 'col', c: '#e8c35a', chain: 1 },
     // 💋 v1298 iddialı · skh: yalnız etek saydam (babydoll)
     darelbise: { s: 'dress', h: -39, fl: -.5, nk: 'scoop', sl: 'none', gl: 1, c: '#c2185b' }, kruvaze: { s: 'dress', h: -24, fl: 2, nk: 'deep', sl: 'short', belt: 1, c: '#2e7d32' },
     payetelbise: { s: 'dress', h: -40, fl: .5, nk: 'strap', sl: 'none', gl: 1, pat: 'sparkle', c: '#9fa0b0' }, kesikbody: { s: 'dress', k: 'swim', nk: 'deep', cut: 1, c: '#141216' },
@@ -1490,7 +1575,7 @@ Stories.Fig = (() => {
     const gr = g.createLinearGradient(m[0] - N[0] * w, m[1] - N[1] * w, m[0] + N[0] * w, m[1] + N[1] * w);
     // 🎌 anime: ışık tarafında ince parlak şerit (referans çizimlerdeki parlak bacak), karşı tarafta sert kenarlı tek gölge bandı (cel)
     // 🎐 kyo: geniş soluk ışık şeridi, sert bant yerine yumuşak mor-pembe gölge, gölge kenarında sıcak geçirgen ışık (subsurface)
-    if (an && FIG_STYLE === 'kyo') { const A = (r, gg, b, a) => `rgba(${r},${gg},${b},${(a * k).toFixed(3)})`;
+    if (an && KYO()) { const A = (r, gg, b, a) => `rgba(${r},${gg},${b},${(a * k).toFixed(3)})`;
       gr.addColorStop(0, A(255, 255, 255, 0)); gr.addColorStop(.12, A(255, 255, 255, .05)); gr.addColorStop(.24, A(255, 250, 245, .16)); gr.addColorStop(.38, A(255, 255, 255, .03)); gr.addColorStop(.5, A(110, 40, 80, 0));
       gr.addColorStop(.74, A(110, 40, 80, .12)); gr.addColorStop(.88, A(110, 40, 80, .17)); gr.addColorStop(1, A(255, 140, 120, .2)); }
     else if (an) { const hl = `rgba(255,255,255,${(.2 * k).toFixed(3)})`; gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.15, 'rgba(255,255,255,0)'); gr.addColorStop(.2, hl); gr.addColorStop(.26, hl); gr.addColorStop(.32, 'rgba(255,255,255,0)'); gr.addColorStop(.33, 'rgba(60,20,40,0)'); gr.addColorStop(.6, 'rgba(60,20,40,0)'); gr.addColorStop(.61, `rgba(90,30,60,${(.16 * k).toFixed(3)})`); gr.addColorStop(1, `rgba(90,30,60,${(.2 * k).toFixed(3)})`); }
@@ -1641,6 +1726,11 @@ Stories.Fig = (() => {
     // 🎐 kyo: dirsek ve omuz başında allık (kol kumaşı sonra örter)
     if (L.kyo && !LOD && col === L.skin) { soft(g, E[0] + eo[0] * L.fa * .2, E[1] + eo[1] * L.fa * .2, L.fa * .6, L.fa * .55, KYO_BL, .13); soft(g, S[0] + sg * L.ua * .25, S[1] + 1.2, L.ua * .55, L.ua * .45, KYO_BL, .1); }
     if (L.mus) { const m = lerp2(S, E, .45); soft(g, m[0] - .5, m[1], L.ua * .45, 2.2, '#ffffff', .1 * L.mus); }
+    // 🔬 det: omuz kası (deltoid) alt yayı + ön kolda ince ışık çizgisi (kol kumaşı sonra örter)
+    if (L.det && !LOD && col === L.skin) { const m = lerp2(S, E, .38), u = unit(E[0] - S[0], E[1] - S[1]), n = [-u[1], u[0]];
+      g.strokeStyle = alpha(kInk(L), .15); g.lineWidth = .15; g.lineCap = 'round'; g.beginPath(); g.moveTo(m[0] - n[0] * L.ua * .35, m[1] - n[1] * L.ua * .35); g.quadraticCurveTo(m[0] + u[0] * 1.2, m[1] + u[1] * 1.2, m[0] + n[0] * L.ua * .1, m[1] + n[1] * L.ua * .1); g.stroke();
+      const f0 = lerp2(E, W, .2), f1 = lerp2(E, W, .75), v = unit(W[0] - E[0], W[1] - E[1]), o = L.fa * .25 * (v[1] > 0 ? 1 : -1);
+      g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = .3; line(g, f0[0] - v[1] * o, f0[1] + v[0] * o, f1[0] - v[1] * o * .7, f1[1] + v[0] * o * .7); g.lineCap = 'butt'; }
     const d = unit(W[0] - E[0], W[1] - E[1]), a = Math.atan2(d[1], d[0]), sn = Math.sin(a);
     // 🦴 bilek eklemi: sarkan gevşek elde bilek gövdeye doğru hafif kırılır ve yavaşça salınır (önden; yan görünümde düz)
     const wb = (!gs || gs === 'relax') && Math.abs(S[0]) > 3 && d[1] > .6 ? (.16 + Math.sin(TT * 1.3 + S[0]) * .05) * Math.sign(S[0]) * d[1] : 0;
@@ -1667,6 +1757,18 @@ Stories.Fig = (() => {
             for (const k of [-1.1, .6]) { const c0 = [E[0] + u[0] * k, E[1] + u[1] * k]; g.beginPath(); g.moveTo(c0[0] - n[0] * 1.4, c0[1] - n[1] * 1.4); g.quadraticCurveTo(c0[0] + u[0] * .7, c0[1] + u[1] * .7, c0[0] + n[0] * 1.2, c0[1] + n[1] * 1.2); g.stroke(); } g.lineCap = 'butt'; } }
         else if (sl.k === 'short' || sl.k === 'puff') { const u = unit(E[0] - S[0], E[1] - S[1]); band([P[2][0] - u[0] * .8, P[2][1] - u[1] * .8], u, 1.5);
           if (sl.k === 'puff' && !LOD) { const n = [-u[1], u[0]], m = lerp2(P[0], P[2], .45); g.strokeStyle = alpha(dkc, .45); g.lineWidth = .22; for (const k of [-1.4, 0, 1.4]) { g.beginPath(); g.moveTo(m[0] + n[0] * k - u[0] * 3, m[1] + n[1] * k - u[1] * 3); g.quadraticCurveTo(m[0] + n[0] * k * 1.4, m[1] + n[1] * k * 1.4, m[0] + n[0] * k - u[0] * -3.4, m[1] + n[1] * k + u[1] * 3.4); g.stroke(); } } }
+        // 🔬 det: omuz dikişi (kesik), kol boyunca ışık (sol) / gölge (sağ) şeridi, dirsek altında zikzak kırışık, ön kolda çapraz burgu kıvrımları, manşet üstünde bolluk
+        if (L.det && !LOD) { const u = unit(E[0] - S[0], E[1] - S[1]), n = [-u[1], u[0]]; g.lineCap = 'round';
+          g.strokeStyle = alpha(dkc, .4); g.lineWidth = .16; g.setLineDash([.4, .3]); const s0 = [S[0] + u[0] * 1.2, S[1] + u[1] * 1.2]; line(g, s0[0] - n[0] * L.ua * .55, s0[1] - n[1] * L.ua * .55, s0[0] + n[0] * L.ua * .55, s0[1] + n[1] * L.ua * .55); g.setLineDash([]);
+          const ln = sl.k === 'long' ? [S, E, W] : [S, lerp2(S, E, sl.k === 'short' ? .5 : .3)];
+          for (let k = 0; k < ln.length - 1; k++) { const a = ln[k], b = ln[k + 1], v = unit(b[0] - a[0], b[1] - a[1]), m = [-v[1], v[0]], o = (k ? L.fa : L.ua) * .3 * (m[0] < 0 ? 1 : -1);
+            g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = .45; line(g, a[0] + v[0] * 1.5 + m[0] * o, a[1] + v[1] * 1.5 + m[1] * o, b[0] - v[0] * 1.5 + m[0] * o, b[1] - v[1] * 1.5 + m[1] * o);
+            g.strokeStyle = alpha(dkc, .22); g.lineWidth = .55; line(g, a[0] + v[0] * 1.5 - m[0] * o, a[1] + v[1] * 1.5 - m[1] * o, b[0] - v[0] * 1.5 - m[0] * o, b[1] - v[1] * 1.5 - m[1] * o); }
+          if (sl.k === 'long') { const v = unit(W[0] - E[0], W[1] - E[1]), m = [-v[1], v[0]]; g.strokeStyle = alpha(dkc, .38); g.lineWidth = .16;
+            for (const k of [1.6, 2.6]) { const c0 = [E[0] + v[0] * k, E[1] + v[1] * k]; g.beginPath(); g.moveTo(c0[0] - m[0] * 1.2, c0[1] - m[1] * 1.2); g.lineTo(c0[0] + v[0] * .6, c0[1] + v[1] * .6); g.lineTo(c0[0] + m[0] * 1.1, c0[1] + m[1] * 1.1); g.stroke(); }
+            for (const k of [.45, .65]) { const c0 = lerp2(E, W, k); line(g, c0[0] - m[0] * 1.1, c0[1] - m[1] * 1.1, c0[0] + m[0] * .9 + v[0] * 1.2, c0[1] + m[1] * .9 + v[1] * 1.2); }
+            const cb = [W[0] - d[0] * 3, W[1] - d[1] * 3]; g.strokeStyle = alpha(dkc, .3); g.beginPath(); g.moveTo(cb[0] - m[0] * 1.3, cb[1] - m[1] * 1.3); g.quadraticCurveTo(cb[0] - v[0] * .5, cb[1] - v[1] * .5, cb[0] + m[0] * 1.3, cb[1] + m[1] * 1.3); g.stroke(); }
+          g.lineCap = 'butt'; }
         g.restore(); }
       g.restore();
     }
@@ -1953,7 +2055,9 @@ Stories.Fig = (() => {
     }
     // 🌸 meme ucu / areola ve kasık kıvrımı: kıyafetten önce çizilir (giyinikte örtülür, çıplakta görünür)
     if (L.br) { const bu = bustOf(L), r = bu.r, ar = /^#[0-9a-f]{6}$/i.test(L.skin) ? mix(L.skin, '#b0505e', .38) : L.skin;
-      for (const s of [-1, 1]) { const p = V.tf(s * bu.x, bu.y + r * .18); ell(g, p[0], p[1], r * .24, r * .22, ar); ell(g, p[0], p[1], r * .085, r * .08, shade(ar, -.12)); soft(g, p[0] - r * .03, p[1] - r * .04, r * .05, r * .05, W, .35); }
+      for (const s of [-1, 1]) { const p = V.tf(s * bu.x, bu.y + r * .18); ell(g, p[0], p[1], r * .24, r * .22, ar); ell(g, p[0], p[1], r * .085, r * .08, shade(ar, -.12)); soft(g, p[0] - r * .03, p[1] - r * .04, r * .05, r * .05, W, .35);
+        // 🔬 det: yumuşak geçişli kenar + alt yarıda hafif gölge, üstte ışık
+        if (L.det) { soft(g, p[0], p[1], r * .34, r * .31, ar, .4); soft(g, p[0] + r * .04, p[1] + r * .08, r * .14, r * .1, shade(ar, -.2), .3); soft(g, p[0] - r * .1, p[1] - r * .12, r * .1, r * .07, W, .3); } }
       // 💎 v1303 meme ucu: piercing (yatay çubuk) · halka · zincir (iki halka arası sarkık); halka / zincir piercing'i de çizer
       const T = L.T, pr = T.has('Nipple Piercing') || T.has('Nipple Rings') || T.has('Nipple Chain'), rg = T.has('Nipple Rings') || T.has('Nipple Chain'), P2 = [-1, 1].map(s => V.tf(s * bu.x, bu.y + r * .18));
       if (pr) for (const p of P2) {
@@ -1969,7 +2073,12 @@ Stories.Fig = (() => {
       if (L.kyo) { for (const s of [-1, 1]) { sp(s * (L.sh - 1.4), -83, 1.8, 1.3, KYO_BL, .1); sp(s * L.sh * .42, -82.4, L.sh * .26, .5, W, .14); }
         // göğüs altı yumuşak gölge, ışık yanında (sol) bel kıvrımı ışığı, karşı yanda bel gölgesi
         if (L.br) { const bu = bustOf(L), r = bu.r; if (r > 2.2) for (const s of [-1, 1]) sp(s * bu.x, bu.y + r * 1.02, r * .8, r * .22, KYO_SH, .14); }
-        sp(-(L.ww - .4), -62, .7, 3.4, W, .14); sp(L.ww - .4, -62, .8, 3.6, KYO_SH, .1); }
+        sp(-(L.ww - .4), -62, .7, 3.4, W, .14); sp(L.ww - .4, -62, .8, 3.6, KYO_SH, .1);
+        // 🔬 det: köprücük altında ikinci ince hat, yan kaburga izleri, kalça kemiği çıkıntısı, göbek altı yumuşak gölge (kıyafet örter)
+        if (L.det) { for (const s of [-1, 1]) { crv([s * 2.2, -82.6], [s * L.sh * .4, -81.9], [s * L.sh * .62, -82.5], alpha(kInk(L), .22), .18);
+            for (let k = 0; k < 3; k++) crv([s * (L.ww + .6 - k * .15), -70 + k * 1.9], [s * (L.ww - .3 - k * .1), -69.2 + k * 1.9], [s * (L.ww - 1.4), -69.6 + k * 1.9], alpha(KYO_SH, .14), .16);
+            crv([s * (L.hw - 2.6), -53.5], [s * (L.hw - 3.4), -51.5], [s * (L.hw - 4.4), -49.6], alpha(kInk(L), .25), .2); sp(s * (L.hw - 2.8), -52.5, 1.2, .9, W, .12); }
+          sp(0, -57.5, 2.6, 1.4, KYO_SH, .07); } }
       for (const s of [-1, 1]) crv([s * 1.5, -83.8], [s * L.sh * .32, -83.1], [s * L.sh * .56, -83.6], ink, .3);
       if (L.br && !(L.O && L.O.bra && L.O.bra.k !== 'none')) { const bu = bustOf(L), r = bu.r; if (r > 2.2) { crv([-r * .22, bu.y - r * .05], [-.08, bu.y + r * .15], [0, bu.y + r * .4], ink, .25); crv([r * .22, bu.y - r * .05], [.08, bu.y + r * .15], [0, bu.y + r * .4], ink, .25); } }
       if (L.mus) for (const s of [-1, 1]) crv([s * 1.4, -67.5], [s * 2, -64.5], [s * 1.4, -61.5], alpha(shade(L.skin, -.4), .35), .3);
@@ -2039,11 +2148,22 @@ Stories.Fig = (() => {
         g.beginPath(); g.rect(C[0] - r * 2, C[1] - r * 2, r * 4, r * 4); g.ellipse(C[0] - s * r * .08, C[1] - r * .3, r * 1.04, r * 1.02, 0, 0, Math.PI * 2); g.fillStyle = `rgba(90,30,60,${(.22 * ka).toFixed(3)})`; g.fill('evenodd'); g.restore();
         ell(g, C[0] - r * .38, C[1] - r * .45, r * .3, r * .16, `rgba(255,255,255,${(.35 * ka).toFixed(2)})`);
         g.strokeStyle = `rgba(80,30,50,${(.5 * ka).toFixed(2)})`; g.lineWidth = .35; g.beginPath(); g.ellipse(C[0], C[1] + r * .1, r * .98, r * .9, 0, s > 0 ? Math.PI * .05 : Math.PI * .35, s > 0 ? Math.PI * .65 : Math.PI * .95); g.stroke(); } }
+      // 🔬 det: göğüs hacmi — üst-iç ışıktan kenara koyulaşan küre geçişi, alt kenarda yansıyan ışık, kumaşta göğüs ucundan koltuk altına / ortaya gerilme çizgileri
+      if (L.det && !LOD && L.br) { const bu = bustOf(L), r = bu.r, ka = clamp((r - 1.5) / 3, 0, 1); if (ka > 0) for (const s of [-1, 1]) { const C = V.tf(s * bu.x, bu.y);
+        g.save(); bustPath(g, C[0], C[1], r, s); g.clip();
+        const rg = g.createRadialGradient(C[0] - r * .3, C[1] - r * .35, r * .05, C[0], C[1], r * 1.1); rg.addColorStop(0, `rgba(255,255,255,${(.17 * ka).toFixed(3)})`); rg.addColorStop(.5, 'rgba(255,255,255,0)'); rg.addColorStop(.85, `rgba(90,30,60,${(.12 * ka).toFixed(3)})`); rg.addColorStop(1, 'rgba(90,30,60,0)'); g.fillStyle = rg; g.fillRect(C[0] - r * 2, C[1] - r * 2, r * 4, r * 4);
+        g.strokeStyle = `rgba(255,235,240,${(.4 * ka).toFixed(2)})`; g.lineWidth = .3; g.lineCap = 'round'; g.beginPath(); g.ellipse(C[0], C[1] + r * .05, r * .85, r * .8, 0, Math.PI * .3, Math.PI * .7); g.stroke(); g.restore();
+        if (fab) { g.strokeStyle = ink(.24 * ka); g.lineWidth = .17; const tip = V.tf(s * (bu.x + r * .1), bu.y + r * .2);
+          for (const [dx, dy] of [[s * r * 1.1, -r * .9], [s * r * 1.3, -r * .2], [-s * r * .9, r * .6]]) { g.beginPath(); g.moveTo(tip[0] + dx * .35, tip[1] + dy * .35); g.lineTo(tip[0] + dx, tip[1] + dy); g.stroke(); } }
+        g.lineCap = 'butt'; } }
       // 🎐 kyo: kumaşta ışık yanında (sol) parlak şerit + belde iki yana ince kıvrım çizgileri
       const hem = fab ? LN[Ot.ln] || -60 : -99;
       if (L.kyo && fab && !LOD && (Ot === L.O.dress || hem >= -63)) { g.lineCap = 'round';
         g.strokeStyle = 'rgba(255,255,255,.26)'; g.lineWidth = .7; g.beginPath(); cat(g, [[-L.sh + 2.2, -80], [-L.ww - .2, -71], [-L.ww + .5, -64]].map(q => V.tf(...q)), false); g.stroke();
         g.strokeStyle = ink(.26); g.lineWidth = .24; for (const s of [-1, 1]) for (const d of [0, 1.7]) { const a = V.tf(s * (L.ww - .3), -66.5 + d), b = V.tf(s * (L.ww - 3.4 - d), -64.6 + d * 1.2); line(g, a[0], a[1], b[0], b[1]); }
+        // 🔬 det: göğüs altından bele inen gergin kumaş kıvrımları + yan dikiş (kesik çizgi)
+        if (L.det) { g.lineWidth = .16; g.strokeStyle = ink(.12); for (const s of [-1, 1]) for (const d of [0, 1.4, 2.8]) { const a = V.tf(s * (1.2 + d), -71.5 + d * .3), b = V.tf(s * (1.8 + d * 1.15), -65.5 + d * .5); line(g, a[0], a[1], b[0], b[1]); }
+          g.setLineDash([.45, .35]); g.strokeStyle = ink(.16); for (const s of [-1, 1]) { g.beginPath(); cat(g, [[s * (L.sh - 1.6), -80], [s * (L.ww + .2), -70], [s * (L.ww - .3), -63]].map(q => V.tf(...q)), false); g.stroke(); } g.setLineDash([]); }
         g.lineCap = 'butt'; }
       return;
     }
@@ -2156,7 +2276,10 @@ Stories.Fig = (() => {
     // göbek: bel açıksa
     // v1303: göbek (−60.2) normal bel pantolon / etekte bandın altında kalır → yalnız alt yokken ya da alçak belde (lr) açık; mikro crop da açık
     const bare = !O.dress && (!O.top || O.top.ln === 'crop' || O.top.ln === 'micro') && (!O.bot || O.bot.lr) || O.dress && (O.dress.k === 'harness' || O.dress.k === 'coat' && O.dress.open && !O.dress.under);
-    if (bare && !sd && !V.back) { const n = V.tf(0, -60.2); soft(g, n[0], n[1] - .4, .8, .45, '#3a1a10', .25); ell(g, n[0], n[1], .32, .5, L.kyo ? alpha(kInk(L), .75) : shade(L.skin, -.4)); soft(g, n[0] - .1, n[1] + .6, .5, .35, '#ffffff', .25); if (L.T.has('Navel Piercing') || L.T.has('Navel Dangle')) ell(g, n[0], n[1] + .8, .45, .45, '#e8c35a');
+    if (bare && !sd && !V.back) { const n = V.tf(0, -60.2); soft(g, n[0], n[1] - .4, .8, .45, '#3a1a10', .25); ell(g, n[0], n[1], .32, .5, L.kyo ? alpha(kInk(L), .75) : shade(L.skin, -.4)); soft(g, n[0] - .1, n[1] + .6, .5, .35, '#ffffff', .25);
+      // 🔬 det: göbeğin üst kenarında kapak gölgesi + karın orta hattı hafif çukur (göbekten yukarı)
+      if (L.det && !LOD) { g.strokeStyle = alpha(kInk(L), .35); g.lineWidth = .16; g.beginPath(); g.ellipse(n[0], n[1] - .05, .45, .5, 0, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); const a = V.tf(0, -66), b = V.tf(0, -61.4); g.strokeStyle = alpha(kInk(L), .14); g.lineWidth = .3; line(g, a[0], a[1], b[0], b[1]); }
+      if (L.T.has('Navel Piercing') || L.T.has('Navel Dangle')) ell(g, n[0], n[1] + .8, .45, .45, '#e8c35a');
       // 💎 v1303 sallantılı göbek piercing + göbek zinciri (kalçada sarkık iki sıra, ortada damla)
       const lowOpen = !O.bot || O.bot.lr;
       if (L.T.has('Navel Dangle') && lowOpen) { const sw = Math.sin(TT * 2.5) * .15; g.strokeStyle = '#e8c35a'; g.lineWidth = .2; line(g, n[0], n[1] + 1.1, n[0] + sw, n[1] + 2.4); ell(g, n[0] + sw, n[1] + 2.9, .42, .55, '#f48fb1'); ell(g, n[0] + sw - .12, n[1] + 2.7, .12, .15, '#ffffff'); }
@@ -2211,6 +2334,13 @@ Stories.Fig = (() => {
             g.beginPath(); g.moveTo(xt, ytop); g.quadraticCurveTo(p[0] - w * .25 + bow, mid, p[0] - w * .5, p[1] + (crest ? 0 : -.2)); g.lineTo(p[0] + w * .5, p[1] + (crest ? 0 : -.2)); g.quadraticCurveTo(p[0] + w * .3 + bow, mid, xt, ytop); g.fill(); } }
         else if (!sk.pleat && y1 - y0 > 5) { g.fillStyle = alpha(shade(sk.c, -.55), .16); const t = V.tf(0, -60);
           for (const [u, w] of [[.32, 1.6], [.55, 2.1], [.82, 1.4]]) { const xb = x0 + wd * u, xt = t[0] + (xb - (x0 + x1) / 2) * .45; g.beginPath(); g.moveTo(xt, y0 + (y1 - y0) * .25); g.quadraticCurveTo(xb - w * .2, (y0 + y1) / 2 + 2, xb - w * .5, y1 + 1); g.lineTo(xb + w * .5, y1 + 1); g.quadraticCurveTo(xb + w * .3, (y0 + y1) / 2 + 2, xt, y0 + (y1 - y0) * .25); g.fill(); } }
+        // 🔬 det: kıvrım çukurlarında ince keskin çizgi (dalgayla kayar), belde küçük çekme kırışıkları
+        if (L.det && !LOD && !sk.pleat && SKW && y1 - y0 > 5) { const H = hemPts(W), N = SKW.n, t = V.tf(0, -60), cx = (x0 + x1) / 2, ytop = y0 + (y1 - y0) * .22, at = u => H[clamp(Math.round(u * (H.length - 1)), 0, H.length - 1)];
+          g.strokeStyle = alpha(shade(sk.c, -.6), .38); g.lineWidth = .16; g.lineCap = 'round';
+          for (let j = 0; j <= N; j++) { const u = (j - SKW.ph / (2 * Math.PI) % 1) / N; if (u < .06 || u > .94) continue; const p = at(u), xt = t[0] + (p[0] - cx) * .4, bow = Math.sin(TT * 1.3 + j * 1.7) * .35;
+            g.beginPath(); g.moveTo(xt + (p[0] - xt) * .15, ytop + (p[1] - ytop) * .15); g.quadraticCurveTo(p[0] + bow, (ytop + p[1]) / 2 + 1.5, p[0], p[1] - .3); g.stroke(); }
+          for (const s of [-1, 1]) for (const d of [0, 1]) { const a = [cx + s * (wd * .12 + d * 1.6), y0 + 1.4 + d * .9]; line(g, a[0], a[1], a[0] + s * 1.6, a[1] + .7); }
+          g.lineCap = 'butt'; }
         g.fillStyle = alpha(shade(sk.c, -.5), .14); g.fillRect(x0 - 2, y0, wd + 4, Math.min(2.2, (y1 - y0) * .2));
         g.strokeStyle = `rgba(255,255,255,${sk.gl ? .4 : .2})`; g.lineWidth = .7; g.lineCap = 'round'; g.beginPath(); g.moveTo(x0 + wd * .18, y0 + (y1 - y0) * .2); g.quadraticCurveTo(x0 + wd * .14, (y0 + y1) / 2, x0 + wd * .16, y1 - (y1 - y0) * .12); g.stroke(); g.lineCap = 'butt'; }
       // 🧵 etek: bel bandı + etek ucu bandı ve dikişi (dantelde fistolu kenar)
@@ -2313,6 +2443,18 @@ Stories.Fig = (() => {
           if (!LOD) { g.strokeStyle = alpha(e, .4); g.lineWidth = .24; g.lineCap = 'round'; const s = i ? 1 : -1;
             for (const [dy, w] of [[-1.4, .55], [.4, .45], [2.4, .35]]) { g.beginPath(); g.moveTo(k[0] - s * k[2] * w, k[1] + dy); g.quadraticCurveTo(k[0], k[1] + dy + .7, k[0] + s * k[2] * w * .6, k[1] + dy - .2); g.stroke(); }
             const h = Q[1]; g.beginPath(); g.moveTo(h[0] - s * h[2] * .45, h[1] - 3.6); g.quadraticCurveTo(h[0] - s * h[2] * .2, h[1] - 2.6, h[0], h[1] - 2.9); g.stroke(); g.lineCap = 'butt'; } }
+        // 🔬 det: ışık (sol) / gölge (sağ) şeridi, dış yan dikiş (kesik), önde ütü hattı, kasıktan uyluğa çekme kıvrımları, cep ağzı, paça üstünde yığılma
+        if (L.det && !LOD && !V.side && /^#/.test(B.c)) { const s = i ? 1 : -1, e = shade(B.c, -.45), Qs = Q.slice(0, n - 1); g.lineCap = 'round';
+          g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = .6; g.beginPath(); cat(g, Qs.map(p => [p[0] - p[2] * .3, p[1]]), false); g.stroke();
+          g.strokeStyle = alpha(e, .2); g.lineWidth = .8; g.beginPath(); cat(g, Qs.map(p => [p[0] + p[2] * .32, p[1]]), false); g.stroke();
+          g.strokeStyle = alpha(e, .4); g.lineWidth = .15; g.setLineDash([.4, .3]); g.beginPath(); cat(g, Qs.map(p => [p[0] + s * p[2] * .42, p[1]]), false); g.stroke(); g.setLineDash([]);
+          if (!B.crease && !B.seam) { g.strokeStyle = alpha(e, .18); g.lineWidth = .18; g.beginPath(); cat(g, Q.slice(1).map(p => [p[0] - s * p[2] * .05, p[1]]), false); g.stroke(); }
+          const h = Q[0]; g.strokeStyle = alpha(e, .32); g.lineWidth = .18;
+          for (const k of [0, 1]) { g.beginPath(); g.moveTo(h[0] - s * h[2] * (.45 - k * .05), h[1] + 1 + k * 1.5); g.quadraticCurveTo(h[0], h[1] + 2.2 + k * 1.8, h[0] + s * h[2] * .3, h[1] + 4.5 + k * 2.2); g.stroke(); }
+          g.beginPath(); g.moveTo(h[0] + s * h[2] * .15, h[1] - 3); g.quadraticCurveTo(h[0] + s * h[2] * .3, h[1] - 1, h[0] + s * h[2] * .45, h[1] + .2); g.stroke();
+          const q = Q[n - 1], q2 = Q[n - 2], v = unit(q[0] - q2[0], q[1] - q2[1]), m = [-v[1], v[0]];
+          for (const k of [2.4, 4]) { const c0 = [q[0] - v[0] * k, q[1] - v[1] * k], w = q[2] * .4; g.beginPath(); g.moveTo(c0[0] - m[0] * w, c0[1] - m[1] * w); g.lineTo(c0[0] + v[0] * .5, c0[1] + v[1] * .5); g.lineTo(c0[0] + m[0] * w, c0[1] + m[1] * w); g.stroke(); }
+          g.lineCap = 'butt'; }
         g.restore();
         if (B.cuff) { const q = Q[n - 1]; ell(g, q[0], q[1] - .6, q[2] * .6, .9, col(shade(B.c, -.15))); } }
     }
@@ -2561,7 +2703,12 @@ Stories.Fig = (() => {
         if (!back) { const u = unit(a[0] - k[0], a[1] - k[1]), nx = u[1] > 0 ? -u[1] : u[1], ny = u[1] > 0 ? u[0] : -u[0], o = L.kn * .32, A = lerp2(k, a, .22), B = lerp2(k, a, .72);
           g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = .35; g.lineCap = 'round'; line(g, A[0] + nx * o, A[1] + ny * o, B[0] + nx * o * .7, B[1] + ny * o * .7);
           if (M.sit <= .5) { g.strokeStyle = alpha(kInk(L), .35); g.lineWidth = .22; g.beginPath(); g.moveTo(k[0] - L.kn * .3, k[1] + .5); g.quadraticCurveTo(k[0], k[1] + 1.2, k[0] + L.kn * .3, k[1] + .5); g.stroke(); }
-          g.lineCap = 'butt'; soft(g, a[0] + sd * .6, a[1] + .5, .7, .5, KYO_SH, .12); } }
+          g.lineCap = 'butt'; soft(g, a[0] + sd * .6, a[1] + .5, .7, .5, KYO_SH, .12); }
+        // 🔬 det (önden, ayakta): diz kapağı üst yayı + iç diz kası (damla), ayak bileği kemiği ışık / gölge
+        if (L.det && !back && M.sit <= .5) { g.strokeStyle = alpha(kInk(L), .22); g.lineWidth = .18; g.lineCap = 'round';
+          g.beginPath(); g.moveTo(k[0] - L.kn * .28, k[1] - 1.1); g.quadraticCurveTo(k[0], k[1] - 1.8, k[0] + L.kn * .28, k[1] - 1.1); g.stroke();
+          g.beginPath(); g.moveTo(k[0] - sd * L.kn * .45, k[1] - 4.2); g.quadraticCurveTo(k[0] - sd * L.kn * .75, k[1] - 1.8, k[0] - sd * L.kn * .4, k[1] - .6); g.stroke();
+          g.lineCap = 'butt'; for (const s of [-1, 1]) soft(g, a[0] + s * .75, a[1] - .2, .4, .45, s === sd ? KYO_SH : '#ffffff', .16); } }
       // 🪑 oturunca: diz kapağı öne çıkar (ışık), altında baldıra düşen gölge, uyluk üstü ışıklı
       if (M.sit > .5 && !back) { soft(g, k[0], k[1] - .6, L.kn * .7, L.kn * .6, '#ffffff', .2); soft(g, k[0], k[1] + L.kn * .75, L.cf * .55, 1.4, D, .1); }
       soft(g, k[0] - sd * L.kn * .4, k[1] - .3, .7, 2.2, D, .06);
@@ -2643,12 +2790,16 @@ Stories.Fig = (() => {
     { const nk = L.an ? L.nk * .8 : L.nk, fl = [tf(-nk - 1.2, -84.1), tf(nk + 1.2, -84.1)], tp = [[N[0] - nk * .9, N[1] - 1.6], [N[0] + nk * .9, N[1] - 1.6]], my = (nb[0][1] + N[1]) / 2;
       g.fillStyle = hi ? nc : tg; g.beginPath(); g.moveTo(...fl[0]); g.quadraticCurveTo(N[0] - nk * .93, my + .8, ...tp[0]); g.lineTo(...tp[1]); g.quadraticCurveTo(N[0] + nk * .93, my + .8, ...fl[1]); g.closePath(); g.fill();
       // 🎌 çene altı gölgesi boyun hattıyla kırpılır
-      if (L.an && !hi) { g.save(); g.beginPath(); g.moveTo(...fl[0]); g.quadraticCurveTo(N[0] - nk * .93, my + .8, ...tp[0]); g.lineTo(...tp[1]); g.quadraticCurveTo(N[0] + nk * .93, my + .8, ...fl[1]); g.closePath(); g.clip(); g.fillStyle = L.kyo && /^#[0-9a-f]{6}$/i.test(L.skin) ? mix(mix(L.skin, '#000000', .1), KYO_SH, .14) : shade(L.skin, -.12); g.beginPath(); g.ellipse(N[0] + .2, N[1] - .4, nk * 1.2, 2, 0, 0, Math.PI * 2); g.fill();
-        // 🎐 kyo: çene gölgesinin alt kenarı yumuşak mürdüm geçiş, ışık yanında (sol) boyun parlaması, tabanda köprücük çukuru
-        if (L.kyo && !LOD) { soft(g, N[0] + .2, N[1] + 1.8, nk * 1.1, 1.1, KYO_SH, .16); soft(g, N[0] - nk * .5, my, nk * .22, 2.2, '#ffffff', .14); soft(g, (fl[0][0] + fl[1][0]) / 2, fl[0][1] - .5, .9, .6, KYO_SH, .18); }
+      if (L.an && !hi) { g.save(); g.beginPath(); g.moveTo(...fl[0]); g.quadraticCurveTo(N[0] - nk * .93, my + .8, ...tp[0]); g.lineTo(...tp[1]); g.quadraticCurveTo(N[0] + nk * .93, my + .8, ...fl[1]); g.closePath(); g.clip(); g.fillStyle = L.kyo && /^#[0-9a-f]{6}$/i.test(L.skin) ? mix(mix(L.skin, '#000000', .1), KYO_SH, .14) : shade(L.skin, -.12); g.beginPath();
+        // 🎐 v1335 kyo: stüdyo cel — çene gölgesi sert kenarlı, ışığın karşısında (sağ) daha uzun inen kavis
+        if (L.kyo) { g.moveTo(N[0] - nk * 1.4, N[1] - 2.4); g.lineTo(N[0] + nk * 1.4, N[1] - 2.4); g.lineTo(N[0] + nk * 1.4, N[1] + 1.5); g.quadraticCurveTo(N[0] + nk * .1, N[1] + 2, N[0] - nk * 1.4, N[1] + .2); g.closePath(); }
+        else g.ellipse(N[0] + .2, N[1] - .4, nk * 1.2, 2, 0, 0, Math.PI * 2);
+        g.fill();
+        // 🎐 kyo: ışık yanında (sol) boyun parlaması, tabanda köprücük çukuru
+        if (L.kyo && !LOD) { soft(g, N[0] - nk * .5, my, nk * .22, 2.2, '#ffffff', .14); soft(g, (fl[0][0] + fl[1][0]) / 2, fl[0][1] - .5, .9, .6, KYO_SH, .18); }
         g.restore(); }
       if (L.an && !hi) { g.strokeStyle = kInk(L); g.lineWidth = .35; g.beginPath(); g.moveTo(...fl[0]); g.quadraticCurveTo(N[0] - nk * .93, my + .8, ...tp[0]); g.moveTo(...tp[1]); g.quadraticCurveTo(N[0] + nk * .93, my + .8, ...fl[1]); g.stroke(); } }
-    soft(g, N[0] + .3, N[1] + .5, L.nk * 1.15, 1.3, '#2a1410', .35);
+    if (!L.kyo || hi) soft(g, N[0] + .3, N[1] + .5, L.nk * 1.15, 1.3, '#2a1410', .35);
     // boyun: yan gölge (ışık soldan) + boyun kası çizgileri
     if (!hi) soft(g, N[0] + L.nk * .7, N[1] + 2, L.nk * .35, 2, '#2a1410', .12);
     wearNeck(g, L, O, V);
@@ -2657,7 +2808,7 @@ Stories.Fig = (() => {
       // omuz üstü bakışta saç kütlesi bakışın tersine kayar (yüzün önüne taşmasın)
       g.save(); headT(); if (M.look) g.translate(-(M.look < 0 ? -1 : 1) * 4.5, 0); hairBack(g, L, -81, 16 * ((L.face || {}).cw || 1), M.hairSw, true); g.restore();
       if (M.look) { g.save(); g.translate(N[0], N[1]); g.rotate(M.tilt + bd + nkA); g.scale(.39 * hs * HXS * (M.look < 0 ? -1 : 1) / kx, .39 * hs); g.translate(0, 63.4); headSide(g, L, t, M.eye, !!((E || M.E || {}).sm > .4), M.hairSw, true); accHead(g, L, O, true); g.restore(); }
-      else { g.save(); headT(); headPath(g, -81, 16, L.an ? { ...(L.face || {}), an: 1 } : L.face, 0); g.fillStyle = L.an ? L.hair : shade(L.hair, -.08); g.fill(); if (L.an) { g.strokeStyle = shade(L.hair, -.5); g.lineWidth = .55; g.stroke(); } accHead(g, L, O, false, true); g.restore(); }
+      else { g.save(); headT(); headPath(g, -81, 16, L.an ? { ...(L.face || {}), an: 1, ky: L.kyo } : L.face, 0); g.fillStyle = L.an ? L.hair : shade(L.hair, -.08); g.fill(); if (L.an) { g.strokeStyle = shade(L.hair, -.5); g.lineWidth = .55; g.stroke(); } accHead(g, L, O, false, true); g.restore(); }
     } else { g.save(); headT(); headFront(g, L, t, [M.eye[0], M.eye[1], M.eye[2] > .5], E || M.E, M.hairSw, M.yaw || 0); accHead(g, L, O, false); g.restore(); }
     if (front) arm(1);
     SEAM = null; ARMP = null;
@@ -2879,7 +3030,7 @@ Stories.Fig = (() => {
     const glow = (x, y, r, c, a) => soft(g, x, y, r, r, c, a), sky = (y1) => { g.fillStyle = night ? V(0, y1, '#0c1030', '#2b2d5e') : V(0, y1, '#7ec3f0', '#d7eefa'); g.fillRect(0, 0, 100, y1);
       if (night) { g.fillStyle = 'rgba(255,255,255,.8)'; for (let i = 0; i < 26; i++) g.fillRect((i * 37) % 100, (i * 53) % y1 * .9, .5, .5); ell(g, 82, 12, 4, 4, '#f3f0d8'); } else glow(84, 12, 9, '#fff6c0', .9); };
     g.save(); g.scale(S / 100, S / 100);
-    if (g.filter !== undefined) g.filter = FIG_STYLE === 'kyo' ? `blur(${Math.max(.8, 150 / S)}px) saturate(1.2) brightness(1.1) sepia(.12)` : `blur(${Math.max(.3, 60 / S)}px)${FIG_STYLE === 'anime' ? ' saturate(1.45) brightness(1.06)' : ''}`;
+    if (g.filter !== undefined) g.filter = KYO() ? `blur(${Math.max(.8, 150 / S)}px) saturate(1.2) brightness(1.1) sepia(.12)` : `blur(${Math.max(.3, 60 / S)}px)${FIG_STYLE === 'anime' ? ' saturate(1.45) brightness(1.06)' : ''}`;
     const k = key;
     if (k === 'home' || k === 'hotel') {
       g.fillStyle = V(0, 80, k === 'hotel' ? '#d9cbb4' : '#ead8cf', k === 'hotel' ? '#b9a78e' : '#cdb1a6'); g.fillRect(0, 0, 100, 80); R(0, 78, 100, 22, k === 'hotel' ? '#6b4a3a' : '#9c7355');
@@ -3026,7 +3177,7 @@ Stories.Fig = (() => {
     lg.drawImage(fl, 0, 0); lg.globalCompositeOperation = 'source-in'; lg.fillStyle = alpha(c, Math.min(.85, .35 + k * 2.5)); lg.fillRect(0, 0, size, size);
     lg.globalCompositeOperation = 'destination-out'; lg.drawImage(fl, -sd * r, 0); lg.globalCompositeOperation = 'source-over';
     // 🎐 kyo: renkli kalın dış kontür (iç çizgiler ince kalır) — figür siluetinin koyu mürdüm kopyası 8 yöne kaydırılıp altına basılır
-    const kyo = FIG_STYLE === 'kyo';
+    const kyo = KYO();
     if (kyo) { if (LIT.length < 2) LIT.push(document.createElement('canvas')); const o = LIT[1]; o.width = o.height = size; const og = o.getContext('2d'), w = Math.max(.7, size / 340);
       og.drawImage(fl, 0, 0); og.globalCompositeOperation = 'source-in'; og.fillStyle = '#4a2236'; og.fillRect(0, 0, size, size);
       // çizgi kalınlığı: ışık yanında (sol üst) ince, gölge yanında (sağ alt) kalın
@@ -3059,6 +3210,6 @@ Stories.Fig = (() => {
     return cv;
   }
   // 🎌 çizim stili: 'anime' | 'real' (look() o anki stile göre çizer; değişince görünüşler yeniden hesaplanmalı)
-  const setStyle = s => { FIG_STYLE = s === 'real' || s === 'kyo' ? s : 'anime'; return FIG_STYLE; }, style = () => FIG_STYLE;
+  const setStyle = s => { FIG_STYLE = s === 'real' || s === 'kyo' || s === 'det' ? s : 'anime'; return FIG_STYLE; }, style = () => FIG_STYLE;
   return { draw, look, poseOf, POSES, OUTFIT, GARM, PORTRAIT, FRAMES, SCENES, PLACE_SCENE, EXPRS, exprOf, portrait, backdrop, setStyle, style, drawCached };
 })();

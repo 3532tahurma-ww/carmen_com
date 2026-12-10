@@ -619,6 +619,7 @@
     }
     ui.lastSite = site;
     const r = ui.route = parseRoute();
+    if (r.name !== 'figur' && Stories.Fig && Stories.Fig.style && Stories.Fig.style() === 'det') { figStyle(); figAvaCache.clear(); }
     const t = r.name === 'chat' ? threadById(r.id) : null;
     const c = t ? (t.group ? null : byId(t.charId)) : r.id ? byId(r.id) : null;
     ui.chatKeys = null;
@@ -38589,12 +38590,12 @@
         <div style="position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;align-items:center;padding:4px 8px;border-radius:999px;background:rgba(20,12,36,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;font-size:12px">
           ${[['fgPause', st.pause ? '▶️' : '⏸️', 'Duraklat'], ['fgDir', '↔', 'Yönü çevir'], ['fgZoom', '🔍', 'Yakın']].map(([id, ic, t]) => `<button type="button" id="${id}" title="${t}" aria-label="${t}" style="background:${id === 'fgZoom' && st.zoom ? 'rgba(255,255,255,.3)' : 'none'};border:0;color:inherit;font-size:15px;padding:2px 6px;border-radius:999px;cursor:pointer">${ic}</button>`).join('')}
           <input type="range" id="fgSpd" min="0.1" max="2" step="0.05" value="${st.speed}" style="flex:1;min-width:0" aria-label="Hız"><span id="fgSpdV" style="min-width:34px;text-align:right">${st.speed}×</span></div></div>
-      <div id="fgPanel" style="flex:none;max-height:${['yap', 'port', 'giy'].includes(PK) ? 55 : 40}%;overflow-y:auto;overscroll-behavior:contain;padding:2px 0 8px">
+      <div id="fgPanel" style="flex:none;max-height:${st.det ? 28 : ['yap', 'port', 'giy'].includes(PK) ? 55 : 40}%;overflow-y:auto;overscroll-behavior:contain;padding:2px 0 8px">
         ${pane('', `<div class="lab-chips" style="margin:0 0 6px;flex-wrap:nowrap;overflow-x:auto">${pg.map(([l], i) => `<button type="button" class="lab-chip${i === st.pg ? ' on' : ''}" data-fgpg="${i}" style="flex:none">${l}</button>`).join('')}</div>
           ${pg.map(([, ps], i) => `<div class="lab-chips" data-fgpgl="${i}"${i === st.pg ? '' : ' hidden'}>${ps.map(p => `<button type="button" class="lab-chip${p === st.pose ? ' on' : ''}" data-fgp="${p}">${FIG_POSE[p] || p}</button>`).join('')}</div>`).join('')}`)}
         ${pane('ex', `<div class="lab-chips">${['', ...F.EXPRS].map(e => `<button type="button" class="lab-chip${(st.ex || '') === e ? ' on' : ''}" data-fgex="${e}">${e ? FIG_EX[e] : '🎬 Pozun ifadesi'}</button>`).join('')}</div>`)}
         ${pane('look', `<div class="lab-chips">${FIG_UND.map(([k, l]) => `<button type="button" class="lab-chip${(st.und || '') === k ? ' on' : ''}" data-fgun="${k}">${l}</button>`).join('')}</div>
-          <div class="lab-chips" style="margin-top:8px">${[['anime', '🎌 Anime'], ['kyo', '🎐 Zarif anime'], ['real', '📷 Gerçekçi']].map(([k, l]) => `<button type="button" class="lab-chip${figStyle() === k ? ' on' : ''}" data-fgst="${k}">${l}</button>`).join('')}</div>
+          <div class="lab-chips" style="margin-top:8px">${[['anime', '🎌 Anime'], ['kyo', '🎐 Zarif anime'], ['real', '📷 Gerçekçi'], ['det', '🔬 Ayrıntılı (deney)']].map(([k, l]) => `<button type="button" class="lab-chip${(st.det ? 'det' : figStyle()) === k ? ' on' : ''}" data-fgst="${k}">${l}</button>`).join('')}</div>
           <p class="about" style="margin:10px 0 4px">Figür bu özelliklerden çizilir; 🎲 olanlar seçilmemiş, karaktere göre sabit tahmin.</p>
           <div class="lab-chips no-i18n" id="fgInfo"></div>`)}
         ${pane('giy', '<div id="fgG"></div>')}
@@ -38610,6 +38611,8 @@
           <canvas id="fgSt" width="720" height="240" style="width:100%;border-radius:14px;display:block"></canvas>
           <p class="about" style="margin:10px 0 0">🏙️ Şehirde karakterler giydikleriyle bu figürlerle, gerçek ölçüde (arabaya göre) yürür, oturur, dans eder. <a href="#/sehir">🏙️ Şehre git ›</a></p>`)}
       </div></div>`;
+    // 🔬 v1337 Ayrıntılı (deney): yalnız Studio'da, kaydedilmez (render() Studio dışında kayıtlı stile döner)
+    if (st.det) F.setStyle('det');
     const cv = $('#fgCv'), g = cv.getContext('2d'), h = $('#fgSt').getContext('2d');
     let L = F.look(cur());
     // 📸 portre ızgarası: seçili karakterin her profil pozu; seçim kayıtlı karakterde amor-stories:figpose, kendi karakterinde cu.pp
@@ -38636,7 +38639,7 @@
     ui.siteNavSwap = () => {
       const k = ui.figT || '', pn = $('#fgPanel'); if (!pn) return render();
       view.querySelectorAll('[data-fgpane]').forEach(x => { x.hidden = x.dataset.fgpane !== k; });
-      pn.style.maxHeight = (['yap', 'port', 'giy'].includes(k) ? 55 : 40) + '%'; pn.scrollTop = 0;
+      pn.style.maxHeight = (st.det ? 28 : ['yap', 'port', 'giy'].includes(k) ? 55 : 40) + '%'; pn.scrollTop = 0;
       if (k === 'port') ports();
       if (k === 'giy') bindG();
     };
@@ -38739,7 +38742,7 @@
     // 👙 soyunma: canlı figür + portre ızgarası + özellik listesi soyulmuş kıyafetle (kayıtlı karakter değişmez)
     view.querySelectorAll('[data-fgun]').forEach(b => b.onclick = () => { st.und = b.dataset.fgun; view.querySelectorAll('[data-fgun]').forEach(x => x.classList.toggle('on', x === b)); info(); });
     // 🎌 çizim stili değişince bütün portreler yeniden çizilir
-    view.querySelectorAll('[data-fgst]').forEach(b => b.onclick = () => { figStyle(b.dataset.fgst); figAvaCache.clear(); view.querySelectorAll('[data-fgst]').forEach(x => x.classList.toggle('on', x === b)); info(); crowd.forEach(a => { a.L = F.look(a.c); }); });
+    view.querySelectorAll('[data-fgst]').forEach(b => b.onclick = () => { const k = b.dataset.fgst; st.det = k === 'det'; if (st.det) F.setStyle('det'); else figStyle(k); figAvaCache.clear(); $('#fgPanel').style.maxHeight = (st.det ? 28 : ['yap', 'port', 'giy'].includes(ui.figT || '') ? 55 : 40) + '%'; view.querySelectorAll('[data-fgst]').forEach(x => x.classList.toggle('on', x === b)); info(); crowd.forEach(a => { a.L = F.look(a.c); }); });
     view.querySelectorAll('[data-fgex]').forEach(b => b.onclick = () => { st.ex = b.dataset.fgex; view.querySelectorAll('[data-fgex]').forEach(x => x.classList.toggle('on', x === b)); });    let crowd = [];
     const mix = () => {
       const pool = list.slice().sort(() => Math.random() - .5).slice(0, 7), still = F.POSES.filter(p => p !== 'walk');
@@ -38778,6 +38781,8 @@
       if (fit()) {
         g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(stageBg, 0, 0); g.setTransform(SH / 440, 0, 0, SH / 440, 0, 0);
         if (st.zoom) F.draw(g, LW / 2, GY + 540, 900, { pose: st.pose, from, t: tt, dir: st.dir, look: L, expr: st.ex || undefined, ol: true });
+        // 🔬 det: beden sahnenin tüm yüksekliğini doldurur (tepeden ayağa, boy özelliğine göre ölçek)
+        else if (st.det) F.draw(g, LW / 2, 434, 405 / (L.h || 1), { pose: st.pose, from, t: tt, dir: st.dir, look: L, expr: st.ex || undefined, ol: true });
         else F.draw(g, LW / 2, GY + 16, 380, { pose: st.pose, from, t: tt, dir: st.dir, look: L, expr: st.ex || undefined, ol: true });
         g.setTransform(1, 0, 0, 1, 0, 0);
       }

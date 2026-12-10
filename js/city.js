@@ -85,6 +85,7 @@ Stories.City = (() => {
     { k: 'pub', n: 'Pub', ic: '🍺', x: 1880, y: 965, w: 90, h: 70, c: '#b8862e', t: 'duz', fx: 'neon', glow: '#ffcc55' },
     { k: 'kulup', n: 'Gece Kulübü', ic: '🪩', x: 1935, y: 1150, w: 116, h: 76, c: '#5e35b1', t: 'duz', fx: 'beams', glow: '#c77dff', s: '#/parti', sn: 'CarmenParty', party: 1 },
     { k: 'gazino', n: 'Gazino', ic: '🎰', x: 2235, y: 960, w: 140, h: 104, c: '#b8902a', t: 'duz', fx: 'bulbs', glow: '#ffd54f', s: '#/gasino', sn: 'CarmenGasino' },
+    { k: 'oryantal', n: 'Oryantal Gazino', ic: '🪬', x: 2380, y: 970, w: 120, h: 84, c: '#7b1f3a', t: 'duz', fx: 'dome', glow: '#ffc94d', s: '#/dans', sn: 'CarmenOryantal' },
     { k: 'sinema', n: 'Sinema', ic: '🍿', x: 2135, y: 625, w: 104, h: 76, c: '#a33a4a', t: 'duz', fx: 'bulbs', glow: '#ff8a80', s: '#/flix', sn: 'CarmenFlix' },
     { k: 'otel', n: 'Otel', ic: '🏨', x: 2350, y: 1150, w: 104, h: 116, c: '#e9e2d0', t: 'kule', fx: 'pool', s: '#/otel', sn: 'CarmenStay' },
     { k: 'kilise', n: 'Kilise', ic: '⛪', x: 2400, y: 75, w: 96, h: 96, c: '#cfc6b8', t: 'duz', fx: 'cross', s: '#/kilise', sn: 'CarmenChurch' },
@@ -507,7 +508,7 @@ Stories.City = (() => {
   const HQ = ['Peki sen ne iş yapıyorsun?', 'Sen bu şehirde mi yaşıyorsun?', 'Buraya sık gelir misin?', 'Kaç yaşındasın sen?', 'Senin adın ne bu arada?', 'Bugün günün nasıl geçti?', 'Sevgilin var mı? 😏', 'Ne tür müzik dinlersin?', 'Beni neden durdurdun? 😄', 'Boş zamanlarında ne yaparsın?', 'İlk görüşte aşka inanır mısın? 💕', 'Benim hakkımda ilk ne düşündün? 👀'];
   const HR = ['Hmm, ilginç 😊', 'Vay, öyle mi? 😄', 'Hoşuma gitti bu 😏', 'Anladım 🙂 seni tanımak güzel', 'Aa, ben de! 😄', 'Bunu beklemiyordum 😳'];
   const HR_SHORT = ['Bu kadar mı? 😒', 'Biraz daha açsana 🙄'];
-  const NIGHT_PL = ['kulup', 'gazino', 'pub', 'sinema'], SOCIAL_PL = ['kafe', 'park', 'sahil', 'lunapark', 'magaza'];
+  const NIGHT_PL = ['kulup', 'gazino', 'oryantal', 'pub', 'sinema'], SOCIAL_PL = ['kafe', 'park', 'sahil', 'lunapark', 'magaza'];
   // ✋ durdurma mesafesi: bundan uzaktaki karakter durmaz, peşinden gidersin (yaklaşınca durur)
   const STOP_R = 240;
   /* 🎭 konuşma tarzı: kişilik özelliği → tarz. p = tür başına şans farkı, i = başlangıç ilgisi farkı, hi / ok / bad = tarzın kendi cümleleri (%65) */
@@ -588,6 +589,7 @@ Stories.City = (() => {
     ['Spor salonuna yeni hoca gelmiş 💪', 'Gördüm, çok sert ama', 'Bence tam ihtiyacımız olan 😏', 'Sen hocaya mı bakıyorsun egzersize mi 😂'],
     ['Kocam bu akşam geç gelecekmiş', 'Kızlar gecesi o zaman! 🍷', 'Bizde toplanalım', 'Ben cips getiririm 😄'],
     ['Masaj salonunu denedin mi? 💆‍♀️', 'Evet, eller sihirli resmen', 'Randevu alayım o zaman', 'Benim adımı ver, indirim yaparlar 😉'],
+    ['Oryantal gazinoda darbuka gecesi var 🪬', 'Dansöz mü çıkıyor?', 'Pullu kemeriyle, zilleriyle 💃', 'Ön masayı ayırt, bahşiş kemere 💸'],
     ['Gece kulübünde bu cuma parti var 🪩', 'Ne giyeceğimi bilmiyorum hâlâ', 'Kırmızı elbiseni giy, olay olur 🔥', 'Tamam, ama sen de topuklu giy 😄'],
     ['Saçımı kestirdim, fark ettin mi? 💇‍♀️', 'Aa evet! Çok yakışmış', 'Kuaför biraz kısa kesti ama', 'Hiç de değil, harika olmuş 😍'],
     ['Diyete başladım bu hafta 🥗', 'Yine mi? 😂', 'Bu sefer ciddiyim!', 'Pastaneyi görene kadar 😆']
@@ -671,6 +673,7 @@ Stories.City = (() => {
     { id: 'quiz', k: 'pub', ic: '🧠', n: 'Quiz gecesi', h: [20, 23], doing: 'quiz gecesinde 🧠' },
     { id: 'kopuk', k: 'kulup', ic: '🫧', n: 'Köpük partisi', h: [22, 27], doing: 'köpük partisinde 🫧' },
     { id: 'jackpot', k: 'gazino', ic: '🎰', n: 'Jackpot gecesi', h: [21, 26], doing: 'jackpot gecesinde 🎰' },
+    { id: 'darbuka', k: 'oryantal', ic: '🥁', n: 'Darbuka gecesi', h: [21, 26], doing: 'darbuka gecesinde dansözü izliyor 💃' },
     { id: 'fisek', k: 'lunapark', ic: '🎆', n: 'Havai fişek gösterisi', h: [20, 23], doing: 'havai fişekleri izliyor 🎆' },
     { id: 'yoga', k: 'park', ic: '🧘‍♀️', n: 'Açık hava yogası', h: [8, 11], doing: 'parkta yoga yapıyor 🧘‍♀️' },
     { id: 'brunch', k: 'kafe', ic: '🥞', n: 'Brunch günü', h: [9, 13], doing: 'brunch yapıyor 🥞' },
@@ -688,6 +691,7 @@ Stories.City = (() => {
     bar: { f: '#5d4037', w: '#3e2723', it: [['🍺', 30, 25, 500, 50, '#8d6e63'], ['🍻', 70, 200, 70, 70, '#a1887f'], ['🍻', 245, 200, 70, 70, '#a1887f'], ['🍻', 420, 200, 70, 70, '#a1887f'], ['🎯', 500, 310, 40, 40, '#c62828']], sp: [[110, 110], [250, 110], [390, 110], [105, 300], [280, 300], [455, 300]] },
     kulup: { f: '#1a1033', w: '#4a148c', it: [['🪩', 140, 100, 280, 190, '#3b1f6b'], ['🎧', 210, 15, 140, 50, '#212121'], ['🥂', 20, 300, 130, 70, '#8e24aa'], ['🍸', 420, 300, 120, 70, '#6a1b9a']], sp: [[210, 160], [350, 160], [280, 240], [190, 250], [370, 250], [85, 270], [480, 270]] },
     gazino: { f: '#4a0e0e', w: '#b8902a', it: [['🎰', 50, 50, 130, 80, '#1b5e20'], ['🃏', 230, 50, 130, 80, '#1b5e20'], ['🎰', 420, 30, 120, 44, '#b8902a'], ['🃏', 230, 220, 130, 80, '#1b5e20'], ['🍸', 30, 300, 150, 60, '#4e342e']], sp: [[115, 160], [295, 160], [480, 110], [295, 325], [115, 250], [470, 250]] },
+    oryantal: { f: '#3a0d1c', w: '#b8902a', it: [['💃', 180, 20, 200, 90, '#8e1b3a'], ['🥁', 40, 30, 100, 60, '#5d4037'], ['🪕', 420, 30, 100, 60, '#5d4037'], ['🍷', 60, 200, 80, 60, '#b8902a'], ['🫖', 240, 200, 80, 60, '#b8902a'], ['🍷', 420, 200, 80, 60, '#b8902a'], ['💨', 30, 320, 60, 50, '#6a1b9a']], sp: [[280, 140], [100, 170], [460, 170], [190, 290], [370, 290], [150, 340], [480, 310]] },
     ofis: { f: '#eceff1', w: '#607d8b', it: [['💻', 50, 50, 100, 50, '#90a4ae'], ['💻', 200, 50, 100, 50, '#90a4ae'], ['💻', 350, 50, 100, 50, '#90a4ae'], ['💻', 50, 190, 100, 50, '#90a4ae'], ['💻', 200, 190, 100, 50, '#90a4ae'], ['💼', 460, 230, 80, 110, '#795548']], sp: [[100, 125], [250, 125], [400, 125], [100, 265], [250, 265], [400, 270], [500, 200]] },
     sinif: { f: '#fff3e0', w: '#e89a3c', it: [['📚', 140, 15, 280, 24, '#2e7d32'], ['🍎', 240, 60, 80, 40, '#8d6e63'], ['✏️', 60, 150, 90, 40, '#ffcc80'], ['✏️', 235, 150, 90, 40, '#ffcc80'], ['✏️', 410, 150, 90, 40, '#ffcc80'], ['✏️', 60, 260, 90, 40, '#ffcc80'], ['✏️', 235, 260, 90, 40, '#ffcc80'], ['✏️', 410, 260, 90, 40, '#ffcc80']], sp: [[280, 120], [105, 210], [280, 210], [455, 210], [105, 320], [280, 320], [455, 320]] },
     hastane: { f: '#f5fbff', w: '#4db6ac', it: [['🛏️', 40, 50, 90, 130, '#e3f2fd'], ['🛏️', 170, 50, 90, 130, '#e3f2fd'], ['🛏️', 300, 50, 90, 130, '#e3f2fd'], ['🩺', 420, 50, 120, 60, '#b0bec5'], ['💊', 420, 290, 120, 60, '#cfd8dc']], sp: [[85, 215], [215, 215], [345, 215], [480, 150], [300, 300]] },
@@ -702,7 +706,7 @@ Stories.City = (() => {
     dukkan: { f: '#f6efe3', w: '#a1887f', it: [['🛍️', 60, 30, 440, 50, '#a1887f'], ['📦', 30, 150, 34, 200, '#8d6e63'], ['📦', 496, 150, 34, 200, '#8d6e63'], ['🪴', 240, 200, 50, 50, '#7cb342']], sp: [[200, 120], [360, 120], [140, 260], [420, 260]] }
   };
   const IN_OF = { ev1: 'ev', ev2: 'ev', ev3: 'ev', ev4: 'ev', ev5: 'ev', apt: 'ev', benim: 'ev', ciftlik: 'ev', okul: 'sinif', kafe: 'kafe', ofis: 'ofis', studyo: 'studyo', spor: 'spor', hastane: 'hastane',
-    karakol: 'ofis', magaza: 'magaza', masaj: 'masaj', pub: 'bar', kulup: 'kulup', gazino: 'gazino', sinema: 'sinema', otel: 'lobi', kilise: 'kilise', motel: 'motel' };
+    karakol: 'ofis', magaza: 'magaza', masaj: 'masaj', pub: 'bar', kulup: 'kulup', gazino: 'gazino', oryantal: 'oryantal', sinema: 'sinema', otel: 'lobi', kilise: 'kilise', motel: 'motel' };
   const RW = 560, RH = 400;
   // 🏡 eve davet: gelenin ilk mesajı
   const INVITE_T = ['Geldim 😊 kapıyı açar mısın?', 'Evin çok güzelmiş 😍', 'Davetin için teşekkürler 💕 ne içiyoruz?', 'Kapındayım… içeri alacak mısın? 😏'];
@@ -817,7 +821,7 @@ Stories.City = (() => {
     if (gm % 60 < 20) { replan((hourOf() + 23) % 24, true); lastH = hourOf(); replan(lastH, false); ag.forEach(a => { if (a.leaveAt) a.leaveAt = 1 + Math.random() * 2500; }); }
     else { lastH = hourOf(); replan(lastH, true); }
     // yabancı: bir yere gider (çoğu açık alan ya da sokakta gezinti), biraz kalır, başka yere geçer
-    const STR_DAY = ['sahil', 'sahil', 'park', 'park', 'lunapark', 'kafe', 'magaza', 'spor', 'masaj'], STR_NIGHT = ['kulup', 'gazino', 'pub', 'sinema', 'sahil', 'lunapark'];
+    const STR_DAY = ['sahil', 'sahil', 'park', 'park', 'lunapark', 'kafe', 'magaza', 'spor', 'masaj'], STR_NIGHT = ['kulup', 'gazino', 'oryantal', 'pub', 'sinema', 'sahil', 'lunapark'];
     function strNext(a) {
       const h = hourOf();
       if (Math.random() < .35) { const ex = exitOf(a); a.k = '~'; a.to = null; a.path = [...ex.pre, ...walkPath(route(ex.s, (Math.random() * wd.nodes.length) | 0), ...(ex.pre[0] || [a.x, a.y]), laneOf(a))]; a.pi = 0; a.st = 'walk'; a.w = { doing: 'sokakta yürüyor 🚶‍♀️' }; return; }
@@ -1328,6 +1332,12 @@ Stories.City = (() => {
           ctx.fillStyle = (i / step) % 2 === on ? '#fff7c2' : '#a07818';
           ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2); ctx.fill();
         }
+      }
+      if (b.fx === 'dome') {
+        ctx.fillStyle = '#d4a017'; ctx.beginPath(); ctx.moveTo(b.x - 22, y + 28); ctx.quadraticCurveTo(b.x - 22, y + 10, b.x, y + 5); ctx.quadraticCurveTo(b.x + 22, y + 10, b.x + 22, y + 28); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#fff3c4'; ctx.beginPath(); ctx.arc(b.x, y + 2, 5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#d4a017'; ctx.beginPath(); ctx.arc(b.x + 2, y + 1, 4, 0, Math.PI * 2); ctx.fill();
+        for (let i = 0, n = Math.floor(b.w / 12); i <= n; i++) { ctx.fillStyle = (i + Math.floor(t * 6)) % 3 ? '#d4a017' : '#fff7c2'; ctx.beginPath(); ctx.arc(x + i * b.w / n, y + b.h + 3 + Math.sin(t * 8 + i) * 1.5, 3, 0, Math.PI * 2); ctx.fill(); }
+        ctx.strokeStyle = b.glow; ctx.lineWidth = dk > .1 ? 4 : 2.5; rr(x + 3, y + 3, b.w - 6, b.h - 6, 6); ctx.stroke();
       }
       if (b.fx === 'neon' || b.fx === 'beams') { ctx.strokeStyle = b.glow; ctx.lineWidth = dk > .1 ? 4 : 2.5; rr(x + 3, y + 3, b.w - 6, b.h - 6, 6); ctx.stroke(); }
       if (sel === b.k) { ctx.strokeStyle = '#ff3d8b'; ctx.lineWidth = 4; ctx.setLineDash([10, 6]); rr(x - 8, y - 8, b.w + 16, b.h + 16, 12); ctx.stroke(); ctx.setLineDash([]); }

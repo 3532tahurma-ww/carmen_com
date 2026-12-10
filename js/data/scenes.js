@@ -1711,7 +1711,32 @@ Stories.SCENES = [
   { id: 'birakmiyorum', icon: '🫙', name: 'Bırakmıyorum', tag: '', mode: 'free', ttl: 4,
     open: 'Not Letting Go', steps: ['Clench Seal', 'Pushed Out'],
     fx: [['samimiyet', 3], ['aşk', 2]], fail: [['güven', -1]],
-    desc: 'Sıkmalı bitişten sonra: çıkmana izin vermemek, içini mühürlemek, sonunda gülerek dışarı itmek. Bitiş yok.', end: 'Seni dışarı itti, ikiniz de güldünüz 🫙' }
+    desc: 'Sıkmalı bitişten sonra: çıkmana izin vermemek, içini mühürlemek, sonunda gülerek dışarı itmek. Bitiş yok.', end: 'Seni dışarı itti, ikiniz de güldünüz 🫙' },
+  // 🪬 Oryantal dans (Faz 1): her sahne bir gösteriyle açılır (💃 Dans sayacı)
+  { id: 'ozelgosteri', icon: '🪬', name: 'Özel Gösteri', tag: '', mode: 'seq', ttl: 4,
+    open: 'Private Show', steps: ['Lap Dance Sinking', 'Figure Eight'], fin: 'Figure Eight Drain',
+    fx: [['şehvet', 8], ['samimiyet', 2]], fail: [['güven', -1]],
+    desc: 'Sadece senin için dansla başlar; kucağında dans ederken üstüne inmesi, sonra kalçasıyla sekizler çizmesi ve sen boşalırken de çizmeye devam ettiği bitiş. 🍑 vajinal.', end: 'Sekiz bitti, sen de bittin ♾️' },
+  { id: 'darbukasolosu', icon: '🥁', name: 'Darbuka Solosu', tag: '', mode: 'seq', ttl: 4,
+    open: 'Zil Tease', steps: ['Drum Solo Pound', 'Hip Drop Ride'], fin: 'Grand Finale',
+    fx: [['şehvet', 10], ['uyarılma', 6]], fail: [['güven', -1]],
+    desc: 'Parmak zilleriyle yaklaşmasıyla başlar; darbukanın temposunda sevişme, sonra kalça düşürmeleri ve müziğin son darbesinde birlikte biten final. 🍑', end: '"Alkış yok mu?" diye güldü 🎉' },
+  { id: 'shimmygecesi', icon: '✨', name: 'Shimmy Gecesi', tag: '', mode: 'seq', ttl: 4,
+    open: 'Lap Shimmy', steps: ['Shimmy Inside', 'Camel Undulation'], fin: 'Shimmy Milk',
+    fx: [['şehvet', 10], ['samimiyet', 2]], fail: [['güven', -1]],
+    desc: 'Kucağında titremesiyle başlar; içindeyken titreme, karın dalgası, sonra titremeyi hiç bırakmadan seni sağdığı bitiş. 🍑', end: '"Hepsini aldım," dedi ✨' },
+  { id: 'gobekhavuzu', icon: '🌀', name: 'Göbek Havuzu', tag: '', mode: 'seq', ttl: 4,
+    open: 'Belly Wave Kiss', steps: ['Floor Work', 'Camel Undulation'], fin: 'Belly Pool',
+    fx: [['şehvet', 8], ['aşk', 2]], fail: [['güven', -1]],
+    desc: 'Göbeğinden öpüp dalgasını yakalamakla başlar; yerde geriye bükülmüş sevişme, karın dalgası, son anda göbek çukuruna bitiş. Dışarı.', end: 'Karnını dalgalandırdı, havuz taştı 🌊' },
+  { id: 'arkadanzil', icon: '🍩', name: 'Arkadan Zil', tag: '', mode: 'seq', ttl: 4,
+    open: 'Private Show', steps: ['Anal Hip Circle', 'Anal Shimmy'], fin: 'Anal Shimmy Finish',
+    fx: [['şehvet', 10], ['uyarılma', 8]], fail: [['güven', -2]],
+    desc: 'Gösteriyle başlar; ayakta dans ederken arkasına girmen, sonra arkasıyla oturup titremesi ve titremeyi bırakmadan arkasına bitiş. 🍩 anal.', end: 'Omzunun üstünden nefes nefese baktı 🍩' },
+  { id: 'dansdersi', icon: '🩰', name: 'Dans Dersi', tag: '', mode: 'seq', ttl: 4,
+    open: 'Teach Me Shimmy', steps: ['Lap Shimmy', 'Standing Hip Circle'], fin: 'Figure Eight Drain',
+    fx: [['samimiyet', 4], ['şehvet', 6]], fail: [['güven', -1]],
+    desc: 'Sana shimmy öğretmeye çalışmasıyla başlar; gülmekten vazgeçip kucağında kendisi gösteriyor, sonra ayakta arkasından, en son sekizlerle biten bitiş. 🍑 vajinal.', end: '"Dersi geçtin," dedi, "ama shimmy\'yi hâlâ yapamıyorsun" 🩰' }
 ];
 /* 🗂️ Sahne kategorileri: CarmenEvents sahne ızgarası ve #/sahne deneyi bunlara göre gruplar; burada olmayan sahne "✨ Diğer"e düşer */
 Stories.SCENE_CATS = [
@@ -1762,6 +1787,7 @@ Stories.SCENE_CATS = [
   { id: 'bdsm', icon: '⛓️', name: 'BDSM', ids: ['kurallar', 'kelepce', 'teslimiyet', 'aftercare'] },
   { id: 'okul', icon: '🎓', name: 'Okul', ids: ['teneffus', 'hocaodasi'] },
   { id: 'kilise', icon: '⛪', name: 'Kilise', ids: ['cubbealtinda', 'sunakortusu', 'itirafkabini'] },
+  { id: 'oryantal', icon: '🪬', name: 'Oryantal', ids: ['ozelgosteri', 'darbukasolosu', 'shimmygecesi', 'gobekhavuzu', 'arkadanzil', 'dansdersi'] },
   { id: 'site', icon: '🌐', name: 'Site İlanları', ids: ['randevu', 'ozelseans', 'saatisliyor', 'kucakdansi', 'topuklular', 'sabahakadar', 'kocamizniyle', 'grupilani', 'kanbagi', 'zindan', 'meyvebar', 'tatlikiz', 'sozlu', 'dekan', 'kutsalsu', 'yasakmeyve', 'sabahsagimi', 'havuckovala', 'tasmagezinti', 'sicakyag', 'ciftyag', 'ikincitelefon', 'azkalsin', 'performans', 'antrenman'] }
 ];
 Stories.sceneCat = id => Stories.SCENE_CATS.find(c => c.ids.includes(id)) || { id: 'diger', icon: '✨', name: 'Diğer' };
