@@ -708,7 +708,9 @@
     html[data-theme=dark] .ws-hub,html[data-theme=dark]:has(.ws-hub){--hb1:#ff5d8f;--hb2:#ffb020;--hbb:#120a10;--hbc:#1d1219;--hbl:#3a2633;--hbt:#f7edf2;--hbm:#b8a1ae}
     .ws-hub{background:var(--hbb);color:var(--hbt);min-height:100vh;min-height:100dvh}
     html:has(.ws-hub),body:has(.ws-hub),#view:has(.ws-hub){background:var(--hbb)}
-    .ws-hub .chb{max-width:860px;margin:0 auto}
+    .ws-hub .chb{min-width:0;max-width:100%}.ws-hub .chb-filters{max-width:100%}
+    .ws-hub .chb-read{max-width:780px;margin:0 auto}
+    @media(min-width:900px){.ws-hub .chb-filters{flex-wrap:wrap;overflow:visible}}
     .ws-hub .chb-hero{border:1px solid var(--hbl);border-radius:14px;padding:18px 16px;margin-bottom:12px;background:linear-gradient(135deg,rgba(194,24,91,.14),rgba(255,138,0,.12))}
     .ws-hub .chb-hero h1{margin:0 0 6px;font-size:1.5rem;background:linear-gradient(90deg,var(--hb1),var(--hb2));-webkit-background-clip:text;background-clip:text;color:transparent}
     .ws-hub .chb-hero p{margin:0}.ws-hub .chb-hero small{display:block;color:var(--hbm);margin-top:6px}
@@ -732,7 +734,7 @@
   </style>`;
   // 📤 dışa aktarma: Desktop\CarmenHub uygulamasının 📥 İçe aktar biçimi {stories:[{id, title, category, characters, tags, summary, date, text}]}
   const hubJson = list => JSON.stringify({ stories: list.map(s => ({
-    id: 'carmen-' + s.id, title: s.ic + ' ' + s.t, category: 'deephug', characters: s.who.split(' ve ').map(w => w.replace(/,\s*\d+$/, '')),
+    id: 'carmen-' + s.id, title: s.ic + ' ' + s.t, category: s.cat || 'deephug', characters: s.who.replace(/\s·.*$/, '').split(' ve ').map(w => w.replace(/,\s*\d+$/, '')),
     tags: s.tags.map(t => (HUB().tags[t] || t).replace(/^\S+\s/, '')).concat(s.ev), summary: s.sub, date: new Date().toISOString().slice(0, 10), text: (s.intro ? '👩 ' + s.who + '\n' + s.intro + '\n\n— — —\n\n' : '') + s.p.join('\n\n')
   })) }, null, 2);
   function hubExport(list, name) {
@@ -753,7 +755,7 @@
   }
   function renderHub(id) {
     const H = HUB(), st = hubSt();
-    const page = (url, body) => { view.innerHTML = HUB_CSS + wsPage('hub', 'Carmen<i>Hub</i>', 'carmenhub.com' + url, id ? '#/hub' : '#/booble', `<div class="page-pad chb">${body}</div>`); };
+    const page = (url, body) => { view.innerHTML = HUB_CSS + wsPage('hub', 'Carmen<i>Hub</i>', 'carmenhub.com' + url, id ? '#/hub' : '#/booble', `<div class="page-pad chb no-i18n">${body}</div>`); };
     const s = id && H.stories.find(x => x.id === id);
     if (s) {
       if (!st.read[s.id]) { st.read[s.id] = Date.now(); hubPut(st); }
@@ -774,11 +776,15 @@
       if (fav.length) hubExpOn(fav, 'carmenhub-favoriler');
       return;
     }
-    const tf = ui.hubT || '', list = H.stories.filter(x => !tf || x.tags.includes(tf));
+    const tf = ui.hubT || '', list = H.stories.filter(x => !tf || (tf.startsWith('c:') ? (x.cat || 'deephug') === tf.slice(2) : x.tags.includes(tf)));
+    const HUB_CATS = { deephug: '🫂 DeepHugging', surtme: '🔥 Sürtme & Okşama', olay: '🎭 Olaylar', romantik: '💜 Romantik', parti: '🎉 Parti', sohbet: '💬 Mesajlaşma', korunma: '🎾 Prezervatif', icerde: '🫙 İçeride', onsevisme: '💋 Ön sevişme', masaj: '💆 Masaj & Bakım', yasak: '🐍 Yasak ilişki', hamilelik: '🤰 Hamilelik & Süt', hakimiyet: '👑 Hakimiyet', fetis: '🖤 Fetiş', riskli: '🛗 Riskli mekan', gunluk: '☕ Gündelik', saklambac: '🚪 Saklambaç', eskort: '💎 Eskort' };
+    const cats = Object.entries(HUB_CATS).filter(([k]) => H.stories.some(x => (x.cat || 'deephug') === k));
+    const tagsUsed = Object.entries(H.tags).filter(([k]) => H.stories.filter(x => x.tags.includes(k)).length > 1);
     const chip = (v, l) => `<button type="button" class="chb-chip${tf === v ? ' on' : ''}" data-hbt="${esc(v)}">${esc(l)}</button>`;
     page('', `<div class="chb-hero"><h1>📚 CarmenHub</h1><p>Sarılma olaylarından doğan hikayeler · ${H.stories.length} hikaye · ✅ ${Object.keys(st.read).length} okundu</p>
         <small>Sımsıkı sarılıp boşalma, boşaldıkça sarılma, içeride bir kez daha. Her hikayenin altında dayandığı olaylar yazar.</small>${list.length ? hubExpBtns() : ''}</div>
-      <div class="chb-filters">${chip('', 'Hepsi')}${Object.entries(H.tags).map(([k, l]) => chip(k, l)).join('')}</div>
+      <div class="chb-filters">${chip('', 'Hepsi')}${cats.map(([k, l]) => chip('c:' + k, l)).join('')}</div>
+      <div class="chb-filters">${tagsUsed.map(([k, l]) => chip(k, l)).join('')}</div>
       <div class="chb-grid">${list.map(x => hubCard(x, st)).join('') || '<p class="chb-empty">Bu etikette hikaye yok.</p>'}</div>`);
     view.querySelectorAll('[data-hbt]').forEach(b => b.onclick = () => { ui.hubT = b.dataset.hbt; renderHub(); });
     if (list.length) hubExpOn(list, 'carmenhub-' + (tf || 'hepsi'));

@@ -25,7 +25,7 @@ mods/dontstop/      Don't Stop karakter görselleri (küçültülmüş)
 mods/carmen/      Carmen: karakter başına bir klasör (resimleri sen eklersin)
 js/data/mod-photos.js  mod klasörlerinin resim listesi (otomatik üretilir)
 tools/build-mods.ps1   mods/<mod>/<karakter>/ klasörlerini tarar
-js/app.js           tüm ekranlar: ana sayfa, mesajlar, profil, sohbet, karakter oluştur, siteler, ben
+js/app/*.js         tüm ekranlar (20 dosya, sırayla yüklenir): ana sayfa, mesajlar, profil, sohbet, karakter oluştur, siteler, ben
 js/bot.js           bot modu kural motoru (uygulama ve editör ortak)
 js/i18n.js          EN / TR dil desteği (sözlük: js/data/i18n-en*.js)
 characters/<set>/   hazır karakter fotoğraf setleri (Amor'dan)
