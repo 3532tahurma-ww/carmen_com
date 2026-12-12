@@ -777,7 +777,7 @@
       return;
     }
     const tf = ui.hubT || '', list = H.stories.filter(x => !tf || (tf.startsWith('c:') ? (x.cat || 'deephug') === tf.slice(2) : x.tags.includes(tf)));
-    const HUB_CATS = { deephug: '🫂 DeepHugging', surtme: '🔥 Sürtme & Okşama', olay: '🎭 Olaylar', romantik: '💜 Romantik', parti: '🎉 Parti', sohbet: '💬 Mesajlaşma', korunma: '🎾 Prezervatif', icerde: '🫙 İçeride', onsevisme: '💋 Ön sevişme', masaj: '💆 Masaj & Bakım', yasak: '🐍 Yasak ilişki', hamilelik: '🤰 Hamilelik & Süt', hakimiyet: '👑 Hakimiyet', fetis: '🖤 Fetiş', riskli: '🛗 Riskli mekan', gunluk: '☕ Gündelik', saklambac: '🚪 Saklambaç', eskort: '💎 Eskort' };
+    const HUB_CATS = { deephug: '🫂 DeepHugging', surtme: '🔥 Sürtme & Okşama', olay: '🎭 Olaylar', romantik: '💜 Romantik', parti: '🎉 Parti', sohbet: '💬 Mesajlaşma', korunma: '🎾 Prezervatif', icerde: '🫙 İçeride', onsevisme: '💋 Ön sevişme', masaj: '💆 Masaj & Bakım', yasak: '🐍 Yasak ilişki', hamilelik: '🤰 Hamilelik & Süt', hakimiyet: '👑 Hakimiyet', fetis: '🖤 Fetiş', riskli: '🛗 Riskli mekan', gunluk: '☕ Gündelik', saklambac: '🚪 Saklambaç', eskort: '💎 Eskort', fantastik: '🌌 Fantastik', adim: '🪜 Adım Adım', oyun: '🎮 Oyun Dünyaları', kizlar: '👯 Kızlar Anlaşması', sikisma: '🧱 Alanda Sıkışma', pembegaz: '🩷 Pembe Gaz' };
     const cats = Object.entries(HUB_CATS).filter(([k]) => H.stories.some(x => (x.cat || 'deephug') === k));
     const tagsUsed = Object.entries(H.tags).filter(([k]) => H.stories.filter(x => x.tags.includes(k)).length > 1);
     const chip = (v, l) => `<button type="button" class="chb-chip${tf === v ? ' on' : ''}" data-hbt="${esc(v)}">${esc(l)}</button>`;
