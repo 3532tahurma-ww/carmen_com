@@ -693,6 +693,7 @@
       case 'booble': return renderBooble();
       case 'doodle': return renderDoodle();
       case 'saglik': return renderHealth(r.id);
+      case 'deal': return renderDeal(r.id);
       case 'dergi': return renderMag(r.id);
       case 'deephug': return renderDeepHug(r.id);
       case 'hub': return renderHub(r.id);

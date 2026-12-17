@@ -94,6 +94,8 @@ Stories.BOT_EN = [
 
   // 🔥 azgın sözler
   ['i want you|lets have sex|lets fuck|wanna fuck|i want to have sex|take you to bed', 'sevişmek istiyorum'],
+  ['(?:can|may|could) i (?:cum|come|finish) (?:in|inside|up) your (?:ass|butt)(?:hole)?', 'götüne boşalabilir miyim'],
+  ['(?:can|may|could) i (?:cum|come|finish) (?:inside(?: you)?|in you)', 'içine boşalabilir miyim'],
   ['(?:i want to |i wanna |let me |can i )?(?:cum|come|finish) inside(?: you)?|(?:cum|come|finish) in you', 'içine boşalmak istiyorum'],
   ['pull out', 'dışarı çek'],
   ['im (?:so |really |very )*(?:horny|hard|turned on)|i am (?:so |really |very )*(?:horny|hard|turned on)|you turn me on|you make me (?:so )?hard', 'azdım'],

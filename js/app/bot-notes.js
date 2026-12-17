@@ -5,17 +5,13 @@
       if (abroad) return pickOne([`${trEk(co.name, 'den')} geliyorum ${co.flag} ${ch.city} kızıyım 😊`, `${ch.city}, ${co.name} ${co.flag}… gelmek ister misin? 😏`, `Memleketim ${co.name} ${co.flag}, ${trEk(ch.city, 'de')} büyüdüm 😌`]);
       return ch.city ? pickOne([`${ben(trEk(ch.city, 'li'))} 😊`, `${ch.city}… gelmek ister misin? 😏`, `Ben ${ben(trEk(ch.city, 'de'))} 🏙️`]) : pickOne(['Bir yerlerden işte 😏', 'Söylesem gelir misin? 😌']); },
     hamile: ch => (ch.fields || {}).hamile ? pickOne(['Evet… hamileyim 🥺💗', 'Evet, karnımda bebeğimiz var 🤰', 'Evet… senden 🙈💕']) : pickOne(['Hayır, değilim… şimdilik 😏', 'Hayır 😌 ama dikkatli ol', 'Değilim… istiyor musun yoksa? 🙈']),
-    // 🛡️ nereye boşalayım: korunmasına göre
+    // 🛡️ nereye boşalayım / içine boşalabilir miyim: korunmasına göre (cumAskPool; çekingense %50 arkasını ya da başka yeri önerir)
     'boşal': ch => {
-      if ((ch.fields || {}).hamile) return pickOne(['Zaten hamileyim, içime 😈💦', 'İçime… korkacak bir şey kalmadı 😏']);
-      const ok = t => evAllowed(ch, t);
-      if (ok('control pill')) return pickOne(['İçime, hap alıyorum 😈', 'İçime boşal, merak etme hap içiyorum 😏💦']);
-      if (ok('nothing')) return pickOne(['İçime… hepsini istiyorum 🥵', 'Sorma bile, içime 😩💦']);
-      if (ok('morning-after pill')) return pickOne(['İçime… sabah hap alırım 😳', 'İçime olsun, sabah hallederim 😏']);
-      if (ok('pull-out method')) return pickOne(['Dışarı… göğüslerime 😏', 'Karnıma boşal, içime değil 😳', 'Son anda çek, ağzıma ver istersen 😈']);
-      if (ok('condom') || ok('tight condom')) return pickOne(['Kondomla içime, kondomsuz asla 😳', 'Kondom taktıysan içime 😏']);
-      return pickOne(['İçime olmaz, korunmuyoruz 😳', 'Dışarı, nereye istersen ama içime değil 😏']);
+      const p = cumAskPool(ch);
+      return pickOne(p.alt.length && Math.random() < .5 ? p.alt : p.pool);
     },
+    // 🍑 arkana boşalabilir miyim: anal tercihine (evqOf: ❤️ / 💔 / 🚫) ve şu an anal pozisyonda olup olmadığına göre
+    'arkaboşal': (ch, ctx) => pickOne(arkaAskPool(ch, ctx.pos).pool),
     // ❤️ 🤝 😤 ilişki değerleri
     sevgi: ch => { const a = relV(ch, 'aşk'); return a >= 80 ? pickOne(['Deli gibi seviyorum 💞', 'Bunu sormana gerek var mı? Seni seviyorum 💗']) : a >= 50 ? pickOne(['Galiba evet… 💗', 'Seni seviyorum sanırım 🙈💕']) : a >= 20 ? pickOne(['Senden hoşlanıyorum 🙈', 'Kalbim bir şeyler söylüyor… 😌']) : pickOne(['Henüz bilmiyorum… 🤔', 'Biraz erken değil mi? 😅']); },
     'güven': ch => { const g = relV(ch, 'güven'); return g >= 70 ? pickOne(['Sana tamamen güveniyorum 🤝💗', 'Hem de çok 🥰']) : g >= 35 ? pickOne(['Güvenmeye başladım 😌', 'Evet… çoğu zaman 🙂']) : pickOne(['Henüz tam değil 😕', 'Bunu kazanman lazım 😏']); },
@@ -597,6 +593,42 @@
   const DOM_CUM_RE = /\b(bosal(icam|icagim|acagim|iyorum|mak uzereyim)|geliyorum|gelicem|gelecegim|az kaldi|dayanamiyorum)\b/;
   // 💥 "boşalmak istiyorum / boşalt beni / bitir beni" (evbFold'lu metin): sevişirken %50 modu sertleştirir (harderMode) + HARD_SAY
   const CUM_WANT_RE = /\b(bosal(mak ist\w*|icam|icagim|acagim|iyorum|mak uzereyim)|bosalt beni|bosaltsana|geliyorum|gelicem|gelecegim|az kaldi|dayanamiyorum|bitir beni)/;
+  /* 🛡️ {cevap:boşal} havuzu (🧪 Bot deneyi de kullanır): { k: korunma, pool, alt }. alt: hamilelikten çekiniyorsa (korunmuyor / geri çekilme)
+   * içine yerine önerdiği yer: anal ❤️ ya da nötrse arkası, 💔 / 🚫 ise ağız / göğüs (evqOf) */
+  const CUM_ASK = {
+    hamile: ['Zaten hamileyim, içime 😈💦', 'İçime… korkacak bir şey kalmadı 😏'],
+    hap: ['İçime, hap alıyorum 😈', 'İçime boşal, merak etme hap içiyorum 😏💦'],
+    ice: ['İçime… hepsini istiyorum 🥵', 'Sorma bile, içime 😩💦'],
+    sabah: ['İçime… sabah hap alırım 😳', 'İçime olsun, sabah hallederim 😏', 'İçime mi… sabah hap alırım ama içim rahat etmez 😳', 'Bu sefer olsun… ama her seferinde olmaz, hamilelik şakası yok 😣'],
+    pullout: ['Dışarı… göğüslerime 😏', 'Karnıma boşal, içime değil 😳', 'Son anda çek, ağzıma ver istersen 😈', 'Hayır, söz vermiştin… son anda çek 😤', 'Hamile kalmak istemiyorum, dışarı ver 🥺'],
+    kondom: ['Kondomla içime, kondomsuz asla 😳', 'Kondom taktıysan içime 😏', 'Kondomla evet, kondomsuz hamile kalırım 😳'],
+    yok: ['İçime olmaz, korunmuyoruz 😳', 'Dışarı, nereye istersen ama içime değil 😏', 'İçime mi? Hamile kalırsam ne yaparız 😳', 'Olmaz… daha hazır değilim, bebek falan 🙈', 'Korkuyorum, riskli günlerimdeyim 😣', 'Dışarı lütfen, annem olmaya hiç hazır değilim 😅'],
+    arka: ['Götüme boşal istersen ama içime olmaz 😏🍑', 'İçime değil… arkama ver, orada risk yok 😈', 'Hamile kalmayayım, arkama boşal 🙈', 'Önüme olmaz, ama arkam sana açık 😏'],
+    baska: ['Ağzıma ver istersen ama içime olmaz 😏', 'Göğüslerime boşal, içime değil 🙈', 'Hamile kalmayayım… ağzıma boşal 😈']
+  };
+  function cumAskPool(ch) {
+    const ok = t => evAllowed(ch, t);
+    const k = (ch.fields || {}).hamile ? 'hamile' : ok('control pill') ? 'hap' : ok('nothing') ? 'ice' : ok('morning-after pill') ? 'sabah'
+      : ok('pull-out method') ? 'pullout' : ok('condom') || ok('tight condom') ? 'kondom' : 'yok';
+    const s = (k === 'yok' || k === 'pullout') && (evqOf('anal sever misin', ch) || {}).s;
+    return { k, pool: CUM_ASK[k], alt: !s ? [] : s === 'evqyok' || s === 'evqsevmez' ? CUM_ASK.baska : CUM_ASK.arka };
+  }
+  // 🍑 {cevap:arkaboşal} havuzu (🧪 Bot deneyi de kullanır): { k, pool }. p: şu anki pozisyon (anal ise "zaten oradasın")
+  const ARKA_ASK = {
+    yasak: ['Hayır, orası tamamen yasak 🙅‍♀️', 'Olmaz, arkama izin yok 😤', 'Orayı unut, başka yere 😌'],
+    sevmez: ['Arkamı sevmiyorum… başka yere boşal 😣', 'Orası olmasın, göğüslerime ver 😕', 'Hmm… hayır, bana göre değil 😔'],
+    icinde: ['Evet, çıkarma… arkama boşal 😩💦', 'Zaten oradasın, bırak kendini 🥵', 'Evet, hepsini arkama ver 😈'],
+    sever: ['Evet, arkama boşal 😈🍑', 'Sormana gerek yok, bayılırım 🥵', 'Evet… orada hissetmek istiyorum 😩💦'],
+    ilk: ['Orayı hiç denemedim… çok yavaş olursan 😳', 'İlk kez olacak… nazik ol, olur mu? 🥺'],
+    notr: ['Olur… ama nazik ol 😏', 'Önce beni hazırla, sonra evet 😈', 'Bu seferlik izin veriyorum 😌🍑']
+  };
+  function arkaAskPool(ch, p) {
+    const s = (evqOf('anal sever misin', ch) || {}).s;
+    const k = s === 'evqyok' ? 'yasak' : s === 'evqsevmez' ? 'sevmez' : p && (p.tags || []).includes('anal') ? 'icinde' : s === 'evqsever' ? 'sever' : traitVal(ch, 'Experience') === 'Virgo' ? 'ilk' : 'notr';
+    return { k, pool: ARKA_ASK[k] };
+  }
+  // 🙏 "boşalabilir miyim / boşalayım mı / boşalsam olur mu / boşalmama izin" (evbFold'lu metin): izin sorusu, sevişirken de r_hz_bosal* cevaplar
+  const CUM_ASK_RE = /\b(bosal|akit|doldur)(abilir ?mi|ayim ?mi|sam ol|mama izin)|\bgel(ebilir ?mi|eyim ?mi|sem ol|meme izin)/;
   const HARD_SAY = ['Boşalmak mı istiyorsun? O zaman sıkı tutun 😈🔥', 'Hadi, seni bitireyim… daha sert 🥵', 'Bırak kendini, ben hallederim 😈', 'Hızlanıyorum, gel bana 😩🔥',
     'Sertleşiyorum, dayanamayacaksın 😏', 'O zaman sıkıştırıyorum seni… ver hepsini 😈💦', 'Tempo artıyor, kaçışın yok 🔥'];
   const domOrdersFor = (ch, c) => { const lv = domLv(ch); return DOM_ORDERS.filter(o => o.lv.includes(lv) && (!o.ext || domExtreme(ch)) && o.ok(c)); };

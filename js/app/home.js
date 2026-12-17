@@ -8,6 +8,11 @@
   // 📰 Lia'nın haberleri (en yeni üstte); href → ilgili kitap bölümü / sayfa
   // [simge, başlık, özet, bağlantı, (detay bölümleri [[ara başlık, metin]…]), (kategori)] · ilk haber manşet olur
   const HOME_NEWS = [
+    ['🛡️', 'İzin soruları: "içine" ve "götüne boşalabilir miyim?"', 'Artık sevişirken de ona sorabilirsin: "İçine boşalabilir miyim?", "Götüne boşalayım mı?". Korunmuyorsa hamilelikten çekinir, bazen başka yer önerir: "Götüme boşal istersen ama içime olmaz 😏🍑". Götüne sorusunu anal tercihine göre cevaplar.', '#/kitap/soru/5', [
+      ['🤰 Çekince', 'Korunma yoksa ya da geri çekilme istiyorsa: "İçime mi? Hamile kalırsam ne yaparız 😳", "Korkuyorum, riskli günlerimdeyim 😣". Hap alıyorsa ya da hamileyse rahat: "İçime, hap alıyorum 😈".'],
+      ['🍑 Başka yer', 'Çekindiğinde yarı yarıya içine yerine başka yer önerir: anal ❤️ ya da nötrse arkasını, 💔 / 🚫 ise ağzını ya da göğüslerini.'],
+      ['🔥 Sevişirken', 'İzin soruları artık sevişme cevaplarının arasında kaybolmuyor; "ben de geliyorum" yerine sorunun cevabını veriyor.'],
+      ['🧪 Deney ve kitap', '🧪 Bot deneyinde soruyu yaz: korunmasına ve anal tercihine göre bütün cevaplar 💬 Ek baloncuklar\'da. ❓ Sorular Kitabı ve 💐 Övgü Kitapçığı\'nda anlatıldı.']], 'Yeni özellik'],
     ['🪬', 'Şehirde Oryantal Gazino ve oryantal sohbet teması', 'Şehrin eğlence caddesinde, Gazino ile Otel arasında altın kubbeli yeni bir bina var: Oryantal Gazino. Gece müşteriler ön masalarda dansözü izliyor, dansöz meslekli kızlar sahnede. Sohbetlere de bordo-altın 🪬 Oryantal teması geldi.', '#/sehir', [
       ['🏙️ Bina', 'Altın kubbe, hilal ve çatı kenarında şıngırdayan pullar. İçeride sahne, darbuka köşesi, masalar ve nargile. Dokununca CarmenOryantal açılır.'],
       ['🥁 Darbuka gecesi', 'Yeni şehir etkinliği: 21:00\'den gece 02:00\'ye kadar; boştaki kızlar oraya akar.'],

@@ -571,7 +571,8 @@
     ['💭', 'Hafıza, gün ve hayal soruları', 'hatırlıyor musun, biz neyiz, günün nasıldı, olsan ne yapardın', ['r_q9_']],
     ['💞', 'Hayatı ve ilişki soruları', 'adın, yaşın, şehrin, sevgilin var mı', ['r_q']]
   ];
-  const QB_INTRO = { 6: `<p>💭 Bu sorular onun <b>sohbetinizi</b> ve <b>hayatını</b> anlatır, cevabı o an aranızda olana göre değişir:</p>
+  const QB_INTRO = { 4: `<p>🛡️ <b>"Nereye boşalayım?"</b>, <b>"İçine boşalabilir miyim?"</b>: cevap korunmasına göre (🤰 hamile, 💊 hap, 💦 içine izin, 🌅 sabah hapı, ↩️ geri çekilme, 🛡️ kondom, 🚫 hiçbiri). Korunmuyorsa ya da geri çekilme istiyorsa <b>hamilelikten çekinir</b> ("İçime mi? Hamile kalırsam ne yaparız 😳") ve yarı yarıya başka yer önerir: anal ❤️ ya da nötrse arkasını ("Götüme boşal istersen ama içime olmaz 😏🍑"), 💔 / 🚫 ise ağzını ya da göğüslerini.</p>
+    <p>🍑 <b>"Götüne boşalabilir miyim?"</b> anal tercihine göre cevaplanır (❤️ evet, 💔 başka yere, 🚫 yasak, deneyimsizse çekingen). İzin soruları sevişirken de cevaplanır; 💐 <a href="#/kitap/ovgu/2">Övgü Kitapçığı → Azgın sözler</a>.</p>`, 6: `<p>💭 Bu sorular onun <b>sohbetinizi</b> ve <b>hayatını</b> anlatır, cevabı o an aranızda olana göre değişir:</p>
       <ul><li><b>"Hatırlıyor musun?"</b>: bu sohbette olmuş bir olayı anar ("Özellikle Doggy anını…"; ❤️ sevdiği önce). Henüz olay yoksa "Hatırlanacak bir şey yapmadık ki daha 🙈" der.</li>
         <li><b>"Biz neyiz?"</b>, <b>"Gelecekte ne olmak istersin?"</b>: cevap onun <b>❤️ Aşk</b> değerine göre değişir: 70+ çok yakın, 30–69 temkinli, altı mesafeli.</li>
         <li><b>"Arkadaşların kim?"</b>: 👭 tanıdığı bir kız varsa adını söyler; kıskançsa "ona bakmanı istemem 😤" der.</li>
@@ -817,8 +818,9 @@
   const OV_CH = [
     ['💐', 'İltifat ve kabalık', 'gözlerin güzel, seni yerim, seni seviyorum… ya da kaba söz', ['💐 iltifat', '💐 iltifat ve kabalık'],
       '<p>İltifata karakterin kişiliğine göre cevap gelir (utangaç kızarır, kibirli "biliyorum" der). Kaba söze kırgın cevap gelir; kırgın cevaba kişilik eki ve tatlı hitap eklenmez.</p>'],
-    ['🔥', 'Azgın sözler', 'çok azdım, çok seksisin, içine boşalmak istiyorum', ['azgın konuşma'],
-      '<p>Kişiliğe göre cevap verir; bir 🦄 fantezi ya da 🎭 rol sürüyorsa önce o fantezinin cevabı gelir. Daha özel bir kural (göğüs iltifatı, ısrar) tutarsa o kazanır.</p>'],
+    ['🔥', 'Azgın sözler', 'çok azdım, çok seksisin, içine / götüne boşalabilir miyim', ['azgın konuşma'],
+      `<p>Kişiliğe göre cevap verir; bir 🦄 fantezi ya da 🎭 rol sürüyorsa önce o fantezinin cevabı gelir. Daha özel bir kural (göğüs iltifatı, ısrar) tutarsa o kazanır.</p>
+      <p>🙏 <b>İzin soruları</b> ("içine boşalabilir miyim?", "götüne boşalayım mı?", "boşalsam olur mu?") sevişirken de sevişme kurallarından önce cevaplanır. <b>İçine</b>: korunmasına göre; korunmuyorsa ya da geri çekilme istiyorsa hamilelikten çekinir ve yarı yarıya başka yer önerir ("Götüme boşal istersen ama içime olmaz 😏🍑"; anal 💔 / 🚫 ise ağız / göğüs). <b>Götüne</b>: anal ❤️ / 💔 / 🚫 tercihine göre; anal pozisyondayken "zaten oradasın" der. Bütün cevaplar 🧪 <a href="#/deney">Bot deneyi</a>'nde.</p>`],
     ['💬', 'Sevişirken yazdıkların', 'emiyorum seni, boynunu öpüyorum, ahh devam', ['💬 sevişirken'],
       '<p>Sohbette bir pozisyon / Mode / fantezi sürerken (son 12 mesaj) yazdıkların önce <b>sevişirken</b> kurallarına bakar; biri az önce bitirdiyse <b>sonrası</b> kurallarına. Cevaplara bazen inleme eklenir.</p>'],
     ['💞', 'Sohbet ve romantik sözler', 'selam, nasılsın, özledim, seni seviyorum, buluşalım', ['romantik', 'selamlaşma', 'sohbet', '💬 sohbet'],

@@ -1378,6 +1378,13 @@
           const m = only.rules.length && BOT.best(only, `${userMsg.text} ${opts.mood}`, ch);
           if (m && !m.fallback) return m;
         }
+        // 🙏 izin sorusu ("içine / götüne boşalabilir miyim?"): =sexnow / =sexsonra kurallarından önce r_hz_bosal*
+        if (!opts.events && CUM_ASK_RE.test(evbFold(userMsg.text))) {
+          const f = fantRecent(), fk = f && `=${fantKey(f)}`;
+          const only = { ...rules, rules: (rules.rules || []).filter(r => /^r_hz_bosal/.test(r.id) && (r.when || []).every(t => !/^=fx\w+$/.test(t) || t === fk)) };
+          const m = only.rules.length && BOT.best(only, `${userMsg.text}${f ? ` fant ${fantKey(f)}` : ''}`, ch, false);
+          if (m && !m.fallback) return m;
+        }
         // 🔥 sevişirken ("ahh harikasın", "devam et", "ben de inliyorum") önce "=sexnow", az önce biri bitirdiyse "=sexsonra" kuralları
         const sx = !opts.events && sexPhase();
         if (sx) {

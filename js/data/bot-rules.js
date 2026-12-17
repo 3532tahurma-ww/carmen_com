@@ -62119,6 +62119,75 @@ Stories.BOT_RULES = {
       "note": "süren fanteziye göre (başka fantezi gelene kadar)"
     },
     {
+      "id": "r_hz_bosal_arka",
+      "name": "Götüne boşalabilir miyim",
+      "category": "Azgın konuşma",
+      "when": [
+        "@hz_arka",
+        "@hz_arkabosal"
+      ],
+      "reply": [
+        "{cevap:arkaboşal}",
+        "Arkama mı? 😏||{cevap:arkaboşal}",
+        "Demek aklın orada… 🍑||{cevap:arkaboşal}"
+      ],
+      "traits": [],
+      "chars": [],
+      "note": "anal tercihine göre (❤️ / 💔 / 🚫)"
+    },
+    {
+      "id": "r_hz_bosal_arka_ters",
+      "name": "Götüne boşalabilir miyim · ters sıra",
+      "category": "Azgın konuşma",
+      "when": [
+        "boşalabil-|bosalabil-|boşalay-|bosalay-|boşalsam|bosalsam|boşalmama|bosalmama|akıtabil-|akitabil-|akıtay-|akitay-|doldurabil-|dolduray-",
+        "@hz_arka"
+      ],
+      "reply": [
+        "{cevap:arkaboşal}",
+        "Arkama mı? 😏||{cevap:arkaboşal}",
+        "Demek aklın orada… 🍑||{cevap:arkaboşal}"
+      ],
+      "traits": [],
+      "chars": [],
+      "note": "boşalabilir miyim götüne"
+    },
+    {
+      "id": "r_hz_bosal_ters",
+      "name": "İçine boşalmak istiyorum · ters sıra",
+      "category": "Azgın konuşma",
+      "when": [
+        "boşalabil-|bosalabil-|boşalay-|bosalay-|boşalsam|bosalsam|boşalmama|bosalmama|akıtabil-|akitabil-|akıtay-|akitay-|doldurabil-|dolduray-",
+        "=içine|=icine|=içime|=icime|=içinde|=icinde"
+      ],
+      "reply": [
+        "İçime mi? 😏||{cevap:boşal}",
+        "Mmh… bunu duymak beni ıslattı 🥵||{cevap:boşal}",
+        "Ah {sen}… öyle söyleme, deliriyorum 😩||{cevap:boşal}"
+      ],
+      "traits": [],
+      "chars": [],
+      "note": "boşalabilir miyim içine"
+    },
+    {
+      "id": "r_hz_bosal_arka_utangac",
+      "name": "Götüne boşalabilir miyim (Utangaç)",
+      "category": "Azgın konuşma",
+      "when": [
+        "@hz_arka",
+        "@hz_arkabosal"
+      ],
+      "reply": [
+        "A-arkama mı? 🙈||{cevap:arkaboşal}",
+        "Bunu sorunca kızardım 😳||{cevap:arkaboşal}"
+      ],
+      "traits": [
+        "Utangaç"
+      ],
+      "chars": [],
+      "note": "kişiliğe göre"
+    },
+    {
       "id": "r_hz_bosal",
       "name": "İçine boşalmak istiyorum",
       "category": "Azgın konuşma",
@@ -136508,6 +136577,54 @@ Stories.BOT_RULES = {
         "cikarmasam olur",
         "çıkmasam olur",
         "cikmasam olur"
+      ]
+    },
+    {
+      "name": "hz_arka",
+      "words": [
+        "götün-",
+        "gotun-",
+        "=göte",
+        "=gote",
+        "=arkana",
+        "=arkanı",
+        "=arkani",
+        "=arkanın",
+        "=arkanin",
+        "arka deliğ-",
+        "arka delig-",
+        "=popona",
+        "=poponu",
+        "=poponun",
+        "kıçın-",
+        "kicin-",
+        "anüsün-",
+        "anusun-"
+      ]
+    },
+    {
+      "name": "hz_arkabosal",
+      "words": [
+        "boşalabil-",
+        "bosalabil-",
+        "boşalay-",
+        "bosalay-",
+        "boşalsam",
+        "bosalsam",
+        "boşalmak",
+        "bosalmak",
+        "boşalmama",
+        "bosalmama",
+        "boşalıcam",
+        "bosalicam",
+        "boşalacağım",
+        "bosalacagim",
+        "akıtabil-",
+        "akitabil-",
+        "akıtay-",
+        "akitay-",
+        "doldurabil-",
+        "dolduray-"
       ]
     },
     {

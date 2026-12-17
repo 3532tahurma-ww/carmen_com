@@ -132,7 +132,7 @@
     flix: ['#e50914', '#ff5a5f', '#000000'], live: ['#ff1744', '#ff9100', '#120606'], shop: ['#00bfa5', '#64ffda', '#06171a'], jobs: ['#1e88e5', '#64b5f6', '#07121e'],
     school: ['#5c6bc0', '#9fa8da', '#0a0d1f'], impact: ['#ffd54f', '#4fc3f7', '#0d1424'], gasino: ['#ffd700', '#ff1744', '#140a00'], church: ['#d4af37', '#f5f0e1', '#120f0a'],
     farm: ['#8bc34a', '#ffeb3b', '#0d1406'], massage: ['#26a69a', '#b2dfdb', '#06140f'], belly: ['#d4a017', '#e91e63', '#1a0610'], secret: ['#00e676', '#1de9b6', '#04120a'], amor: ['#ff4f81', '#ffb3c6', '#1a0710'],
-    clinic: ['#29b6f6', '#b3e5fc', '#05131c'], health: ['#26a69a', '#a5d6a7', '#061a17'], conf: ['#ab47bc', '#ce93d8', '#12071a'], cr: ['#ff6f00', '#ffca28', '#1a0d00'], ch: ['#ffd54f', '#ff8a65', '#1a1006'],
+    clinic: ['#29b6f6', '#b3e5fc', '#05131c'], health: ['#26a69a', '#a5d6a7', '#061a17'], deal: ['#f5a623', '#ffd9a0', '#170e04'], conf: ['#ab47bc', '#ce93d8', '#12071a'], cr: ['#ff6f00', '#ffca28', '#1a0d00'], ch: ['#ffd54f', '#ff8a65', '#1a1006'],
     events: ['#5c6bc0', '#ef5350', '#0b0d1c'], news: ['#212121', '#8d6e63', '#f5f1e8', '#5d4037'], doodle: ['#4285f4', '#ea4335', '#ffffff', '#5f6368'], guide: ['#00897b', '#4db6ac', '#061412'],
     play: ['#7c4dff', '#00e5ff', '#0a0618'], mag: ['#d4af37', '#e0607e', '#140609'], deephug: ['#ffb020', '#ff5d8f', '#140b16'], hub: ['#ff5d8f', '#ff8a00', '#120a10'],station: ['#66c0f4', '#75b022', '#171a21'], booble: ['#4285f4', '#34a853', '#ffffff', '#5f6368'], studio: ['#ff5fa2', '#8c7bff', '#120a1e'], halloween: ['#ff6d00', '#8e24aa', '#0d0610']
   };

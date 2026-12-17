@@ -2285,3 +2285,138 @@
       $('#hsCyc').innerHTML = hsCycOut();
     };
   }
+  /* 🤝 CarmenDeal (#/deal): anlaşma maddeleri + değer sistemi anlatımı (js/data/deal.js Stories.DEAL). Yalnız rehber, sohbete bağlı değil.
+   * #/deal maddeler · #/deal/<madde> seçenekler · #/deal/deger değer sistemi · #/deal/ornek örnek anlaşmalar · #/deal/sec seçim ekranı */
+  const DEAL = () => Stories.DEAL || { terms: [], tiers: [], condom: [], up: [], down: [], give: [], rules: [], deals: [] };
+  const DEAL_CSS = `<style>
+    .ws-deal { --dc: #b45309; }
+    .deal-top h2 { margin: 12px 0 4px; } .deal-top p { margin: 0 0 8px; color: var(--muted); line-height: 1.5; }
+    .deal-box { margin: 12px 0; padding: 12px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+    .deal-box h3 { margin: 0 0 6px; font-size: 15px; } .deal-box p { margin: 6px 0; line-height: 1.55; font-size: 14px; }
+    .deal-box.hi { border: 2px solid var(--dc); }
+    .deal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 8px; }
+    .deal-card { display: block; padding: 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); color: inherit; text-decoration: none; }
+    .deal-card:hover { border-color: var(--dc); } .deal-card.hi { border: 2px solid var(--dc); }
+    .deal-card > div { display: flex; justify-content: space-between; align-items: center; } .deal-card > div > span { font-size: 26px; }
+    .deal-card > b { display: block; margin: 6px 0 4px; } .deal-card small { color: var(--muted); font-size: 12.5px; }
+    .deal-v { flex: none; font-style: normal; font-weight: 700; font-size: 12.5px; white-space: nowrap; padding: 3px 9px; border-radius: 999px; background: var(--dc); color: #fff; }
+    .deal-v.z { background: var(--line); color: inherit; } .deal-v.dn { background: #2e7d32; } .deal-v.up { background: #c62828; }
+    .deal-row { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); } .deal-row:first-of-type { border-top: 0; }
+    .deal-row > span { font-size: 22px; } .deal-row > div { flex: 1; min-width: 0; } .deal-row b { display: block; font-size: 14px; } .deal-row small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+    .deal-row.sum { border-top: 2px solid var(--dc); }
+    .deal-sel { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: inherit; font: inherit; }
+    .deal-who { display: flex; gap: 12px; align-items: center; } .deal-who > div:last-child { flex: 1; min-width: 0; }
+    .deal-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } .deal-tags > span { padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); font-size: 12.5px; }
+    .deal-ops { display: flex; flex-wrap: wrap; gap: 8px; } .deal-ops button { padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; font-size: 13.5px; cursor: pointer; }
+    .deal-ops button.on { background: var(--dc); border-color: var(--dc); color: #fff; } .deal-ops em { font-style: normal; font-weight: 700; margin-left: 6px; opacity: .85; }
+    .deal-ops button.no { border-color: #e53935; color: #e53935; } .deal-ops button.no.on { background: #c62828; border-color: #c62828; color: #fff; } .deal-tags > span.no { border-color: #e53935; color: #e53935; }
+    .deal-ov, .deal-row small.deal-ov { color: #e53935; font-weight: 600; } .deal-tot.over { border-color: #e53935; }
+    .deal-say { display: flex; gap: 8px; align-items: center; } .deal-say > div:last-child { padding: 8px 12px; border-radius: 4px 14px 14px 14px; border: 1px solid var(--line); font-size: 14px; line-height: 1.4; }
+    .deal-bar { height: 6px; margin-top: 10px; border-radius: 99px; background: var(--line); overflow: hidden; } .deal-bar i { display: block; height: 100%; background: var(--dc); transition: width .25s; } .deal-tot.over .deal-bar i { background: #c62828; }
+    .deal-tot { position: sticky; bottom: 84px; z-index: 5; box-shadow: 0 4px 18px rgba(0,0,0,.25); } .deal-tot .deal-v { font-size: 17px; padding: 5px 14px; }
+    .deal-pn { display: flex; justify-content: space-between; gap: 8px; margin: 14px 0; }
+  </style>`;
+  /* #/deal/sec: karakter seç (durumu kendi değerlerinden okunur) + maddelerden seviye seç, 💎 toplam canlı.
+   * dealNo sevmediği seviyeler (kırmızı) · dealLimit 💎 sınırı · dealSay baloncuk tepkisi (veri: Stories.DEAL no / limit / mood / say / sayT). Kayıt yok, seçim ui.deal'de */
+  const dealMods = (c, p) => {
+    const D = DEAL(), f = c.fields || {}, raw = p.vajinal >= 1 || p.bitis === 4, zp = allParams().find(x => x.who === 'me' && lowTag(x.label) === 'zevk');
+    const up = n => { const x = D.up.find(y => y[1] === n); return x && [x[0], n, x[2]]; }, dn = n => { const x = D.down.find(y => y[1] === n); return x && [x[0], n, -x[2]]; };
+    return [persOf({ traits: c.traits || [] }).includes('Utangaç') && up('Utangaç kişilik'), isWed(c) && up('Sevgilisi ya da kocası var'),
+      raw && !f.hamile && cyclePhase(c) === 'riskli' && up('Doğurgan günler'), zp && paramVal(S().user, zp) >= 60 && dn('Yüksek Zevk'), raw && f.hamile && dn('Zaten hamile olması')].filter(Boolean);
+  };
+  const dealNo = c => {   // sevmediği / kapattığı olaylar → 'madde:seviye' kümesi
+    const N = DEAL().no || {}, tx = feelEvents([...(c.dislikes || []), ...(c.denies || [])]).flatMap(e => [e.title, (catOfEv(e) || {}).label]).filter(Boolean).map(x => String(x).replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''));
+    return new Set(Object.keys(N).flatMap(k => N[k].map((re, i) => re && tx.some(x => re.test(x)) ? k + ':' + i : '').filter(Boolean)));
+  };
+  const dealLimit = c => {
+    const L = DEAL().limit, a = c3Arc(c), ps = persOf({ traits: c.traits || [] }).reduce((n, x) => n + (L.pers[x] || 0), 0);
+    const parts = [['💎', 'Başlangıç', L.base], ['🤝', 'Güven', Math.round(relV(c, 'güven') / 10)], ['❤️', 'Aşk', Math.round(relV(c, 'aşk') / 10)], [a.ic, a.n, a.i], ['🎭', 'Kişilik', Math.max(-4, Math.min(4, ps))], ['💔', 'Kırgın', a.kriz ? L.sad : 0]].filter(x => x[2]);
+    return { n: Math.max(L.min, parts.reduce((n, x) => n + x[2], 0)), parts };
+  };
+  const dealSay = (c, k, id) => {
+    const D = DEAL(), m = persOf({ traits: c.traits || [] }).map(x => Object.keys(D.mood).find(g => D.mood[g].includes(x))).find(Boolean) || 'def', old = (ui.deal.say || [])[0], l = D.say[m][k], f = l.filter(x => x !== old);
+    ui.deal.say = [pickOne(f.length ? f : l), (k === 'ok' || k === 'hard') && D.sayT[id] || ''];
+  };
+  function dealPick(top, box, row, val, mod) {
+    const D = DEAL(), cs = chars().filter(c => !c.husb && c.gender !== '♂'), st = ui.deal || (ui.deal = { c: '', p: {} }), c = cs.find(x => x.id === st.c);
+    const head = top('🤝 Seçim ekranı', 'Karakteri seç, sonra maddeleri işaretle.', true)
+      + box('👩 Karakter', cs.length ? `<select class="deal-sel" id="dealC"><option value="">Karakter seç</option>${cs.map(x => `<option value="${esc(x.id)}"${x === c ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>` : '<p>Henüz karakterin yok.</p>');
+    if (!c) return head;
+    const f = c.fields || {}, zp = allParams().find(x => x.who === 'me' && lowTag(x.label) === 'zevk'), milk = milkPct(c), tag = (ic, t, v) => `<span>${ic} <span>${esc(t)}</span>${v == null ? '' : ` <b>${v}</b>`}</span>`;
+    const no = dealNo(c), lim = dealLimit(c), sg = n => (n > 0 ? '+' : '−') + Math.abs(n);
+    const evs = (ids, cl) => feelEvents(ids).slice(0, 6).map(e => `<span${cl ? ` class="${cl}"` : ''}>${esc(e.title)}</span>`).join('') || '<span>Belirtilmemiş</span>';
+    const state = `<div class="deal-who">${avatar(c, 64)}<div><b>${esc(c.name)}</b><div class="deal-tags">${tag('🤝', 'Güven', relV(c, 'güven'))}${tag('❤️', 'Aşk', relV(c, 'aşk'))}${zp ? tag('🥴', 'Zevk', paramVal(S().user, zp)) : ''}${tag('🥛', 'Süt', milk)}</div></div></div>
+      <div class="deal-tags">${persOf({ traits: c.traits || [] }).map(t => tag('🎭', t)).join('')}${isWed(c) ? tag('💍', 'Evli') : ''}${f.hamile ? tag('🤰', 'Hamile') : cyclePhase(c) === 'riskli' ? tag('🌸', 'Doğurgan günler') : tag('🗓️', 'Doğurgan günlerinde değil')}</div>
+      <p><b>Sevdikleri</b></p><div class="deal-tags">${evs(c.likes)}</div><p><b>Sevmedikleri</b></p><div class="deal-tags">${evs([...new Set([...(c.dislikes || []), ...(c.denies || [])])], 'no')}</div>`;
+    const limit = row('', 'Bu gece için sınırı', '', val(lim.n)) + `<div class="deal-tags">${lim.parts.map(x => tag(x[0], x[1], x[1] === 'Başlangıç' ? x[2] : sg(x[2]))).join('')}</div>`;
+    const terms = D.terms.filter(t => t.id !== 'sut' || milk >= 8);
+    const btn = (t, i, n, v) => `<button type="button" data-dt="${t.id}" data-dl="${i}" class="${(st.p[t.id] == null ? -1 : st.p[t.id]) === i ? 'on' : ''}${no.has(t.id + ':' + i) ? ' no' : ''}"><span>${esc(n)}</span>${v == null ? '' : `<em>💎 ${v}</em>`}</button>`;
+    const calc = () => { const ms = Object.keys(st.p).length ? dealMods(c, st.p) : []; return { ms, n: Math.max(0, ms.reduce((a, m) => a + m[2], terms.reduce((a, t) => a + (st.p[t.id] == null ? 0 : t.lv[st.p[t.id]][1]), 0))) }; };
+    const total = () => {
+      const { ms, n } = calc(), ov = n - lim.n;
+      return `<div class="deal-say">${avatar(c, 36)}<div>${st.say.filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' ')}</div></div>`
+        + (ms.length ? `<div class="deal-tags">${ms.map(m => tag(m[0], m[1], sg(m[2]))).join('')}</div>` : '')
+        + `<div class="deal-bar"><i style="width:${Math.min(100, Math.round(n / lim.n * 100))}%"></i></div><div class="deal-row"><div><b>Toplam</b>${ov > 0 ? `<small class="deal-ov">⚠️ <span>Limit aşıldı</span> · +${ov} 💎</small>` : ''}</div><em class="deal-v${ov > 0 ? ' up' : ''}">💎 ${n} / ${lim.n}</em></div>`;
+    };
+    if (!st.say) dealSay(c, 'hi');
+    view.onclick = e => {
+      const b = e.target.closest('[data-dt]'); if (!b) return;
+      const k = b.dataset.dt, i = +b.dataset.dl, was = calc().n;
+      if (i === (st.p[k] == null ? -1 : st.p[k])) return;
+      if (i < 0) delete st.p[k]; else st.p[k] = i;
+      b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      const n = calc().n, ov = n > lim.n;
+      dealSay(c, i >= 0 && no.has(k + ':' + i) ? 'no' : i < 0 && !ov ? 'off' : ov ? 'over' : D.terms.find(t => t.id === k).lv[i][1] >= 7 ? 'hard' : n >= lim.n * .8 ? 'near' : 'ok', k);
+      if (ov && was <= lim.n) notify('Elmas limiti aşıldı, bir maddeyi azalt ya da çıkar', '⚠️');
+      const el = $('#dealTot'); el.innerHTML = total(); el.classList.toggle('over', ov);
+    };
+    return head + box('📊 Durumu', state) + box('💎 Elmas limiti', limit)
+      + (no.size ? '<p class="deal-ov">🚫 <span>Kırmızı seçenekler onun sevmedikleri.</span></p>' : '')
+      + terms.map(t => box(`${t.ic} ${esc(t.t)}`, `<div class="deal-ops">${btn(t, -1, 'Yok')}${t.lv.map((l, i) => btn(t, i, l[0], l[1])).join('')}</div>`)).join('')
+      + `<div class="deal-box hi deal-tot${calc().n > lim.n ? ' over' : ''}" id="dealTot">${total()}</div>`;
+  }
+  function renderDeal(id) {
+    const D = DEAL(), tp = D.terms.find(t => t.id === id);
+    const val = n => `<em class="deal-v${n ? '' : ' z'}">💎 ${n}</em>`, mod = n => `<em class="deal-v ${n > 0 ? 'up' : 'dn'}">${n > 0 ? '+' : '−'}${Math.abs(n)} 💎</em>`;
+    const row = (ic, t, s, v, cls) => `<div class="deal-row${cls ? ' ' + cls : ''}">${ic ? `<span>${ic}</span>` : ''}<div><b>${esc(t)}</b>${s ? `<small>${esc(s)}</small>` : ''}</div>${v || ''}</div>`;
+    const box = (t, inner, cls) => `<div class="deal-box${cls ? ' ' + cls : ''}"><h3>${t}</h3>${inner}</div>`;
+    const top = (t, s, back) => `<div class="deal-top">${back ? '<a href="#/deal">‹ Maddeler</a>' : ''}<h2>${t}</h2><p>${esc(s)}</p></div>`;
+    let body;
+    if (tp) {
+      const i = D.terms.indexOf(tp), pv = D.terms[i - 1], nx = D.terms[i + 1];
+      body = top(`${tp.ic} ${esc(tp.t)}`, tp.sum, true)
+        + box('📋 Seçenekler ve değerleri', row('', 'Yok', 'Konuşulmayan her madde kapalıdır.', val(0)) + tp.lv.map(l => row('', l[0], l[2], val(l[1]))).join(''))
+        + box('💭 O ne düşünür?', `<p>${esc(tp.her)}</p>`) + box('💡 İpucu', `<p>${esc(tp.tip)}</p>`)
+        + `<div class="deal-pn">${pv ? `<a class="btn ghost sm" href="#/deal/${pv.id}">‹ ${pv.ic} ${esc(pv.t)}</a>` : '<span></span>'}${nx ? `<a class="btn ghost sm" href="#/deal/${nx.id}">${nx.ic} ${esc(nx.t)} ›</a>` : '<a class="btn ghost sm" href="#/deal/deger">💎 Değer sistemi ›</a>'}</div>`;
+    } else if (id === 'deger') {
+      const best = D.terms.flatMap(t => t.lv.map(l => [t, l])).sort((a, b) => b[1][1] - a[1][1]).slice(0, 5);
+      body = top('💎 Değer sistemi', 'Değer, bir iznin onun için ne kadar büyük olduğunu gösterir. Sayı yükseldikçe daha çok güven ve karşılık ister.', true)
+        + box('📊 Değer basamakları', D.tiers.map(t => row('', t[1], t[2], `<em class="deal-v">💎 ${t[0]}</em>`)).join(''))
+        + box('👑 Neden en değerlisi vajinal kondomsuz?', '<p>Hamilelik ihtimalini asıl açan izin budur. Bu izin hem bedenini hem geleceğini sana emanet etmesi demektir, bu yüzden hiçbir madde onun üstünde değildir.</p>', 'hi')
+        + box('🏆 En değerli maddeler', best.map(([t, l]) => row(t.ic, l[0], l[2], val(l[1]))).join(''))
+        + box('🛡️ Kondom tavrı', '<p>Her karakterin kondoma bakışı farklıdır:</p>' + D.condom.map(x => row(x[0], x[1], x[2])).join(''))
+        + box('📈 Değeri yükselten şeyler', D.up.map(x => row(x[0], x[1], x[3], mod(x[2]))).join(''))
+        + box('📉 Değeri düşüren şeyler', D.down.map(x => row(x[0], x[1], x[3], mod(-x[2]))).join(''))
+        + box('🎁 Senin sunabileceklerin', D.give.map(x => row(x[0], x[1], x[3], mod(-x[2]))).join(''))
+        + box('📜 Altın kurallar', D.rules.map(x => row(x[0], x[1], x[2])).join(''))
+        + '<div class="deal-pn"><span></span><a class="btn ghost sm" href="#/deal/ornek">🤝 Örnek anlaşmalar ›</a></div>';
+    } else if (id === 'sec') {
+      body = dealPick(top, box, row, val, mod);
+      view.onchange = e => { if (e.target.id === 'dealC') { ui.deal = { c: e.target.value, p: {} }; renderDeal('sec'); } };
+    } else if (id === 'ornek') {
+      body = top('🤝 Örnek anlaşmalar', 'Değerler toplanır, durum ve karşılıklar eklenip çıkarılır.', true) + D.deals.map(d => {
+        const p = d.pick.map(([k, n]) => { const t = D.terms.find(x => x.id === k); return [t.ic, t.lv[n]]; });
+        const sum = p.reduce((a, x) => a + x[1][1], 0), tot = d.mod.reduce((a, x) => a + x[1], sum);
+        return box(`${d.ic} ${esc(d.t)}`, `<p>${esc(d.sum)}</p>` + p.map(x => row(x[0], x[1][0], '', val(x[1][1]))).join('') + row('', 'Maddelerin toplamı', '', val(sum), 'sum')
+          + d.mod.map(x => row('', x[0], '', mod(x[1]))).join('') + row('', 'Anlaşmanın değeri', '', val(tot), 'sum'));
+      }).join('');
+    } else {
+      body = top('🤝 Önce anlaş, sonra yakınlaş', 'Kadınla bir şey yaşamadan önce neye izin verdiğini konuşursunuz. Her izin bir maddedir, her maddenin bir değeri vardır.')
+        + box('📖 Bu site bir rehberdir', '<p>Maddeleri ve değerlerini anlatır. Sohbette henüz pazarlık yapılmaz.</p>')
+        + '<a class="btn" href="#/deal/sec">🤝 Seçim ekranını aç</a>'
+        + `<div class="sec-title">📋 Anlaşma maddeleri</div><div class="deal-grid">${D.terms.map(t => { const v = t.lv.map(l => l[1]);
+          return `<a class="deal-card${t.id === 'vajinal' ? ' hi' : ''}" href="#/deal/${t.id}"><div><span>${t.ic}</span><em class="deal-v">💎 ${Math.min(...v)} - ${Math.max(...v)}</em></div><b>${esc(t.t)}</b><small>${esc(t.sum)}</small></a>`; }).join('')}</div>
+        <div class="deal-pn"><a class="btn ghost sm" href="#/deal/deger">💎 Değer sistemi ›</a><a class="btn ghost sm" href="#/deal/ornek">🤝 Örnek anlaşmalar ›</a></div>`;
+    }
+    view.innerHTML = DEAL_CSS + wsPage('deal', 'Carmen<i>Deal</i>', 'carmendeal.com', '#/booble', `<div class="page-pad narrow">${body}</div>`);
+  }

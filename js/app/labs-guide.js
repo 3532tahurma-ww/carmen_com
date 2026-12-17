@@ -207,6 +207,24 @@
       return `<div class="sec-title">🌐 Site baloncuğu · ${esc(B.SITES[ch.src])} <small>(%${m ? 50 : 10}${m ? ', siteden söz ettin' : ''})</small></div>
         <div class="lab-rule"><ol>${pool.map(l => `<li>${esc(l)}</li>`).join('')}</ol><small class="lab-w">sohbette cevabın ardına eklenir; olaylarda, sevişirken ve soru cevaplarında gelmez${sr.length ? ` · siteye özel kural tuttu: ${esc(sr.map(r => r.name || r.id).join(', '))}` : ''}</small></div>`;
     };
+    // 🛡️ "içine / götüne boşalabilir miyim", "nereye boşalayım": korunmasına ve anal tercihine göre bütün cevaplar (sevişirken de =sexnow'dan önce)
+    const cumLab = (ch, hit) => {
+      if (lab.mode !== 'msg') return '';
+      const ids = hit.map(r => String(r.id)), ask = CUM_ASK_RE.test(evbFold(lab.text));
+      const arka = ids.some(i => /^r_hz_bosal_arka/.test(i)), ice = ids.some(i => /^r_(hz_bosal|q2_bosal)$|^r_hz_bosal_(?!arka)/.test(i));
+      if (!arka && !ice) return '';
+      const ol = (xs, note) => `<div class="lab-rule"><ol>${xs.map(l => `<li>${esc(l)}</li>`).join('')}</ol>${note ? `<small class="lab-w">${esc(note)}</small>` : ''}</div>`;
+      const K = { hamile: '🤰 hamile', hap: '💊 hap alıyor', ice: '💦 korunmuyor, içine izin', sabah: '🌅 sabah hapı', pullout: '↩️ geri çekilme', kondom: '🛡️ kondom', yok: '🚫 korunma yok' };
+      const note = ask ? 'izin sorusu: sevişirken de sevişme kurallarından önce cevaplar' : '';
+      if (arka) {
+        const a = arkaAskPool(ch, null), S = { sever: '❤️ seviyor', sevmez: '💔 sevmiyor', yasak: '🚫 yasak', ilk: '🌱 hiç denemedi (Experience Virgo)', notr: 'nötr' };
+        return `<div class="sec-title">🍑 Arkasına · ${esc(S[a.k])} <small>(${a.pool.length})</small></div>${ol(a.pool, note)}`
+          + (a.k === 'yasak' || a.k === 'sevmez' ? '' : `<div class="sec-title">🍑 Anal pozisyondayken <small>(${ARKA_ASK.icinde.length})</small></div>${ol(ARKA_ASK.icinde, '')}`);
+      }
+      const p = cumAskPool(ch);
+      return `<div class="sec-title">🛡️ İçine · ${esc(K[p.k])} <small>(${p.pool.length})</small></div>${ol(p.pool, note)}`
+        + (p.alt.length ? `<div class="sec-title">🍑 Çekinince önerdiği yer <small>(%50 · ${p.alt === CUM_ASK.arka ? 'anal ❤️ / nötr → arkası' : 'anal 💔 / 🚫 → ağız / göğüs'})</small></div>${ol(p.alt, 'yarı yarıya yukarıdakilerin yerine bu gelir')}` : '');
+    };
     // 👑 baskınlık: 💬 emrine tepkisi (itaat / kafa tutma, karşı emir) · 📜 Femdom olayının cevabı ve olaydan sonra verebileceği emirler
     const domLab = (ch, hit) => {
       const lv = domLv(ch), LV = { sub: 'Submissive', switch: 'Switch', dom: 'Dominant' }[lv];
@@ -267,7 +285,7 @@
       const out = groups.filter(([, rs]) => rs.length).map(([t, rs]) => { const top = Math.max(...rs.map(scOf)), sorted = rs.slice().sort((a, b) => scOf(b) - scOf(a)), lose = fHit.length && !rs.some(r => fHit.includes(r)) && !t.startsWith('🎂') && !t.startsWith('🌍');
         return `<div class="sec-title">${esc(t)} <small>(${rs.length})</small></div>${sorted.map(r => card(r, !lose && scOf(r) === top)).join('')}`; }).join('');
       const fb = lab.mode === 'msg' && !hit.length && !lsc.size ? D.rules.filter(r => !(r.when || []).length && (r.reply || []).length && B.fits(r, ch)) : [];
-      const wl = wearLab(ch, hit) + weightLab(ch) + dickLab(ch) + jobLab(ch, hit) + siteLab(ch, hit) + domLab(ch, hit);
+      const wl = wearLab(ch, hit) + weightLab(ch) + dickLab(ch) + jobLab(ch, hit) + siteLab(ch, hit) + domLab(ch, hit) + cumLab(ch, hit);
       if (!q) return '<div class="about">Bir şey yaz ya da seç.</div>';
       const none = `<div class="about">${lab.mode === 'ev' ? 'Bu olaya cevap veren kural yok: karakter sessiz kalır.' : 'Uyan kural yok.'}</div>`;
       const rulesHtml = out || (fb.length ? `<div class="sec-title">Hiçbir kural tutmadı → yedek cevap</div>${fb.map(r => card(r, true)).join('')}` : none);
