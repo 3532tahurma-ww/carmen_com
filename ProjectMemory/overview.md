@@ -4,16 +4,40 @@
 Turkish UI, adult-themed interactive story / messaging app. User creates characters (photos, traits, body params) and writes chats where they can write both sides, or let the **bot** answer from rules. Around the chat sits a large "fake internet" (ad sites, social media, shop, clinic, games…) that all feed characters into chats. No AI, no server: everything is static files + localStorage. Hosted on GitHub Pages, works offline (PWA).
 
 ## Architecture
-- `index.html`: skeleton (`#view`, bottom `.nav`, `#toasts`), loads all scripts in order (data first, `js/app.js` last). Inline scripts: mobile 85% UI scale, dark theme before paint.
+- `index.html`: skeleton (`#view`, bottom `.nav`, `#toasts`), loads all scripts in order (data first, `js/app/*.js` last). Inline scripts: mobile 85% UI scale, dark theme before paint.
 - Global namespace `window.Stories`: `Store`, `Traits`, `Pools`, `World`, `MODS`, `Themes`, `MONIA`, `Effects`, `Emojis`, `BOT_RULES`, `FIERY`, `SYSTEM`, `Bot`, `Gallery`, `Music`, `ME_*_LINES`, places, clothes…
-- `js/app.js` (~1.7 MB, ~17k lines): ONE IIFE containing every screen and all game logic. Hash router `render()` → `renderXxx()` writes `view.innerHTML`, binds events.
+- `js/app/*.js` (v1342, 2026-12-10; was ONE IIFE in `js/app.js`, ~1.1 MB / 40.9k lines): every screen and all game logic, split into 20 classic scripts loaded in order. No IIFE: top-level `const` / `let` / `function` live in the shared global scope, so code is unchanged across files. Rule: top-level code that runs at load time may only use names from the same or an earlier file (function hoisting no longer crosses files); e.g. `SITE_CHAT` sits at the end of `party-lia.js` because it needs `ptBar` / `ptAct`. Hash router `render()` → `renderXxx()` writes `view.innerHTML`, binds events. Line anchors in older docs (`app.js ~Lxxxx`) refer to the old single file: find code by name with Grep.
+
+### js/app/ map (old app.js lines)
+| File | Old lines | Content |
+|---|---|---|
+| `core.js` | 1–1469 | icons, helpers, 💾 system save, router, bot editor, Carmen 3.0 (search, Rehber, ağ) |
+| `home.js` | 1470–3136 | Ana sayfa, Tinder / Bumble |
+| `carmen-sites.js` | 3137–5409 | seni beğenenler, Carmen.com, ön görüşme, Gothic, Meisove, Booble, Sağlık |
+| `mag-station.js` | 5410–7682 | CarmenMag, site artısı SP, CarmenStation + games |
+| `choise-fans.js` | 7683–9229 | Choise, CarmenFans, metin fotoğraf, Foto Deneyleri, CarmenStay |
+| `sites.js` | 9230–11692 | site ortak parçalar, Shop, Klinik, Jobs, School, Impact, Gasino, Church, Farm, Massage, Secret, Amor, City |
+| `sites2.js` | 11693–14111 | yaşam/haneler, Confessly, Creative, Gram, Adult Game, Truth or Dare, Fiery, Flix, Live, Party |
+| `party-lia.js` | 14112–14707 | Halloween partisi, parti sohbeti, Lia + `SITE_CHAT` (moved here) |
+| `messages.js` | 14708–15500 | Mesajlar, sabitleme, profil, fotoğraf görüntüleyici |
+| `chat.js` | 15501–21649 | sohbet temaları / efektler, `renderChat` (~436 KB single function) |
+| `bot-reply.js` | 21650–23514 | soru/cevap, kişilik, yaşayan karakter, aile, ikili / karı-koca sohbet, hitap, yer tutucular |
+| `bot-notes.js` | 23515–25017 | `BOT_ANS`, boy/kilo baloncukları, durum kartı notları, istek cümleleri |
+| `create.js` | 25018–26086 | karakter oluştur / düzenle, modlar, isim havuzu |
+| `me-monia.js` | 26087–29720 | Ben, Monia paneli, alt-kategoriler, sebep-sonuç, Flix stüdyosu, olay arama, kilit, giyim |
+| `monia-setup.js` | 29721–31846 | acı, parametreler, saat, eşikler, bir kerelik kurulumlar, Carmen Kitabı, Seans Kitabı, kitaplık |
+| `books.js` | 31847–34038 | İnternet Kitabı, Ülke Kitabı, diğer kitaplar |
+| `olay-book.js` | 34039–36114 | `OLAY_BOOK` |
+| `books2.js` | 36115–38039 | Carmen 2.0 / Halloween / 3.0 kitapları, kitaplık düzeni, olay rehberi, CarmenEvents |
+| `labs-guide.js` | 38040–40451 | deneyler, `renderGuide`, `renderMe` |
+| `boot.js` | 40452–end | PWA, Hikâye Modu, Başlat |
 - Persistence: `Stories.Store` (key `amor-stories:v2`) + many small `amor-stories:*` keys (see systems/store.md).
 - Local-only dev server (`tools/bot-server.ps1`) adds `/api/bot-rules` and `/api/system` to write data files back to disk.
 
 ## File map
 | Path | Role |
 |---|---|
-| `js/app.js` | all UI + logic (see systems/*.md for line anchors) |
+| `js/app/*.js` | all UI + logic (map above; old line anchors in systems/*.md point to the former `js/app.js`) |
 | `js/store.js` | localStorage state, accounts, migrations |
 | `js/bot.js` | bot rule matching engine (shared with editor) |
 | `js/music.js` | Web Audio generative music (no audio files) |

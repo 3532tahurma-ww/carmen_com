@@ -22,3 +22,5 @@ home, messages, me, p/<charId> (profile), chat/<threadId>, create[/<id>], monia[
 - New page = add `case` in `render()` + `renderX()` + (optionally) `HELP` entry, nav/booble link, book chapter.
 - Pages must set `view.onclick` themselves (render clears it).
 - 🧘 Global toggle Sade mesajlar `simpleOn` (`amor-stories:simple`, default on; Ben → Ayarlar, visible without edit mode) → chat.md.
+- v1252: 🎌 Anime colour theme: `homeThemePref()` values carmen / fr / anime; `applySkin` sets `data-skin` for fr and anime and injects `ANIME_SKIN_CSS` once as `<style id="skinAnime">` (kept in app.js so stories.css → dark.css generation is not needed); settings `#homeThemePick` button `anime` also switches the menu music to music.js `f:anime` (back to `f:paperbacks` when leaving). Chat `themeLive` auto → `anime` / `anime-gece` (themes.js backgrounds + bubbles, preset `anime`).
+- v1321: 💙 CarmenFans colour theme: `homeThemePref()` value `fans`; `FANS_SKIN_CSS` → `<style id="skinFans">` (same pattern as anime); `themeLive` auto → `carmenfans` / `carmenfans-gece` (preset `carmenfans`). No music change.

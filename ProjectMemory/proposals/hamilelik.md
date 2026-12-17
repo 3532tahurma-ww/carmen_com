@@ -1,6 +1,10 @@
 # 🤰 Hamilelik ve doğum sonrası olayları (öneri, uygulanmadı)
 
 > Durum: fikir. 2026-11-16'da konuşmada önerildi, kullanıcı "md olarak tut" dedi.
+> ✅ v1201: me-lines, 6 doğum sonrası sahnesi, Hamilelik Kitabı ch. 7–12 (ayrıntılı mekanik), Olay Kitabı ch. 82, haber, EN.
+> ✅ v1200: 👗 hamile gardırobu (`pregDress`, clothes.js `tight` / `preg`), 🏥 klinik notları + doğum sahnesi (`dueOf` 38–42), 🫙 lohusa birikimi (onayda Cum +60), 👶 After Birth (`mvab*`, etiket `lohusa` / `anne`) + 💞 Back Together (`mvbt*`, etiket `onay`, Cleared And Bursting). Açık: haber dönemi, Trying To Conceive, ikizler, belirti çipleri, v4 seks / gür olayları.
+> ✅ v1199: 🌡️ hormon dalgası (`hormOf`, öneri puanı + cevap ekleri), 🤰 karın boyutu (`bellyOf`, görünüş balonu), 🍼 isim oylaması (`c.babyName` → `c.kids[].name`). Açık: hamile gardırobu, belirti çipleri, hamilelik günlüğü sekmesi.
+> ✅ v1198: 🩹 lohusa dönemi (`c.postAt`, 6 hafta vajinal/anal kapalı, 🩺 otomatik onay), 👶 `c.kids`, bebek kesintisi (`FANT_INTERRUPTS.bebek`), ⚡ zaman hızı `c.timeX` ×1–×8 (⏩ çipinden). Açık: 🫙 lohusa birikimi, After Birth olayları, profil 👶 sekmesi, isim oylaması.
 > ✅ v977: ⏩ zaman atlama (durum çipi → +1 hafta / sonraki dönem / doğum) ve 👨 bebeğin babası (`babyBy` 'me' / 'hb', `kidsBy`), kitapta 3 yeni bölüm.
 > ✅ v886'da uygulandı: v3 💞 foreplay (14), 🔥 seks (13), 💦 bitişler (v3'teki 3 + 10), `weeks` kapısı (`pregBlock`), `hamile` THEME etiketi, 4 sahne, 🤰 Hamilelik Kitabı, haber. Gerisi (haber olayları, lohusa, bebek kesintisi, After Birth) hâlâ fikir.
 

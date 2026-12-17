@@ -2845,3 +2845,810 @@ Uygulanmayan fikir: ten rengine göre olaylar (Blush Map, Tan Lines, Oil Sheen�
 | Careful Sitting | 🍩🪑 | 🍩 Anal | Otururken yüzünü buruşturup güler; altına yastık koyarsın |
 | Neighbor Note | 📝😳 | İkisi | Ertesi gün kapıda "biraz sessiz" notu (`th.moan` 3 sonrası) |
 | Why Did I Cry | 🤔💗 | İkisi | "Neden ağladım bilmiyorum, çok güzeldi" der; konuşursunuz |
+
+# Tur 40 — 🫠💦 İçinde kalma, cılız sertlik, girerken / soktukça boşalma (2026-11-24; v1170'te uygulandı, `th.inside` / `th.soft` / `th.spurt` sayaçları ve Dayanıklılık kapısı yerine `after` listeleri + `cum` kapısı; kategoriler `c:mvsoftin01x` Soft Inside / `c:mvinsideaf01x` Inside After; v1324: `th.inside` / `th.soft` / `th.spurt` uygulandı → systems/chat.md 🔢)
+
+> Kod önerisi `c:mvstayin01x` (bitiş + devam) / `c:mventrycum01x` (seks sırasında boşalma), `mvsi*` / `mvec*`, etiketler `içinde` / `cılız` / `girerken` / `vuruşla`. Durum: 🔩 `th.inside` (boşaldıktan sonra hâlâ içinde mi; çıkarma olayı veya 3 mesaj sonra 0), 🫠 `th.soft` 0→2 (0 sert, 1 yarı sert/cılız, 2 yumuşak → kendiliğinden kayar), 💥 `th.spurt` (soktukça boşalmada atılan dalga sayısı). Kapılar: girerken boşalma `Dayanıklılık` düşük **veya** `cumMin` yüksek + uzun tutma (`u.saveDays`); soktukça boşalma `cumMin` ≥ 70; yarı sertken ikinci boşalma `Dayanıklılık` yüksek. Hepsi mevcut `çekme` / kondom / hamilelik / anal `perm` kurallarına uyar; kondomluysa "içinde kalma" olayları 🎈 kayma riski (`Condom Slip`) taşır. Her olay 3–4 cümlelik `story` ile gelir, 🍑 vajinal / 🍩 anal ikilisi olarak.
+
+## 🚪 Girerken boşalma (`girerken`, seks olayı; bitişi tetikler)
+
+| Olay | Emoji | Delik | Açıklama |
+|---|---|---|---|
+| First Push Finish | 🚪💥 | 🍑 Vajinal | Daha ucu girerken dayanamazsın; ilk itişte içine boşalırsın, şaşkınlıkla güler |
+| Halfway In | ⬇️😳 | 🍑 Vajinal | Yarıya kadar girmişken gelirsin; "bari sonuna kadar gir" diyip kalçasını iter |
+| Too Tight To Hold | 🔒💦 | 🍑 Vajinal | Öyle dar ki girerken kasılır, sen de anında boşalırsın (`Dayanıklılık` düşük) |
+| Saved Up Too Long | 🫙💥 | 🍑 Vajinal | Günlerdir biriktirmişsin; girdiğin an fışkırır, taşar (`u.saveDays` ≥ 3) |
+| Slick Entry Spill | 💧🚪 | 🍑 Vajinal | Ön sevişmede o kadar ıslanmış ki tek kayışta içine boşalırsın |
+| Anal First Push | 🍩💥 | 🍩 Anal | Arkasına ucunu yerleştirirken kasılır, ilk itişte boşalırsın |
+| Anal Halfway | 🍩😳 | 🍩 Anal | Yarıya kadar girmişken gelirsin; sıcaklığın arkasına dolar |
+| Anal Ring Squeeze | 🍩🔒 | 🍩 Anal | Halkayı geçtiğin an sıkar, dayanamayıp boşalırsın |
+
+## 💥 Soktukça boşalma (`vuruşla`, `th.spurt` +1 / vuruş)
+
+| Olay | Emoji | Delik | Açıklama |
+|---|---|---|---|
+| Spurt Per Stroke | 💥🔁 | 🍑 Vajinal | Her vuruşta bir dalga daha; her itişte içine yeniden boşalırsın |
+| Pump It In | ⛽💦 | 🍑 Vajinal | Boşalırken durmazsın, her girişte biraz daha içine pompalarsın |
+| Counting Spurts | 🔢💦 | 🍑 Vajinal | Her vuruşta sayar: "bir… iki… üç…"; sayı arttıkça şaşırır (`th.spurt`) |
+| Frothy Thrusts | 🫧🍑 | 🍑 Vajinal | Boşalmaya devam ederken vurduğun için köpürür, her çekişte dışarı taşar |
+| Mating Press Pump | 🦵⛽ | 🍑 Vajinal | Bacakları omzunda; her bastırışta bir dalga daha (`kök` bağı) |
+| Ride Through It | 🤠💦 | 🍑 Vajinal | O üstteyken gelirsin; durmaz, her inişte bir dalga daha çeker |
+| Anal Spurt Per Stroke | 🍩🔁 | 🍩 Anal | Arkasına her vuruşta yeniden boşalırsın, sıcaklık her seferinde artar |
+| Anal Pump | 🍩⛽ | 🍩 Anal | Boşalırken arkasına pompalamaya devam edersin; her çekişte sızar |
+| Anal Froth | 🍩🫧 | 🍩 Anal | Vurmaya devam ettikçe arkasından köpüklü taşar |
+
+## 🔩 Boşalınca içinde kalma (bitişler, `th.inside` = 1)
+
+| Olay | Emoji | Delik | Açıklama |
+|---|---|---|---|
+| Don't Pull Out | 🚫⬆️ | 🍑 Vajinal | Boşalınca çıkmana izin vermez, bacaklarıyla kilitler: "kal" |
+| Buried And Still | 🔩🤫 | 🍑 Vajinal | En dipte boşalıp hiç kıpırdamadan kalırsın; zonklamanı sayar |
+| Seal It In | 🔒💦 | 🍑 Vajinal | İçinde kalarak tıkarsın; tek damla kaçmasın diye (`hamile` / Trying bağı) |
+| Fall Asleep Inside | 😴🔩 | 🍑 Vajinal | Kaşıkta içine boşalıp öyle uyuyakalırsınız (`hours` gece) |
+| Warm Cork | 🫙🔩 | 🍑 Vajinal | "Sen benim tıpamsın" der; çıkmadan sarılı kalırsınız (`tıpa` esprisi) |
+| Anal Don't Pull Out | 🍩🚫 | 🍩 Anal | Arkasına boşalınca kalçasını geri bastırır, çıkmana izin vermez |
+| Anal Buried Still | 🍩🔩 | 🍩 Anal | Arkasında en derinde boşalıp kalırsın; sıcaklığın yayıldığını hisseder |
+| Anal Seal | 🍩🔒 | 🍩 Anal | Arkasında kalarak tutarsın; çıkınca taşmasın diye bekletirsin |
+
+## 🫠 Boşaldıktan sonra cılız kalma (`cılız`, `th.inside` = 1, `th.soft` 1)
+
+| Olay | Emoji | Delik | Açıklama |
+|---|---|---|---|
+| Half Hard Inside | 🫠🔩 | 🍑 Vajinal | Boşaldın ama içinde yarı sert kalıyorsun; kıpırdayınca ikiniz de titrersiniz |
+| Lazy Grind | 🐌🌀 | 🍑 Vajinal | Cılızken çıkmadan yavaşça sürtünürsün; aşırı hassas, inler |
+| Squeeze To Keep | 🗜️🫠 | 🍑 Vajinal | Yumuşamasın diye iç kaslarıyla sıkar; seni içinde tutar |
+| Slipping Out Slowly | 🫠⬇️ | 🍑 Vajinal | Yumuşadıkça kendiliğinden kayarsın; peşinden süzülür (`th.soft` 2) |
+| Hard Again Inside | 🔄🔩 | 🍑 Vajinal | Çıkmadan içinde yeniden sertleşirsin; şaşırıp güler, ikinci tur başlar |
+| Anal Half Hard | 🍩🫠 | 🍩 Anal | Arkasında yarı sert kalırsın; her nefesinde hafif sıkar |
+| Anal Slip Out | 🍩⬇️ | 🍩 Anal | Yumuşayınca arkasından kayarsın; ardından taşar (`th.soft` 2) |
+| Anal Hard Again | 🍩🔄 | 🍩 Anal | Arkasındayken yeniden sertleşirsin; "yine mi?" diye fısıldar |
+
+## 💧 Cılızken yeniden boşalma (`cılız` sonrası, `Dayanıklılık` yüksek)
+
+| Olay | Emoji | Delik | Açıklama |
+|---|---|---|---|
+| Soft Second Load | 🫠💦 | 🍑 Vajinal | Yarı sertken birkaç yavaş hareketle bir daha içine boşalırsın; az ama sıcak |
+| Aftershock Pulse | 💓💧 | 🍑 Vajinal | Kıpırdamadan içinde birkaç geç zonklama daha; kalanı bırakırsın |
+| Milked While Soft | 🥛🫠 | 🍑 Vajinal | İç kaslarıyla sağar; cılızken son damlaları da alır |
+| Trickle Inside | 💧🔩 | 🍑 Vajinal | Neredeyse yumuşamışken içine sızarcasına boşalırsın; fark edince güler |
+| Anal Soft Second | 🍩🫠 | 🍩 Anal | Arkasında yarı sertken yeniden boşalırsın |
+| Anal Aftershock | 🍩💓 | 🍩 Anal | Arkasında hiç kıpırdamadan geç gelen zonklamalarla kalanı bırakırsın |
+| Anal Milk Out | 🍩🥛 | 🍩 Anal | Arkasını sıkıp gevşeterek son damlaya kadar sağar |
+
+## 🧻 Sonrası (`th.inside` / `th.soft` / `th.spurt` → 0)
+
+| Olay | Emoji | Delik | Açıklama |
+|---|---|---|---|
+| The Pop | 🍾😳 | İkisi | Sonunda çıkınca minik bir ses; ikiniz de gülmekten kırılırsınız |
+| Hand Under | 🤲💧 | İkisi | Çıkarken altına elini tutar, taşanı yakalar |
+| Overflow Count | 🔢🌊 | İkisi | "Kaç kere geldin içime?" der; `th.spurt` kadar taşar (soktukça boşalma sonrası) |
+| Sorry So Fast | 😅💗 | İkisi | Girerken boşaldığın için mahcupsun; o seni öper: "ikinci tur benim" |
+| Still Connected | 🫂🔩 | İkisi | Çıkmadan sarılı konuşursunuz; yumuşayınca bile ayrılmak istemez |
+| Bathroom Walk | 🚶💧 | İkisi | Kalkınca yürürken sızar, banyoya kadar uyluklarından iner |
+
+# Tur 41 — 🫙🍑🍩 Vajina ve bağırsak dölle dolar (2026-11-25; v1171'de uygulandı: `mvlv*` / `mvlo*` / `mvlx*`, Filled Pussy / Filled Ass / Filled After; sayaçlar ve `loadBlock` yerine `after` + `cum`; anal "Hold It In" → Clench It In; Plug It Full ve Walk Around Full sonrası kategorisinde; v1324: `th.vLoad` / `th.aLoad` + kapı `cntBlock` uygulandı → systems/chat.md 🔢)
+
+> Kod önerisi `c:mvloadv01x` (vajinal dolu, pozisyon) / `c:mvloada01x` (anal dolu, pozisyon) / `c:mvloadaf01x` (sonrası), `mvlv*` (vajina) / `mvla*` (bağırsak; ⚠️ `mvla*` Laundry'de kullanılıyor → `mvlb*` / `mvlo*` seç), etiket `dolu`. Durum: 🍑 `th.vLoad` 0→3 (her vajinal içine bitiş +1), 🍩 `th.aLoad` 0→3 (her anal içine bitiş +1); 3 = "ağzına kadar dolu" → taşma / karın şişliği olayları açılır. Kapı önerisi `loadMin: { v: 2 }` / `{ a: 2 }` (yeni `loadBlock`), büyük yükler için mevcut `cum` (cumMin) kapısı. Sayaçlar `th.sealed` (tıpa) varken düşmez, tıpa çıkınca "Unplug" olayları. Kurallar: vajinal olaylar `çekme` / kondom / hamilelik kurallarına uyar (kondomluysa bu olaylar kapalı), anal olaylar anal `perm`'e bağlı. Abartı fantezi tonu (karın hafif şişer, gurultu, taşma); acı / tıbbi zarar yok. Var olanlarla çakışmasın: Belly Bulge, Still Full, Ass Flood, Anal Flood Pull-Out, Creamy Belly, Creampie Belly Rub zaten var. Her olay 3–4 cümlelik `story` ile.
+
+## 🍑 Vajina dolarken (bitişler, `th.vLoad` +1)
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| First Load | 🫙1️⃣ | İlk yük en dibe; "bir" diye sayar, saymaya devam edeceğini söyler |
+| Top It Up | ➕💦 | Zaten dolu içine bir kez daha; "üstüne mi?" diye güler (`th.vLoad` ≥ 1) |
+| Cervix Flood | 🎯🌊 | En derinde, rahim ağzına dayanmışken; sıcaklık içine yayılır (`kök` bağı) |
+| Hips Up Load | 🛏️⬆️ | Kalçası yastıkta yukarıda; döl aşağı değil içeri akar |
+| Brim Full | 🫗🍑 | Ağzına kadar doldu; bir damla daha alamaz, kenardan taşmaya başlar (`th.vLoad` 3) |
+| Third Time Inside | 3️⃣💦 | Gece boyu üçüncü kez içine; artık her hareket ıslak ses çıkarır (`th.vLoad` 2) |
+| Fill And Hold | 🤲🔒 | Doldurup kalçasını kaldırırsın, bacaklarını kapatıp tutar |
+| Deep Pump Load | ⛽🍑 | Boşalırken pompalarsın; her itişte içi biraz daha dolar (`cum` ≥ 70) |
+
+## 🍑 Dolu vajina (pozisyon / devam, `th.vLoad` ≥ 2)
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Sloppy Seconds Ride | 🤠💧 | Dolu haliyle üstüne çıkar; her inişte aranızdan taşar |
+| Squish Squish | 🫧🔊 | Dolu içine her girişte ıslak sesler; utançla güler, durmanı istemez |
+| Creamy Missionary | 🍦🛏️ | Dolu içine yeniden girersin; sıcaklık etrafında köpürür |
+| Push It Back In | 👆🍑 | Taşanı parmağınla ya da aletinle geri itersin; "hepsi içimde kalacak" |
+| Full Belly Spoon | 🥄🤰 | Kaşıkta karnını avuçlarsın; karnı hafif şişmiş, sıcacık (`th.vLoad` 3) |
+| Belly Press | 🤲🌊 | Karnına hafifçe bastırırsın; içinden bir dalga sızar, inler |
+| Walk Around Full | 🚶🍑 | Dolu haliyle külotunu giyip evde dolaşır; her adımda hisseder (`wear` külot) |
+
+## 🍩 Bağırsak dolarken (anal bitişler, `th.aLoad` +1)
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| First Anal Load | 🍩1️⃣ | İlk yük arkasına, en derine; sıcaklığın içeri yürüdüğünü hisseder |
+| Anal Top Up | 🍩➕ | Zaten dolu arkasına bir kez daha; "hâlâ yer var mı?" (`th.aLoad` ≥ 1) |
+| Deep Gut Load | 🍩🌀 | Sonuna kadar gömülüyken boşalırsın; döl bağırsağına doğru ilerler (`kök` bağı) |
+| Prone Anal Load | 🛏️🍩 | Yüzüstü düz yatarken arkasına; kalçası kapalı, hiçbiri kaçmaz |
+| Gut Brim | 🍩🫗 | Bağırsağı ağzına kadar doldu; karnında sıcak bir ağırlık (`th.aLoad` 3) |
+| Anal Pump Load | 🍩⛽ | Boşalırken arkasına pompalarsın, her itişte daha derine (`cum` ≥ 70) |
+| Three Loads Deep | 🍩3️⃣ | Üçüncü yük arkasına; artık karnı guruldar (`th.aLoad` 2) |
+| Hold It In | 🍩🔒 | Doldurup çıkarken "sık" dersin; kalçasını sıkıp tek damla bırakmaz |
+
+## 🍩 Dolu bağırsak (pozisyon / devam, `th.aLoad` ≥ 2)
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Sloppy Anal | 🍩💧 | Dolu arkasına yeniden girersin; kayganlık her şeyi kolaylaştırır |
+| Gut Gurgle | 🍩🔊 | Karnı guruldar; ikiniz de duyup gülersiniz (`th.aLoad` 3) |
+| Anal Belly Bulge | 🍩🤰 | Sırtüstü yatarken karnı hafif şişmiş; avucunu üstüne koyar |
+| Squeeze And Ride | 🍩🤠 | Dolu arkasıyla üstüne oturur, sıkarak iner kalkar |
+| Plug It Full | 💎🍩 | Dolu arkasına tıpa takarsın; hepsi içinde kalır (`th.sealed`, `TOYS`) |
+| Anal Belly Rub | 🤲🍩 | Dolu arkasındayken karnını ovarsın; sıcaklığı dışarıdan hissedersin |
+| Keep It All Day | 📅🍩 | Tıpayla dolu dışarı çıkar; gün boyu mesaj atar "hâlâ içimde" (`riskStep`) |
+
+## 🔀 İkisi birden (`th.vLoad` ≥ 1 ve `th.aLoad` ≥ 1)
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Both Holes Full | 🍑🍩 | Önü de arkası da dolu; "nereme koyacaksın artık?" diye güler |
+| Switch And Fill | 🔄💦 | Bir önüne bir arkasına; ikisine de ayrı ayrı bitirirsin |
+| Double Leak | 💧💧 | Kalkınca iki yerden birden sızar; nereyi tutacağını bilemez |
+| Full Body Warm | 🔥🫙 | İçi sıcacık, karnı dolgun; sarılıp hiç kıpırdamaz |
+
+## 💦 Boşaltma / taşma
+
+| Olay | Emoji | Delik | Açıklama |
+|---|---|---|---|
+| Slow Pour | 🫗🍑 | 🍑 | Çıkınca ağır ağır dökülür; uyluklarından süzülür, sayısız damla |
+| Squat And Push | 🧎💦 | 🍑 | Senin önünde çömelip iter; içinden akan yere birikir (`th.vLoad` → 0) |
+| Mirror Drain | 🪞🍑 | 🍑 | Aynanın önünde bacaklarını açıp izletir, yavaşça boşalır |
+| Fingers Scoop | 👆🍑 | 🍑 | Parmaklarıyla çıkarıp sana gösterir, sonra tadına bakar |
+| Anal Pour | 🍩🫗 | 🍩 | Çıkınca arkasından taşar, kalçasının arasından aşağı (`th.aLoad` → 0) |
+| Anal Squat Push | 🍩🧎 | 🍩 | Çömelip arkasından iter; ses çıkınca kıpkırmızı olur |
+| Unplug Gush | 💎🌊 | 🍩 | Tıpayı çekersin; tutulan hepsi tek seferde boşalır (`th.sealed` → 0) |
+| Shower Drain | 🚿💧 | İkisi | Duşta bacaklarını açar, akanı su götürür (`duş`) |
+
+## 🧻 Sonrası (sayaçlar → 0)
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Heavy Belly Nap | 😴🤰 | Karnı dolu, ağır; yanında uyuyakalır |
+| Towel Underneath | 🧻🛏️ | Altına havlu serer; "bu gece çarşafa veda" |
+| Still Leaking Morning | 🌅💧 | Sabah kalkınca hâlâ sızıyor; gülerek bildirir |
+| Count The Loads | 🔢🫙 | "Önüme kaç, arkama kaç?" diye sayar; `th.vLoad` / `th.aLoad` yazılır |
+| Panty Soaked | 🩲💧 | Giydiği külot birkaç dakikada sırılsıklam olur (`wear` külot) |
+| Warm Inside All Day | ☀️🫙 | Gün boyu içinde sıcaklığı hisseder, sana mesaj atar |
+
+# Tur 42 — 🕰️📍 Mekân × saat: yeni yerler, saat pencereleri, geri sayımlı seks + bitişler (2026-11-27, fikir)
+
+> Kod önerisi `c:mvplacetime01x` (seks) / `c:mvplacetimefin01x` (bitiş), `mvpt*`. Kapılar: mekân etiketi (yeni: `asansör` / `otopark` / `sauna` / `kamp` / `tekne` / `sera` / `kulis` / `market` / `stüdyo` / `rasathane`) + saat penceresi `hours: [başla, bitir]` (c3 `worldNow` saatine bakar, gece yarısını aşabilir: `[23, 3]`) + isteğe bağlı hava `c3Wx`. ⏱️ Yeni mekanik **geri sayım** `th.tick` (olaya özel `tick: 3`): her mesajda 1 düşer, 0'da olayın `outcomes`'u çalışır (yetiştin / yakalandın / kapı açıldı). Saat geçerse (`hours` dışına çıkılırsa) olay "geç kaldınız" bitişine döner. 🌅 Işık durumu `th.light` (şafak / gün / gün batımı / karanlık) bitiş metinlerine renk verir. Her olay 🍑 vajinal / 🍩 anal seçenekli, 3–4 cümlelik `story` ile. Çakışmasın: plaj, otel, ofis, sinema, bar, çatı, lunapark, sokak, merdiven, balkon, Travel / Fitting Room / Art Studio (seks-olaylari-2), garaj / bodrum / konser / müze (Tur 21) zaten var.
+
+## 🛗 Asansör (`asansör`, `tick` = kat sayısı)
+
+| Olay | Emoji | Saat | Açıklama |
+|---|---|---|---|
+| Floor By Floor | 🛗🔢 | her saat | 12 kat; her katta bir itiş, kapı açılmadan bitirmelisin (`tick: 12`) |
+| Stop Button | 🛑🛗 | 22–06 | Gece "dur" düğmesine basar; alarm çalana kadar duvara yaslanır (`tick: 4`) |
+| Mirror Wall | 🪞🛗 | her saat | Asansör aynasına ellerini dayar, arkadan; kendi yüzünü izler |
+| Rush Hour Squeeze | 👥🛗 | 08–09 | Kalabalık asansörde önüne sıkışır; kalçasını sessizce bastırır (`riskStep`) |
+
+## 🅿️ Otopark (`otopark`)
+
+| Olay | Emoji | Saat | Açıklama |
+|---|---|---|---|
+| Back Seat Fog | 🚗🌫️ | 21–03 | Arka koltukta üstüne çıkar; camlar buğulanınca parmağıyla kalp çizer |
+| Hood Warm | 🚘🔥 | 23–04 | Yeni durmuş arabanın ılık kaputuna yüzüstü yatar; motor tıkırdar |
+| Level -3 | ⬇️🅿️ | 00–05 | En alt kat, tek lamba yanıp söner; her söndüğünde daha sert |
+| Ticket Expires | 🎫⏱️ | 18–22 | Otopark fişi 10 dakika sonra doluyor; bariyere yetişmek için acele (`tick: 5`) |
+
+## 🧖 Sauna / hamam (`sauna`, 🥵 `th.wet` +1)
+
+| Olay | Emoji | Saat | Açıklama |
+|---|---|---|---|
+| Top Bench | 🪵🔥 | 19–23 | En üst sıra, en sıcak hava; kaygan teniyle kucağında kayar |
+| Göbek Taşı | 🫧🪨 | 10–16 | Hamamın sıcak mermerinde sırtüstü; köpük her yeri kaplar |
+| Steam Blind | 🌫️👀 | her saat | Buhar o kadar yoğun ki kapı açılsa görünmezsiniz; yine de ses çıkarmamalı |
+| Cold Plunge Switch | 🧊🔥 | 20–24 | Soğuk havuzdan çıkıp sıcak odaya; titrerken içine girersin |
+
+## 🏕️ Kamp / çadır (`kamp`, hava `c3Wx`)
+
+| Olay | Emoji | Saat | Açıklama |
+|---|---|---|---|
+| Sleeping Bag Spoon | 🛌🏕️ | 00–05 | Tek uyku tulumunda kaşık; fermuar sıkıştırır, hareket alanı yok |
+| Rain On Canvas | 🌧️⛺ | her saat (yağmur) | Çadıra vuran yağmur iniltileri bastırır; ritmi yağmura uydurursun |
+| Campfire Glow | 🔥🌙 | 21–01 | Ateşin karşısında battaniye altında, kızıl ışık tenine vurur |
+| Dawn Flap | 🌅⛺ | 05–07 | Çadır kapısını açar, güneş doğarken dışarı bakarak arkadan |
+
+## ⛵ Tekne (`tekne`)
+
+| Olay | Emoji | Saat | Açıklama |
+|---|---|---|---|
+| Deck Sunset | 🌇⛵ | 18–20 | Güvertede gün batımına karşı; tekne sallandıkça ritim kendiliğinden |
+| Cabin Rock | 🛏️🌊 | 22–04 | Dar kamarada; her dalga sizi birbirinize bastırır |
+| Bow Ride | ⛵🤠 | 12–16 | Pruvada üstüne oturur, rüzgâr saçlarını savurur (`hair` uzun) |
+| Anchor Drop | ⚓💦 | her saat | Demir atılınca motor susar; tek ses ikiniz ve su |
+
+## 🌱 Sera / 🔭 Rasathane / 🎭 Kulis / 🛒 Market / 📻 Stüdyo
+
+| Olay | Emoji | Mekân · Saat | Açıklama |
+|---|---|---|---|
+| Greenhouse Humid | 🌿💧 | `sera` · 11–15 | Nemli sıcakta, çiçek masasına yaslanmış; terle toprak kokusu |
+| Under The Dome | 🔭✨ | `rasathane` · 22–02 | Kubbe açık, teleskop yanında; yıldızlara bakarken üstünde |
+| Meteor Count | ☄️🔢 | `rasathane` · 01–04 | Her kayan yıldızda yön değiştirirsiniz; dilek tutması yasak |
+| Intermission | 🎭⏱️ | `kulis` · 20–22 | Perde arası 15 dakika; kostüm yarım açık, zil çalmadan (`tick: 6`) |
+| Costume Rack | 👗🎭 | `kulis` · 23–01 | Oyun bitti, boş kulis; askılıktaki kostümlerin arasında |
+| Closing Time | 🛒🔒 | `market` · 21:45–22 | Kapanışta deponun içinde kilitli kalırsınız; ışıklar tek tek söner |
+| Night Shift Aisle | 🌙🛒 | `market` · 02–05 | Boş 24 saat marketinde, kameranın kör noktasında (`riskStep`) |
+| On Air | 📻🔴 | `stüdyo` · 23–01 | Gece radyo yayınında; mikrofon açık, sesini tutmalı (`th.moan` ≥ 2 → duyuldu) |
+
+## 🕰️ Saatin kendisi olay olur (mekânsız ya da her mekân)
+
+| Olay | Emoji | Saat | Açıklama |
+|---|---|---|---|
+| Midnight Stroke | 🕛🔔 | 23:55–00:05 | Gece yarısı vuruşlarını sayar; 12. vuruşta birlikte gelmeniz gerekir |
+| Lunch Break | 🥪⏱️ | 12–13 | Öğle arası bitmeden; o hâlâ iş kıyafetiyle (`tick: 5`, `ofis` varsa +) |
+| Golden Hour | 🌇✨ | 17–19 | Pencereden giren turuncu ışıkta; tenindeki her ayrıntıyı görürsün |
+| Witching Hour | 🌑🕯️ | 03–04 | Uykusuz, mum ışığında, fısıltıyla; neden uyanık olduğunuzu bilmezsiniz |
+| Alarm Snooze | ⏰😴 | 06–08 | Alarm her 5 dakikada çalar; her ertelemede bir tur (`tick: 3`) |
+| Last Train | 🚇⌛ | 00–01 | Son metroya 20 dakika var; istasyon tuvaletinde ya da peronun ucunda |
+
+## 💦 Bitişler — mekâna göre
+
+| Olay | Emoji | Mekân · Saat | Açıklama |
+|---|---|---|---|
+| Ding! | 🛗🔔 | `asansör` | Kapı açılırken boşalırsın; o eteğini çekip dışarı ilk o çıkar |
+| Foggy Window Finish | 🚗💦 | `otopark` · gece | Buğulu cama yaslıyken; dışarıdan sadece el izi görünür |
+| Hood Drip | 🚘💧 | `otopark` | Kaputun üstünde kalçasına; metal ılık, damlalar aşağı akar |
+| Sweat Mix | 🧖💦 | `sauna` | Terle karışır, nereden aktığı anlaşılmaz; kepçeyle su döker |
+| Marble Pour | 🪨🫧 | `sauna` (hamam) | Mermere yatarken karnına; kurnadan tasla yıkar |
+| Inside The Bag | 🛌💦 | `kamp` · gece | Uyku tulumunda içine; fermuar kapalı, kaçacak yer yok |
+| Sunrise Inside | 🌅🍑 | `kamp` / `tekne` · 05–07 | Güneşin ilk ışığı yüzüne vurduğu an içine |
+| Overboard | ⛵🌊 | `tekne` | Son anda çekip denize doğru; dalgalar alıp götürür |
+| Star Shower | ☄️💦 | `rasathane` · gece | Kayan yıldızla aynı anda; "dilek tuttun mu?" diye güler |
+| Curtain Call | 🎭👏 | `kulis` | Alkış sesi gelirken kostümünün içine; sahneye öyle çıkar |
+| Lights Out | 🛒🌑 | `market` · kapanış | Son lamba söndüğünde, karanlıkta içine |
+| Dead Air | 📻🤫 | `stüdyo` | Mikrofonu kapatmaya yetişip yetişemediğini bilmez (`outcomes`) |
+
+## 💦 Bitişler — saate göre
+
+| Olay | Emoji | Saat | Açıklama |
+|---|---|---|---|
+| Twelfth Chime | 🕛💦 | 00:00 | Son vuruşta birlikte; yeni güne içinde başlar |
+| Back To Work | 🥪💦 | 12:55–13:00 | Öğle arası biterken içine; gün boyu masada hisseder (`ofis`) |
+| Golden Glaze | 🌇💦 | 17–19 | Turuncu ışıkta parlayan sırtına; fotoğraf ister |
+| Before The Alarm | ⏰🍑 | 06–07 | Alarm çalmadan saniyeler önce; ikiniz de güler, kimse kalkmaz |
+| Missed The Train | 🚇😅 | 00:30–01 | Yetişemediniz; taksi beklerken ikinci tur (`outcomes` → yeni olay) |
+| Too Late | ⌛💦 | `tick` 0 | Geri sayım bittiğinde ne olursa; kapı açılır / ışık yanar / zil çalar (`outcomes`: yetiştin · yakalandın · gülerek kaçtınız) |
+
+# Tur 43 — 🍑🍩👄🍈 Pozisyon + penetrasyon çeşitliliği (2026-11-27; v1212'de uygulandı: `mvsk/mvpm/mvov/mvfz*` + bitişler `mvpq*`, 4 kategori; Reverse Cowgirl Anal → Reverse Ride Anal; v1324: `th.stroke` uygulandı, tekniğe özel 5 bitiş tekniğe bağlı; bitiş metninin tekniğe göre rengi açık)
+
+> Dış etken yok; sadece beden, açı, ritim ve delik. Kod önerisi `c:mvpen01x` (seks) / `c:mvpenfin01x` (bitiş), `mvpn*`. Etiketler mevcut POS_TAGS'e uyar: `vajinal` / `anal` / `oral` / `göğüs` + yeni `vuruş` (teknik), `fantezi` (gerçek dışı). 🎚️ Yeni durum önerisi `th.stroke` (`yüzeysel` / `derin` / `dairesel` / `dur-kalk` / `tam boy`): teknik olayları önceki pozisyonun üstüne ek olarak gelir, bitiş metni buna göre renk alır. Mevcutlarla çakışmasın: Butterfly, Deepthroat, Reverse Titfuck, Tip Tease, Nine Shallow One Deep, Spider Web, Mating Press, Pile Driver, Amazon, Lotus Anal, Sideboob Job, Thigh Gap zaten var. Her olay 3–4 cümlelik `story` ile.
+
+## 🎚️ Vuruş teknikleri (her deliğe uyar, `vuruş`, `th.stroke`)
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Full Length Strokes | 📏🐢 | Her seferinde tamamen çıkıp sonuna kadar girersin; her girişi ayrı ayrı hisseder |
+| Pulse Only | 💓🔩 | Sonuna kadar gömülü, hiç çıkmadan sadece zonklarsın; o da içten sıkarak cevap verir |
+| Corkscrew Hips | 🌀🍑 | Girerken kalçanı döndürürsün; her vuruş başka bir duvara değer |
+| Stop And Count | ⏸️🔢 | Üç vuruş, dur, beş say; o sayarken yalvarmaya başlar |
+| Rising Tempo | 📈🥁 | Çok yavaş başlar, her on vuruşta hızlanır; sonunda tutunacak yer arar |
+| Angle Hunt | 🎯🛏️ | Kalçasının altına yastık; açıyı değiştire değiştire "orası" dediği yeri bulursun |
+| Edge And Hold | 🔝🫸 | Sadece giriş ağzında oyalanırsın; içeri çekmeye çalışır, izin vermezsin |
+| Her Pace | 🧭👑 | Sen hiç kıpırdamazsın; o kendi açısını ve hızını kendisi bulur |
+| Grind Not Thrust | 🫠🔄 | Vuruş yok; tamamen içindeyken kasıklarınız sürtünür, klitorisi sana değer |
+
+## 🍑 Vajinal — yeni pozisyonlar
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Coital Align | 🧩🍑 | Misyoner ama yukarı kaymış; her hareket içini ve dışını aynı anda sürter |
+| Folded Lean | 📐🍑 | Sırtüstü, dizleri göğsünde ama yana devrik; yan açıdan derine |
+| Reverse Lean Back | 🔃🛋️ | Ters kovboy ama göğsüne yaslanmış; boynunu öperken ellerin önünde |
+| Kneeling Upright | 🧎🍑 | İkiniz de dizüstü, sırtı göğsünde; ellerin göğüslerinde, ağırlık yok |
+| Waterfall | 🛏️🌊 | Başı ve omuzları yataktan sarkar, kalçası sende; kan başına hücum eder |
+| Crab Ride | 🦀⬆️ | Üstünde ama elleri geride, kalçası havada; sadece kalçasıyla iner kalkar |
+| Scissor Lock | ✂️🍑 | Yan yana bacaklar çapraz geçmiş; derin değil ama sıkı ve yakın |
+| One Leg Standing | 🧍‍♀️🦵 | Ayakta yüz yüze, bir bacağı kolunda; parmak ucunda dengede |
+| Ankle Hold V | ✌️🦶 | Ayak bileklerinden tutup bacaklarını V açarsın; her şey görünür |
+| Lazy Doggy | 🐕😴 | Yüzüstü, sadece kalçası hafif yukarıda; yastığa gömülü inler |
+| Spoon Lift | 🥄⬆️ | Kaşıkta üst bacağını kaldırıp tutarsın; açı derinleşir |
+| Cowgirl Lean Forward | 🤠⬇️ | Göğsüne kapanır, sadece kalçası oynar; göğüsleri tenine sürtünür |
+
+## 🍩 Anal — yeni pozisyonlar ve geçişler
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Reverse Cowgirl Anal | 🔃🍩 | Sırtı sana dönük, kendi yavaşlığında iner; elleri dizlerinde |
+| Spoon Anal | 🥄🍩 | Yan yatarken arkadan, çok yavaş; en kolay ilk deneme |
+| Kneeling Upright Anal | 🧎🍩 | Dizüstü, sırtı göğsünde; elin önünde, iki uyarı birden |
+| Frog Anal | 🐸🍩 | Yüzüstü bacakları kurbağa gibi açık; düz ve derin |
+| Table Edge Anal | 🪑🍩 | Masaya yüzüstü, ayakları yere değmez; ağırlığı masada |
+| Anal Pulse Only | 💓🍩 | Gömülü kalırsın; sadece zonklama, o halka halka sıkar |
+| Switch Holes | 🔄🍑🍩 | Önden birkaç vuruş, arkadan birkaç; her geçişte "hangisi?" diye sorar |
+| Ass To Pussy Ask | 🚿🔄 | Arkadan sonra öne geçmek ister; önce temizlik, sonra devam (hijyen notu) |
+| Gape Peek | 👀🍩 | Çıkıp bir an bakarsın, açık kalmış; sonra yeniden girersin (`c.stretch`) |
+
+## 👄 Oral — varyasyonlar
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Throat Hold | 🫦⏱️ | Sonuna kadar alır, burnu kasığında birkaç saniye tutar; eli dizinde, işaret onda |
+| Cheek Poke | 😗👉 | Yanağının içine iter; yanağı şişer, gözleriyle güler |
+| Hum Job | 🎵👄 | Ağzındayken mırıldanır; titreşim baştan sona yayılır |
+| Warm Tea Mouth | ☕👄 | Bir yudum sıcak çay sonra ağzına; ardından buz (sıcak / soğuk) |
+| Lying Lazy Oral | 🛌👄 | Yüzüstü yatarken, başını hafif kaldırarak; hiç acele yok |
+| Mouth Cockwarming | 😴👄 | Sadece ağzında tutar, kıpırdamadan; dizi izler gibi (`th.stroke` yok) |
+| Tongue Flat Slaps | 👅👋 | Dilini dışarı çıkarır, alete dilinde vurdurur |
+| Head Hanging Face | 🙃🫦 | Başı yataktan sarkar, boğazı düz; sen ayakta ritmi tutarsın (rızalı, işaret) |
+| Sit On Face Facing Down | 🪑👅 | Yüzüne ters oturur, öne eğilip seni de ağzına alır (69 türevi) |
+| Clit Suck Pulse | 🍑👄 | Klitorisini dudaklarınla emip bırakırsın; kalçası her emişte kalkar |
+| Tongue Inside | 👅🍑 | Dilini içine sokarsın, sertleştirip ritimle |
+| Anal Tongue Dive | 👅🍩 | Kalçasını açıp dilini arkasına; yastığı ısırır |
+
+## 🍈 Göğüs — varyasyonlar
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Underboob Entry | 🍈⬆️ | Göğsünün altından, sutyen çizgisinden içeri; göğüsleri üstüne kapanır |
+| Topless Lean Titfuck | 🍈⬇️ | O üstünde öne eğilir, göğüsleri sarkıp seni sarar; sen sadece yatarsın |
+| Suck And Squeeze | 🍈👄 | Göğüslerinin arasından çıkan ucu her vuruşta ağzına alır |
+| Single Breast Wrap | 🍈🌀 | Tek göğsünü etrafına sarar; küçük göğüse de uyar (`_small`) |
+| Nipple Tip Rub | 🍒🔩 | Uçla meme ucunu daire daire ovar; ıslaklık birinden ötekine geçer |
+| Oiled Slip Titfuck | 🫒🍈 | Bol yağ; tutmaya çalıştıkça kayar, gülerek bastırır |
+| Side Lying Titfuck | ↔️🍈 | Yan yatar, alt göğsü yastık, üstteki kapak; dinlenirken |
+| Tit Slap Rhythm | 👋🍈 | Göğüsleriyle alete vurur, sonra arasına alır (`şaplak` bağı) |
+
+## 🔀 Çift / karışık penetrasyon (oyuncakla, `TOYS` sahipliği)
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Toy Front You Back | 📳🍩 | Önünde vibratör, arkasında sen; ince duvardan titreşimi sen de hissedersin |
+| You Front Plug Back | 🍑💎 | Arkasında tıpa, önünde sen; içi dar, her vuruşta tıpa oynar |
+| Dildo Mouth You Inside | 🍆👄 | Ağzında dildo, içinde sen; "iki kişi" fantezisini yaşar |
+| Finger Plus | ☝️🍑 | Sen içindeyken parmağını da yanına eklersin; daha dolu |
+| Double Toy Then You | 📳📳 | Önce iki oyuncakla doldurur, birini çıkarıp yerine seni alır |
+
+## ✨ Yeni penetrasyonlar (fantezi, `fantezi`)
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Knee Pit Squeeze | 🦵🔒 | Dizini büker, diz arkası arasında; sıkı ve sıcak (dizjob) |
+| Hair Bun Fuck | 💇‍♀️🍩 | Topuz yapılmış saçının içine; saç tokası gerilir (`hair` uzun) |
+| Stocking Hole | 🧦🕳️ | Çorabın uyluk kısmında küçük bir delik açar; deliğin içinden uyluğuna |
+| Cheek To Cheek Glide | 😊🍆 | Yüzünde, iki yanağı arasında gezdirir, burnuyla oynar |
+| Navel Tease | 🫃✨ | Göbek deliğine ucunu dayayıp daire çizer; gıdıklanır, kahkaha atar |
+| Elbow Crease | 💪🔒 | Kolunu büker, dirsek içinde; komik ama sıkı |
+| Jelly Body Enter | 🫠🍮 | Jöle kız: istediği yerinden içine alır, tenin şeffaf, sen görünürsün (Meisove) |
+| Tentacle Toy | 🐙📳 | Fantezi oyuncak; kendi kendine kıvrılarak önüne ve arkasına aynı anda |
+| Size Shift | 🪄📏 | Büyüyle her vuruşta biraz büyürsün; "dur" diyene kadar (✨ Genshin bağı) |
+| X-Ray Bulge | 🩻🤰 | Anime fantezi: her girişte karnında şekil belirir, eliyle izler |
+| Knot Toy | 🐺🔒 | Kurt kız fantezisi: düğümlü oyuncak / sen; içinde kilitli kalırsınız (`fxkurt`) |
+
+## 💦 Bitişler — tekniğe göre (`th.stroke`)
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Pulse Finish | 💓💦 | Hiç kıpırdamadan, sadece zonklamayla boşalırsın; her atımı sayar |
+| Full Pull Last Stroke | 📏💦 | Son tam boy girişte içine; ucundan dibine kadar hisseder |
+| Stop Count Spill | ⏸️💦 | "Beş" dediğin anda tutamazsın; sayı yarıda kalır |
+| Grind Together | 🫠💞 | Vuruşsuz sürtünürken ikiniz birlikte gelirsiniz |
+| Edge Spill | 🔝💧 | Sadece ucun içindeyken; ağızda kalır, dışarı taşar |
+
+## 💦 Bitişler — deliğe ve varyasyona göre
+
+| Olay | Emoji | Delik | Açıklama |
+|---|---|---|---|
+| Waterfall Finish | 🛏️💦 | 🍑 | Başı yataktan sarkarken içine; kan başına hücum etmiş, sersem güler |
+| Scissor Squeeze Finish | ✂️💦 | 🍑 | Bacaklarıyla kilitlenmişken; kaçış yok, içinde |
+| Spoon Anal Finish | 🥄🍩 | 🍩 | Yan yatarken yavaşça arkasına; hiç ayrılmadan uyuklarsınız |
+| Switch Decision | 🔄❓ | 🍑/🍩 | Son anda hangisine diye sorarsın; o seçer (`outcomes`) |
+| Throat Hold Finish | 🫦💦 | 👄 | Sonuna kadar alırken doğrudan boğazına; tadını bile almaz |
+| Cheek Fill | 😗💦 | 👄 | Yanağına doğru; yanağı şişer, sonra yutar ya da gösterir |
+| Hum Finish | 🎵💦 | 👄 | Mırıldanırken; şarkı yarıda kesilir, gülerek yutar |
+| Tongue Catch | 👅💦 | 👄 | Dilini dışarı çıkarıp bekler; hepsi dilinin üstünde |
+| Underboob Pool | 🍈💧 | 🍈 | Göğsünün altına; kaldırınca altında küçük bir göl |
+| Suck Last Drop | 🍈👄 | 🍈 | Göğüslerin arasında başlayıp ağzında bitersin |
+| Neck Necklace | 📿💦 | 🍈 | Göğüslerinden çıkıp boynuna inci kolye gibi |
+| Toy And You Finish | 📳💦 | 🍑🍩 | Oyuncak hâlâ çalışırken birlikte; o titrerken içine |
+| Knee Pit Spill | 🦵💦 | ✨ | Dizinin arkasından baldırına süzülür |
+| Bun Finish | 💇‍♀️💦 | ✨ | Topuzunun içine; saçını açınca dağılır |
+| Jelly Glow | 🫠✨ | ✨ | Jöle tenin içinde görünür kalır, ışıkta parlar (Meisove) |
+| Locked Knot | 🐺💦 | ✨ | Düğüm yüzünden ayrılamazsınız; içinde bekleyip sarılırsınız |
+
+# Tur 44 — 🫦🔒 İçerideyken kendini sıkıp daraltma (2026-11-27; v1212'de uygulandı: `mvkg*` Clench Inside, bitişler `mvcf*`, `mvkx*` Clench After; v1324: `th.clench` / `c.kegel` uygulandı; düello `outcomes` açık)
+
+> O içindeyken kaslarını bilerek sıkar, gevşetir, dalga dalga sağar. Kod önerisi `c:mvclench01x` (seks) / `c:mvclenchfin01x` (bitiş), `mvcn*`, etiket `daralt` (+ `vajinal` / `anal`). Durum önerisi: 🔒 `th.clench` 0→3 (her sıkma olayı +1; 3 = "kıpırdayamayacak kadar dar" → bitiş önerisi öne çıkar, `Dayanıklılık` düşükse otomatik bitiş). Kalıcı öneri: 💪 `c.kegel` beceri 0→5 (her `daralt` olayı +0.2), yüksek beceri "Wave" / "Pinpoint" gibi ileri olayları açar (`kegelMin`). Her olay 🍑 vajinal / 🍩 anal seçenekli, 3–4 cümlelik `story` ile. Çakışmasın: Anal Ring Squeeze, Squeeze To Keep, Too Tight To Hold, Clench It In, Squeeze And Ride, Pulse Without Push, Only When I Squeeze, Milked While Soft, Anal Milk Out, Milk Every Drop, Squeeze Per Shot, Clench And Leak zaten var.
+
+## 🔒 Seks — sıkma teknikleri (`th.clench` +1)
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| First Clench | 😳🔒 | Sen girer girmez bir kez sıkar; şaşkın yüzüne bakıp güler, "bunu da yapabiliyorum" |
+| Clench On Pullout | ↩️🔒 | Sen her çıkarken sıkar, girerken gevşer; içi seni bırakmak istemiyor gibi |
+| Clench On Push | ➡️🔒 | Tersi: her girişte daralır; her vuruş zorla açılan bir kapı gibi |
+| Wave Milk | 🌊🔒 | Dipten girişe doğru sırayla sıkar; içinde bir dalga yürür (`kegelMin: 3`) |
+| Pinpoint Squeeze | 🎯🔒 | Sadece ucunun olduğu yeri sıkar; tam orada tutar (`kegelMin: 4`) |
+| Heartbeat | 💓🔒 | Kalp atışı ritminde iki kısa sıkma, bir duraklama; sen kıpırdamazsın |
+| Count With Me | 🔢🔒 | Her sıkışı sayar; on'a kadar, sen dayanmak zorundasın |
+| Hold Still Order | 🛑🔒 | "Kıpırdama" der; sen hareketsizken sadece içiyle seni sağar |
+| Tightest Angle | 📐🔒 | Bacaklarını kapatıp sıkınca iki kat dar; her vuruş zorlaşır |
+| Clench While Riding | 🤠🔒 | Üstünde inerken gevşek, kalkarken sıkı; ucuna gelince bırakmaz |
+| Reverse Clench Ride | 🔃🔒 | Sırtı dönük iner; sen kalçasının kasıldığını görürsün |
+| Lazy Clench Spoon | 🥄🔒 | Kaşıkta hiç kıpırdamadan yatarsınız; sadece arada bir sıkar, uykulu gülümser |
+| Clench Kiss | 💋🔒 | Her öpüşte bir sıkma; dudakları ve içi aynı anda |
+| Orgasm Grip | 🌋🔒 | Kendisi gelirken istemsizce kasılır; o kadar sıkı ki çıkamazsın |
+| Tease Release | 🫳🔓 | Tam boşalacakken bırakır, gevşer; nefesin düzelince yeniden sıkar |
+
+## 🍩 Anal sıkma (`daralt` + `anal`)
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Ring Pulse | 💍💓 | Girişteki halkayı tek tek kasar; her atım uçta hissedilir |
+| Deep Anal Clench | 🍩🔒 | Sonuna kadar içindeyken tüm arkasıyla sıkar; nefesini tutar |
+| Anal Wave | 🍩🌊 | İçten dışa doğru sıkarak itiyormuş gibi, sonra geri çeker (`kegelMin: 3`) |
+| Prone Clench | 🛌🍩 | Yüzüstü, kalçasını da sıkar; dışarıdan ve içeriden iki kat dar |
+| Anal Hold Still | 🛑🍩 | "Sadece ben" der; sen hareketsiz, o halka halka sağar |
+
+## 🎲 Oyun / meydan okuma (`outcomes`)
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Squeeze Duel | ⚔️🔒 | O sıkar, sen dayanırsın; ilk kim pes ederse (`outcomes`: dayandın · boşaldın) |
+| No Hands No Hips | 🙌🚫 | İkiniz de kıpırdamazsınız; sadece onun içi çalışır |
+| Guess The Count | ❔🔢 | Gözlerin kapalı; kaç kez sıktığını tahmin edersin, bilemezsen o kazanır |
+| Training Session | 🏋️‍♀️💪 | Kegel çalıştığını söyler; sen "ağırlık" olursun (`c.kegel` +0.5) |
+
+## 💦 Bitişler — sıkarken (`th.clench` ≥ 1)
+
+| Olay | Emoji | Delik | Açıklama |
+|---|---|---|---|
+| Squeezed Out | 🔒💦 | 🍑 | Bir sıkma daha ve dayanamazsın; içine boşalırken sıkmayı bırakmaz |
+| Wave Finish | 🌊💦 | 🍑/🍩 | Dalga dibe varınca boşalırsın; her dalga bir atım daha çeker |
+| Locked Inside | 🔐💦 | 🍑 | O kadar sıkı ki çekemezsin; içine bırakmak zorunda kalırsın (`çekme` başarısız, koruma kuralları geçerli) |
+| Heartbeat Finish | 💓💦 | 🍑/🍩 | Kalp ritmindeki sıkmalarla atım atım boşalırsın, o sayar |
+| Count Lost | 🔢💦 | 🍑/🍩 | "Yedi…" derken gelirsin; sayıyı kaçırdığın için güler |
+| Duel Lost | ⚔️💦 | 🍑/🍩 | Squeeze Duel'i kaybedersin; zafer edasıyla seni son damlaya kadar sağar |
+| Orgasm Lock Finish | 🌋💦 | 🍑 | Onun kasılmaları seni de götürür; birlikte, kilitli |
+| Anal Ring Finish | 💍💦 | 🍩 | Halkayı sıktığı anda arkasına; giriş seni bırakmaz |
+| Tease Release Fail | 🫳💦 | 🍑/🍩 | Gevşediği anda kendini tutamazsın; "ama ben bırakmıştım!" |
+| Pinpoint Finish | 🎯💦 | 🍑 | Sadece ucunu sıkarken; tek noktadan çekip alır |
+
+## 💦 Bitiş sonrası sıkma (boşaldıktan hemen sonra)
+
+| Olay | Emoji | Delik | Açıklama |
+|---|---|---|---|
+| Not Letting Go | 🔐🫂 | 🍑/🍩 | Boşaldıktan sonra sıkıp seni içinde tutar; "biraz daha kal" |
+| Last Drop Squeeze | 💧🔒 | 🍑/🍩 | Hassasken bir kez daha sıkar; titrersin, kalan son damla da gider |
+| Pushed Out | ⏏️😂 | 🍑/🍩 | Sıkıp iterek seni dışarı çıkarır; ikiniz de kahkaha atarsınız |
+| Clench Seal | 🔒🫙 | 🍑 | Çıkınca hemen sıkar, hiçbir şey taşmasın (`dolu` bağı) |
+
+# Tur 45 — 🌀🎲✨ Yaratıcı penetrasyon: ritim, kural oyunları, çıkmadan geçişler, fantezi güçler (2026-11-27, fikir)
+
+> Tur 43–44'ü tamamlar; mekân / saat yok, odak girişin kendisi. Kod önerisi `c:mvpenplay01x` 🎲 Penetration Games / `c:mvpenflow01x` 🌀 Flow & Rhythm / `c:mvpenmagic01x` ✨ Magic Penetration, bitişler Cumming'de, `mvpg*` / `mvpf*` (⚠️ `mvpf*` hamilelikte → `mvpw*`) / `mvpx*` (⚠️ tıpada → `mvmg*`), bitiş `mvpz*`. Etiketler mevcutlar + yeni `oyun` / `akış` / `büyü`. Mekanik önerileri: 🎲 zar / sayı sonuçları mevcut `outcomes` ile; 🔁 `th.noPull` ("hiç çıkmadan" zinciri, `after` ile taklit edilebilir); 📏 `th.depth` 0→3 (santim santim olaylar). Her olay 🍑 vajinal / 🍩 anal seçenekli, 3–4 cümlelik `story` ile. Çakışmasın: Mermaid*, Slow Sink, Tur 43 (Stop And Count, Rising Tempo, Switch Holes, Size Shift, X-Ray Bulge) ve Tur 44 (Count With Me, Squeeze Duel, Guess The Count) zaten var.
+
+## 🎲 Kural ve oyun girişleri (`oyun`)
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| One Inch Rule | 📏🤏 | Sadece bir santim içeri izin var; her "lütfen" bir santim daha kazandırır (`th.depth` +1) |
+| Dice Depth | 🎲📏 | Zar atar: 1–2 sadece uç, 3–4 yarı, 5–6 sonuna kadar (`outcomes`) |
+| Simon Says Strokes | 🗣️🫡 | "Simon diyor ki: üç yavaş" — "Simon diyor" demeden yaparsan ceza: dışarı (`outcomes`) |
+| Red Light Green Light | 🚦🍑 | "Yeşil" deyince hareket, "kırmızı" deyince donarsın; donarken kıpırdarsan baştan |
+| Truth Or Thrust | ❓➡️ | Her soruya ya dürüst cevap ya bir derin vuruş; o hep vuruşu seçer |
+| Spell Your Name | 🔤🍑 | Kalçanla adının harflerini çizersin; o içinden tahmin etmeye çalışır |
+| Blindfold Guess | 🙈🎯 | Gözü bağlı; parmak mı, oyuncak mı, sen mi, tahmin eder (`TOYS` varsa 3 seçenek) |
+| Tug Of War | 🪢↔️ | Elleri ellerinde; o geri çeker, sen ileri; ip gibi gerilen kollarla vuruşlar |
+
+## 🌀 Ritim ve akış (`akış`)
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Breath Sync | 🌬️🫁 | Nefes alırken girer, verirken çıkarsın; bir süre sonra nefesleriniz tek oluyor |
+| Metronome | ⏱️🎵 | Telefonda metronom; her tıkta bir vuruş, o tempoyu dakika dakika artırır |
+| Drum Beat | 🥁🍑 | Bir şarkının davuluna göre; nakaratta hızlanır, köprüde susarsınız |
+| Eye Contact Only | 👀🔒 | Göz göze; biri bakışını kaçırırsa durursunuz, yeniden başlarsınız |
+| Pendulum | 🕰️↔️ | Yan yatarken ikiniz birlikte sarkaç gibi sallanırsınız; vuruşu sallanma yapar |
+| Seesaw | ⚖️🍑 | Oturarak karşılıklı, biri geriye yaslanınca öteki öne; tahterevalli gibi sırayla |
+| Bed Bounce | 🛏️🦘 | Yatağın yaylarıyla; sen sadece bastırırsın, geri kalanı yay yapar |
+| Whisper Every Stroke | 🗣️💗 | Her vuruşta kulağına bir kelime fısıldar; sonunda bir cümle olur |
+
+## 🔁 Hiç çıkmadan geçişler (`th.noPull`)
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Roll Over | 🔄🛏️ | Misyonerden çıkmadan yuvarlanırsınız; birden o üstte |
+| Spin Around | 🌀🍑 | Kucağındayken içinden çıkmadan 180° döner; yüz yüzeden ters kovboya |
+| Position Marathon | 🏃‍♀️🔢 | Çıkmadan beş pozisyon: misyoner → yan → üst → ters → kaşık; her geçişte sayar |
+| Stand Up Inside | 🧍‍♂️⬆️ | Kucağındayken onu kaldırıp ayağa kalkarsın; düşmeden duvara |
+| Lay Her Down | 🛌⬇️ | Ayakta taşırken içinde kalarak yatağa yatırırsın |
+| Front To Back Switch | 🔀🍩 | Önünden çıkıp hemen arkasına, saniyelik geçiş; "fark etmedim bile" der (hijyen notu: sadece önden arkaya) |
+
+## 📏 Santim santim (`th.depth` 0→3)
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Inch By Inch | 📏🐌 | Her mesajda sadece bir santim daha; sonuna kadar yarım saat sürer |
+| Deepest Record | 🏅📏 | "Bugün en derine nereye?" — eski rekoru geçmeye çalışırsınız (`kök` bağı) |
+| Tip Only Hour | ☝️⏳ | Sadece uç, uzun süre; sonra birden sonuna kadar |
+| Never Pull Out | 🔒♾️ | Bütün gece içinden hiç çıkmazsın; konuşur, uyuklar, yeniden başlarsınız |
+
+## 🔄 Delik rotasyonu (anal / oral izinli)
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Pussy To Mouth | 🍑👄 | Önünden çıkıp ağzına; kendi tadına bakar, sonra geri |
+| Mouth Then Pussy | 👄🍑 | Ağzında ıslatıp hemen önüne; bir ağız bir içi, sırayla |
+| Triple Rotation | 🔁🍑🍩👄 | Ağız → ön → arka, her birine birkaç vuruş; sıra hep bu yönde (hijyen) |
+| Choose Next Hole | ☝️❓ | Her birkaç vuruşta parmağıyla bir sonraki deliği gösterir |
+
+## ✨ Büyülü penetrasyon (`büyü`, `fantezi`)
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Portal Hole | 🌀🕳️ | Büyülü bir halka: halkanın içine girdiğinde, odanın öbür ucundaki onun içine çıkarsın |
+| Invisible Lover | 👻🍑 | Görünmezsin; o sadece hissediyor, aynada kendi açılan bedenini izliyor |
+| Time Stop | ⏸️⌛ | Zamanı durdurur; her şey donmuşken ikiniz hareket edersiniz, zaman akınca hepsi birden gelir |
+| Mind Link | 🧠💞 | Büyü ikinizi bağlar: o senin hissettiğini, sen onunkini hissedersin; iki kat |
+| Zero Gravity | 🪐🫧 | Havada süzülürken; her vuruş ikinizi odada döndürür |
+| Clone Of You | 👥✨ | Büyüyle ikinci bir sen; biri önünde biri arkasında ya da ağzında (`üçlü` havası) |
+| Succubus Tail | 😈🪢 | Kuyruğuyla beline dolanıp seni içine çeker; kuyruk ritmi belirler (`fxseytan`) |
+| Slime Fill | 🟢🫧 | Slime kız içini istediği şekle sokar: dar, dalgalı, emen (`slime`) |
+| Glow Inside | ✨🍑 | Büyülü yağ; içindeyken teni senin olduğun yerde parlar |
+| Hologram Double | 🔷👯 | Hologram bir ikizi yanında; ikisi de aynı hareketi yapar, sen hangisinin gerçek olduğunu seçersin |
+
+## 💦 Bitişler
+
+| Olay | Emoji | Delik | Açıklama |
+|---|---|---|---|
+| Dice Finish | 🎲💦 | 🍑/👄/dış | Son anda zar: 1–2 dışarı, 3–4 ağız, 5–6 içine (`outcomes`) |
+| Green Light Finish | 🚦💦 | 🍑 | "Yeşil!" dediği an; o ana kadar kırmızıda tutmuştu |
+| Breath Sync Finish | 🌬️💦 | 🍑 | Aynı nefeste birlikte; nefes verirken içine |
+| Metronome Max | ⏱️💥 | 🍑 | Metronom en hızlıya ulaştığında dayanamazsın |
+| Drop The Beat | 🥁💦 | 🍑/🍩 | Şarkının patlama anında, tam vuruşta |
+| Marathon Finish Line | 🏁💦 | 🍑 | Beşinci pozisyonda, çıkmadan; "bitiş çizgisi" der |
+| Never Pulled Out | ♾️💦 | 🍑 | Bütün geceden sonra sabah ilk hareketle içinde |
+| Inch Record Finish | 🏅💦 | 🍑/🍩 | Yeni rekor derinlikte; "işte orası" der (`kök`) |
+| Pussy To Mouth Finish | 🍑👄 | 👄 | Önünden son anda çıkıp ağzına |
+| Rotation Ends Here | 🔁💦 | 🍑/🍩/👄 | Rotasyonun durduğu delik, o an hangisiyse |
+| Portal Finish | 🌀💦 | ✨ | Halkaya boşalırsın; odanın öbür ucunda o titrer |
+| Time Resume | ⏯️💥 | ✨ | Zaman yeniden akınca birikmiş hepsi tek anda gelir (`gür` havası) |
+| Mind Link Double | 🧠💦 | ✨ | İkinizin orgazmı birbirine yansır, ikiniz de iki kez gelirsiniz |
+| Clone Double Finish | 👥💦 | ✨ | İki sen aynı anda; önüne ve arkasına / ağzına |
+| Tail Lock Finish | 😈🔒 | ✨ | Kuyruğu seni bırakmaz, içinde bitirirsin |
+| Glow Burst | ✨💥 | ✨ | Boşaldığın yerde teni bir an parıl parıl yanar |
+
+## 🧻 Sonrası
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Rule Book | 📒😂 | Bir sonraki oyunun kurallarını beraber yazarsınız |
+| Score Board | 🏆🔢 | Zar, rekor, düello sonuçları kâğıda; kim kaç kazandı |
+| Marathon Stretch | 🧘‍♀️🦵 | Beş pozisyondan sonra bacaklarını gerdirir, gülerek inler |
+| Spell Wears Off | 🪄💤 | Büyü biter; normal boyuna, görünür haline, yerçekimine döner |
+
+# Tur 46 — 🤲🦢🦵 Gerçekçi uzuv sürtme: eller, boyun-omuz, kıvrımlar (2026-11-27; v1213'te uygulandı: `mvlm*` / bitiş `mvlw*` / sonrası `mvlq*`, kitapta çizimli)
+
+> Saçla yapılan olaylar (hairjob) gibi: giriş yok, bir uzvun ya da kıvrımın arasında sürtünme; ama gerçekte yapılabilir, fantezi yok. Kod önerisi `c:mvlimb01x` 🤲 Limb Rubbing (seks), bitişler Cumming'de, `mvlm*` (sürtme) / `mvlz*` (bitiş) / `mvly*` ⚠️ lezbiyen yalamada → sonrası `mvlq*`. Etiket `uzuv` + parçaya göre mevcutlar (`el`, `bacak`, `yüz`) ya da yeni (`boyun`, `kol`, `kıvrım`). Penetrasyon yok → hamilelik / kondom sonucu yok (Tur 4 kuralı). Yağ / losyon `yağ` etiketiyle bağlanabilir. Kapı önerileri: 🏋️ `Body Type` (Curvy / Plump → Lap Fold, Hip Crease daha sıkı), 💪 `Fit` → Shoulder Blade Squeeze; boy farkı `hakimiyet`. Çakışmasın: Thigh Gap, Armpit Tease, Two-Hand Twist, Tip Only Handjob, Sideboob, Hotdogging / Buttjob, Knee Pit Squeeze, Elbow Crease, Navel Tease, Cheek To Cheek Glide, Stocking Hole, saç olayları, Spine Drag, Dimple Pools, Collarbone Trail (yalama), Back Of Neck zaten var.
+
+## 🤲 Eller (`el`)
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Prayer Palms | 🙏💧 | İki avucunu dua eder gibi birleştirir, yağlı avuçlarının arasından ileri geri; parmak uçları ucunu kapatır |
+| Finger Lace Tunnel | 🫶🔒 | Parmaklarını kenetleyip avuç içleriyle bir tünel yapar; kenetli parmak boğumları her vuruşta değer |
+| Endless Tunnel | 🔁🤲 | Bir eli bitince öteki ucunda başlar, el el üstüne; hiç bitmeyen bir giriş hissi |
+| Finger Ring | 👌💍 | Sadece başparmak ve işaret parmağıyla sıkı bir halka; halka sadece başın altında oynar |
+| Inner Wrist Glide | 🫲✨ | Bileğinin ince iç derisinde, nabzının üstünde; elini tersine çevirip yavaşça |
+
+## 💪 Kol ve sırt (`kol`)
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Forearm Belly Press | 💪🫃 | Sırtüstü yatar, ön kolunu karnına bastırır; sen ön kolu ile karnı arasında |
+| Shoulder Blade Squeeze | 🦋🔒 | Yüzüstü, kollarını geriye çekip kürek kemiklerini sıkar; ikisinin arasındaki oyukta |
+| Spine Valley Arch | 🌉🐍 | Dizüstü öne eğilip sırtını çukurlaştırır; omurga oyuğu boyunca, bel çukurundan enseye |
+| Upper Arm Hug | 🤗💪 | Yan yatıp üst kolunu gövdesine kapatır; kol ile kaburgaları arasında sıcak bir yarık |
+
+## 🦢 Boyun, omuz, çene (`boyun`, `yüz`)
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Collarbone Hollow | 🦴💧 | Omzunu hafif kaldırıp köprücük kemiğinin üstündeki çukuru derinleştirir; çukurda kısa vuruşlar |
+| Neck Crook | 🦢🫂 | Başını omzuna eğer, kulağı ile omzu arasında tutar; nefesi hep yakında |
+| Chin Tuck | 😌⬇️ | Çenesini göğsüne bastırır; çene altı ile göğüs başı arasında, gözleri yukarıda sende |
+| Jaw Line Glide | 🗿✨ | Kulağının altından çenesinin ucuna, çene hattı boyunca; dudakları hiç açılmaz |
+
+## 🦵 Kıvrımlar (`kıvrım`, `bacak`)
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Hip Crease | 📐🦵 | Yan yatıp üst bacağını hafif kaldırır; kasıkla uyluk arasındaki çizgide, hiç girmeden |
+| Lap Fold | 🪑🫃 | Oturup öne eğilir; karnıyla uyluklarının birleştiği kıvrımda, sen önünde dizüstü |
+| Heel Seat | 🧎‍♀️👠 | Dizüstü topuklarının üstüne oturur; kalçasıyla topukları arasında, ağırlığı seni sıkar |
+| Calf Cross | 🦵❌ | Yüzüstü dizlerini büküp baldırlarını çaprazlar; çaprazın arasında, ayakları havada sallanır |
+| Shin Press | 🦵🛏️ | Sırtüstü dizlerini göğsüne çeker, kaval kemiklerini birbirine bastırır; iki baldırın arasında |
+
+## 🔄 Karışık (bir parçadan ötekine)
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Neck To Collarbone | 🦢➡️🦴 | Boyun kıvrımından köprücük çukuruna kayarak; tek akış |
+| Palms To Lap | 🙏➡️🪑 | Önce avuçlarında, sonra avuçlarını kucağına bastırıp kucak kıvrımında |
+| Arm To Spine | 💪➡️🐍 | Kol arasından çıkıp sırtına geçer, omurga oyuğunda devam |
+| Whole Body Map | 🗺️🫦 | "Nerelerimi denemedin?" — bilek, boyun, kalça kıvrımı, baldır; her birinde birkaç vuruş |
+
+## 💦 Bitişler (penetrasyonsuz)
+
+| Olay | Emoji | Parça | Açıklama |
+|---|---|---|---|
+| Prayer Palms Finish | 🙏💦 | 🤲 | Avuçlarını kapatıp yakalar; açınca avuçlarında bir göl |
+| Tunnel End Finish | 🔁💦 | 🤲 | Tünelin ucundan fışkırır, karnına ya da göğsüne |
+| Wrist Pulse Finish | 🫲💓 | 🤲 | Bileğinin içinde, nabzıyla aynı anda; damlalar koluna süzülür |
+| Shoulder Blade Pool | 🦋💧 | 💪 | Kürek kemiklerinin arasında birikir; kollarını gevşetince sırtından akar |
+| Spine Trail Finish | 🐍💦 | 💪 | Omurga oyuğu boyunca bir iz; bel çukurunda toplanır |
+| Collarbone Cup | 🦴🥛 | 🦢 | Köprücük çukuru dolar; omzunu indirince göğsüne taşar |
+| Neck Crook Finish | 🦢💦 | 🦢 | Boyun ile omuz arasında; kulağına değmeden boynundan aşağı |
+| Under Chin Finish | 😌💦 | 🦢 | Çene altında; çenesini kaldırınca boğazından göğsüne iner |
+| Hip Crease Finish | 📐💦 | 🦵 | Kasık çizgisinde; uyluğunun iç tarafına süzülür |
+| Lap Fold Finish | 🪑💦 | 🦵 | Karın kıvrımına; doğrulunca karnından uyluklarına iner |
+| Heel Seat Finish | 🧎‍♀️💦 | 🦵 | Topuklarına ve kalçasının altına; kalkınca topuklarında iz |
+| Calf Cross Finish | 🦵💦 | 🦵 | Baldırlarının arasında; çaprazı açınca dizlerinin arkasına akar |
+| Body Map Finish | 🗺️💦 | 🔄 | Haritanın son durağı neresiyse orada; o seçer |
+
+## 🧻 Sonrası
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Wash Each Spot | 🚿🗺️ | Duşta dokunduğun her yeri tek tek yıkar, sayarak |
+| Lotion Back | 🧴🦋 | Sırtına ve kollarına losyon sürersin; kurumuş izleri bulursun |
+| New Favorite Spot | ⭐🦢 | "En çok hangisi?" diye sorar; seçtiğin yer bir dahaki sefere ilk durak |
+
+# Tur 47 — 🫂🔒 Sarılarak: içindeyken sarılma + sarılırken aranızda sıkışma (2026-11-27; v1213'te uygulandı: `mvhg*` / `mvhb*` / bitiş `mvhz*` / sonrası `mvhq*`; v1324: `th.hug` uygulandı; sahneler v1214'te)
+
+> Sarılmanın kendisi olayın merkezi: ya sarılırken içindesin, ya da sarılma aletini iki beden arasına sıkıştırıyor (penetrasyonsuz). Kod önerisi `c:mvhugsex01x` 🫂 Hug Sex (içindeyken) / `c:mvhugrub01x` 🤗 Hug Rubbing (aranızda), bitişler Cumming'de, `mvhg*` (seks) / `mvhr*` ⚠️ Held pee'de → `mvhb*` (sürtme) / `mvhz*` (bitiş). Etiket `sarılma` + `vajinal` / `anal` / `sürtünme` / `sıkıştır`. Durum önerisi 🫂 `th.hug` 0→3 (sarılma sıkılığı: gevşek → sıkı → kilit → nefes nefese); 3'te "Hug Tighter" bitişleri öne çıkar, `Güven` düşükse sıkı sarılma sorar. Kapılar: boy farkı `hakimiyet` (Koala / Tiptoe), `Body Type` (Curvy → Belly Sandwich daha sıkı), göğüs `_big` → Cleavage Hug. Çakışmasın: Back Hugging, Front Hugging, Body Press Hug, Bear Hug Grind, Hug Grind, Wrapped Missionary, Full Body Wrap, Standing Carry, Lotus, Blanket Burrito, Arkadan Sarılma kategorisi (`mvbh*`), Spooning ailesi zaten var.
+
+## 🫂 Sarılırken içinde (`sarılma`, 🍑 / 🍩)
+
+| Olay | Emoji | Delik | Açıklama |
+|---|---|---|---|
+| Koala Hug Sex | 🐨🍑 | 🍑 | Kolları boynunda, bacakları belinde sana koala gibi yapışır; sen hiç kıpırdamazsın, o sarılmayı sıkıp gevşeterek hareket eder |
+| Heartbeat Hug | 💓🫂 | 🍑 | Göğüs göğüse sımsıkı, misyoner; vuruş yok denecek kadar yavaş, ikiniz de birbirinizin kalbini duyarsınız |
+| Pinned Arms Hug | 🔒🤗 | 🍩 | Yüzüstü, arkadan girip kollarını göğsünün önünde çaprazlayarak kendi kollarınla kilitlersin; tamamen sarılı ve kımıldayamaz |
+| Neck Hug Doggy | 🐕🫂 | 🍑 / 🍩 | Dört ayak üstünde; sen sırtına kapanıp boynuna ve göğsüne sarılırsın, vuruşlar kısa ve derin |
+| Waist Lift Hug | ⬆️🫂 | 🍩 | Ayakta arkadan, belinden sarılıp hafifçe kaldırırsın; parmak uçları yere zor değer |
+| Tiptoe Hug | 🩰🫂 | 🍑 | Ayakta yüz yüze, boyu yetmez; boynuna asılıp parmak uçlarında kalır (`hakimiyet` boy farkı) |
+| Rocking Hug | 🪑🫂 | 🍑 | Kucağında karşılıklı sarılı, sallanan sandalyede; sandalyenin sallanması tek hareket |
+| Tangle Sideways | 🧶🫂 | 🍑 | Yan yatarken kollar, bacaklar, nefes birbirine dolanmış; kimin bacağı kimin belli değil |
+| Hug Clench | 🫂🔒 | 🍑 | Her sarılma sıkışında içi de sıkar; kolları ve içi aynı anda (Tur 44 `daralt` bağı) |
+| Welcome Home Hug | 🚪🫂 | 🍑 | Kapıda karşılayıp sarılır, ayrılmaz; sarılı halde kanepeye, sonra sarılmayı bozmadan içine |
+| Slow Dance Hug | 💃🫂 | 🍑 | Ayakta sarılı slow dans; şarkı sürerken eteği kalkar, dans ederek içindesin |
+| Over Shoulder Hug | 🫂↘️ | 🍩 | Ayakta arkadan, bir kolun omzunun üstünden göğsüne çapraz; öbür elin belinde |
+| Crying Laugh Hug | 😂🫂 | 🍑 | Ortada bir şeye kahkaha atar, gülerken sana sarılır; kahkaha iniltiye döner |
+
+## 🤗 Sarılırken aranızda sıkışma (`sarılma`, `sürtünme`, `sıkıştır`; penetrasyon yok)
+
+| Olay | Emoji | Parça | Açıklama |
+|---|---|---|---|
+| Belly Sandwich | 🥪🫃 | karın | Göğüs göğüse sımsıkı sarılırken aletin iki karnınızın arasında sıkışır; sarılma sıkılaştıkça sıkışır |
+| Cleavage Hug | 🍈🫂 | göğüs | Boyu kısa; sana sarılıp kendini kaldırdıkça aletin göğüslerinin arasına kayar (`_big` daha derin) |
+| Standing Thigh Hug | 🦵🫂 | uyluk | Ayakta sarılırken bacaklarını kapatır; uyluklarının arasında, sarılarak sallanır |
+| Koala Rub | 🐨🌀 | kasık | Koala gibi sarılı ama içinde değil; kasığını aletine sürterek, külotu ıslanır (`kıyafet` / `wear`) |
+| Leg Wrap Rub | 🦵🔄 | uyluk / karın | Yan yatıp bacağını beline dolar; aletin uyluğu ile senin karnın arasında |
+| Arm Hug Squeeze | 💪🫂 | kol | Yan yatarken kolunu sana dolar; aletin onun ön kolu ile senin karnın arasında sıkışır |
+| Back Hug Thigh Slide | 🤗🦵 | arkadan uyluk | Arkadan sarılırsın, o uyluklarını kapatır; arkadan bacak arası (Back Hugging'den farkı: kollar göğsünde kilitli) |
+| Hug From Above | ⬇️🫂 | karın / kasık | O üstüne yüzüstü yatıp bütün ağırlığıyla sarılır; aletin aranızda, o sadece kalçasını kıpırdatır |
+| Blanket Hug Rub | 🛌🫂 | karın | Battaniyenin altında sarılı; sıcakta aranızda kayar, kimse battaniyeyi açmak istemez |
+| Group Hug Squeeze | 👯🫂 | iki beden | İki kız aynı anda sarılır; aletin ikisinin karnı arasında (`üçlü` / `grup`) |
+
+## 💦 Bitişler
+
+| Olay | Emoji | Nerede | Açıklama |
+|---|---|---|---|
+| Hug Tighter Finish | 🫂💦 | 🍑 içine | "Daha sıkı sarıl" der; sımsıkı sarılırken içine (`th.hug` 3) |
+| Koala Finish | 🐨💦 | 🍑 içine | Koala gibi asılıyken içine; ayakları yere değince uyluklarından süzülür |
+| Heartbeat Finish Hug | 💓💦 | 🍑 içine | Kalbiniz aynı hızda atarken; boşalırken kalbinin hızlandığını duyar |
+| Pinned Arms Finish | 🔒💦 | 🍩 arkasına | Kolları kilitliyken arkasına; bırakınca ilk iş sana dönüp sarılır |
+| Neck Hug Finish | 🐕💦 | 🍑 / 🍩 | Boynuna sarılı, üstüne kapanmışken; ağırlığınla yatağa yığılırsınız |
+| Slow Dance Finish | 💃💦 | 🍑 içine | Şarkının son notasında; dans hiç bozulmadan |
+| Welcome Home Finish | 🚪💦 | 🍑 içine | Kanepede hâlâ montun üstündeyken; "hoş geldin" der gülerek |
+| Between Bellies | 🥪💦 | karın arası | Aranızda; ayrılınca karınlarınız yapışır, ikiniz de güler |
+| Cleavage Hug Finish | 🍈💦 | göğüs / çene | Göğüslerinin arasından fışkırıp çenesine; sarılmayı bırakmaz |
+| Thigh Hug Finish | 🦵💦 | uyluk arası | Ayakta sarılırken bacaklarının arasına; dizlerinden aşağı akar |
+| Koala Rub Finish | 🐨💧 | külot / karın | Külotunun üstüne ve karnına; iniyor ama ayakları hâlâ belinde |
+| Hug From Above Finish | ⬇️💦 | karın | Altında, aranızda; o kalkmıyor, "böyle kalsın" diyor |
+| Never Let Go | ♾️🫂 | 🍑 / aranızda | Bittikten sonra bir dakika daha bırakmaz; sarılı, nefes nefese, hiç kıpırdamadan |
+
+## 🧻 Sonrası
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Five More Minutes | ⏳🫂 | "Beş dakika daha" der; beş dakika yarım saat olur |
+| Sticky Unhug | 🥪😂 | Ayrılmaya çalışırken karınlarınız yapışık; gülerek yavaş yavaş |
+| Hug Count | 🔢🫂 | "Bugün kaç kere sarıldın bana?" diye sayar; her biri bir öpücük |
+| Fall Asleep Hugging | 😴🫂 | Sarılı halde uyuyakalırsınız; sabah kolun uyuşmuş |
+
+# Tur 48 — 🛠️🍑🌊 Yaratıcı penetrasyon (eşya, açı, giriş tekniği) + yeni sürtme (dudak arası, gövde, hareket) (2026-12-02, fikir)
+
+> Tur 45'i tamamlar ama fantezi yok: hepsi gerçekte yapılabilir. Kod önerisi `c:mvcraft01x` 🛠️ Creative Penetration / `c:mvglide01x` 🌊 New Grinding, bitişler Cumming'de, `mvcq*` (seks) / `mvgw*` (sürtme) / `mvcz*` (bitiş + sonrası). Etiketler mevcutlar + yeni `eşya` / `açı` / `teknik`; sürtmede `sürtünme` + parça (`dudak`, `karın`, `göğüs`, `kalça`). Sürtmelerde penetrasyon yok → hamilelik / kondom sonucu yok (Tur 4 kuralı); tek istisna `Almost Slip` (`outcomes`: kayıp girerse normal seks sonucu). Çakışmasın: Corkscrew, Stairs, Hammock, Ladder, Sink, Bookshelf, Piano, Knock, Slip In, Tip Tap, Ankle Cross, First Time Again, Ice Cube, Underboob, Nipple Circle, Nuru, Twerk, Jeans, Panty Aside, Lap Dance, Towel, Scarf zaten var.
+
+## 🛠️ Eşya destekli (`eşya`, 🍑 / 🍩)
+
+| Olay | Emoji | Delik | Açıklama |
+|---|---|---|---|
+| Swivel Chair Spin | 🪑🌀 | 🍑 | Döner sandalyede kucağında; ayağıyla yerden itip yarım tur döndürür, her dönüşte açı değişir |
+| Yoga Ball Bounce | 🟣🦘 | 🍑 / 🍩 | Pilates topunda oturursun, o kucağında; top esner, zıplamayı top yapar |
+| Doorframe Brace | 🚪💪 | 🍑 | Ellerini kapı kasasına dayar, bir ayağı karşı kasada; kasaya yaslanarak sana geri iter |
+| Washing Machine Ride | 🧺📳 | 🍑 | Sıkma programındaki makinenin üstünde oturur; titreşim ikinize de geçer |
+| Pillow Tower | 🛏️🗼 | 🍑 | Kalçasının altına üç yastık; açı değişince "orası" diye nefesi kesilir |
+| Office Desk Edge | 🗄️📐 | 🍑 | Masanın kenarına oturur, sırtüstü kâğıtların üstüne; bacakları omuzlarında |
+| Couch Arm Bend | 🛋️↘️ | 🍩 | Kanepenin koluna yüzüstü eğilir; kalçası havada, ayakları yere zor değer |
+| Car Hood Warm | 🚗🔥 | 🍑 | Motoru yeni durmuş arabanın sıcak kaputunda, gece, park yerinde (`açık hava`) |
+
+## 📐 Açı ve beden (`açı`)
+
+| Olay | Emoji | Delik | Açıklama |
+|---|---|---|---|
+| Legs Together Missionary | 🦵🔒 | 🍑 | Misyoner ama bacaklarını sımsıkı kapatır; her vuruş daha dar |
+| Twisted Hips | 🔀🍑 | 🍑 / 🍩 | Göğsü yatağa dönük, kalçası yana; vücudu burkulmuş, içi de |
+| Half Kneel | 🧎‍♀️📐 | 🍑 | Bir dizi yerde, öbür ayağı yerde basılı; yarı diz çökmüş arkadan |
+| Head Off Bed | 🛏️⬇️ | 🍑 | Başı yatağın kenarından sarkar; kan başına hücum ederken iki kat hisseder |
+| Frog Squat Ride | 🐸🍑 | 🍑 / 🍩 | Üstünde kurbağa gibi çömelmiş, ayak tabanları yatakta; sadece bacaklarıyla iner kalkar |
+| Bridge Lift | 🌉⬆️ | 🍑 | Köprü kurar, kalçası havada; sen dizüstü, onun kalçası sana doğru kalkar |
+
+## 🎯 Giriş tekniği (`teknik`)
+
+| Olay | Emoji | Delik | Açıklama |
+|---|---|---|---|
+| Full Withdrawal | ↩️🍑 | 🍑 / 🍩 | Her vuruşta tamamen çıkıp yeniden girersin; her giriş ilk giriş gibi |
+| Figure Eight Hips | ♾️🍑 | 🍑 | Derindeyken kalçanla sekiz çizersin; vuruş yok, sadece çizim |
+| Deep Grind Inside | 🔩🌀 | 🍑 | Sonuna kadar girip orada kalırsın, sadece kasıkla bastırıp döndürürsün; klitorisi senin kasığında |
+| Pump And Pause | ⏯️🍑 | 🍑 | Üç hızlı vuruş, beş saniye bekleme; beklemede kendisi kıpırdamaya başlar |
+| Shallow Then Slam | 🪶💥 | 🍑 / 🍩 | Dokuz sığ, bir derin; dokuzuncuda nefesini tutar |
+| Angle Hunt | 🧭🎯 | 🍑 | "Biraz yukarı... yok, sol..." diye yön verir; doğru açıyı bulunca bacakları titrer |
+
+## 🌊 Dudak arası sürtme (`sürtünme`, `dudak`; penetrasyon yok)
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Slit Slide | 💧↕️ | Aletin dudaklarının arasında, girişten klitorisine kadar boydan boya kayar; hiç girmez |
+| Lips Wrap | 🌷🫂 | Parmaklarıyla dudaklarını aletin iki yanına kapatır; dudakların arasında sıkışıp kayar |
+| Clit Tap Rub | 👆💥 | Ucuyla klitorisine hafif hafif vurup sonra daire çizersin; her vuruşta zıplar |
+| Almost Slip | 😳🎲 | Islaklıktan uç girişe kayar; durup durmamak senin elinde (`outcomes`: dur → sürtme, devam → seks) |
+| Cowgirl Slide | 🤠🌊 | Üstünde oturur ama aletin karnına yatık; sadece kalçasını ileri geri kaydırarak üstünde sürtünür |
+| Reverse Slit Slide | 🔄💧 | Ters oturup arkasından; aletin dudaklarının arasından öne doğru çıkar, o aşağıdan uca bakar |
+
+## 🫃 Gövde ve göğüs (`karın`, `göğüs`)
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Belly Glide | 🫃✨ | Sırtüstü, karnına yağ; aletin göbeğinden göğüs kemiğine kadar kayar, eliyle üstten bastırır |
+| Side Rib Slide | 🫁↔️ | Yan yatar, kolunu kaldırır; kaburgalarının yan çizgisi boyunca, koltuk altına varmadan |
+| Cleavage Top Rest | 🍈🪶 | Göğüslerinin üstünde, ucu boğazında; sıkmadan sadece gezdirir (titfuck değil, `_big` şart değil) |
+| Breast Press Slide | 🍈🫳 | Tek göğsünü avucuyla aletin üstüne bastırır; göğsün yumuşaklığı ile senin karnın arasında |
+
+## 💃 Hareketle sürtme (`kalça`, `kıyafet`)
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Belly Dance Rub | 💃🌀 | Önünde göbek dansı; kalçasının dairesel sallanışı aletin üstünde dans ediyor |
+| Hula Hips | 🌺🍑 | Arkasına yapışıksın; o hula yapar gibi kalçasını çevirir, sen sadece durursun |
+| Squat Tease | 🏋️‍♀️🍑 | Spor taytıyla önünde squat yapar; her inişte kalçası aletine değip kalkar (`wear`) |
+| Pillow Sandwich | 🛏️🥪 | Yüzüstü, kalçasının altına yastık; aletin yastık ile kalçasının alt kıvrımı arasında |
+| Silk Robe Rub | 👘✨ | İpek sabahlığının üstünden; kumaş kayar, altında hiçbir şey yok (`wear`) |
+
+## 💦 Bitişler
+
+| Olay | Emoji | Nerede | Açıklama |
+|---|---|---|---|
+| Swivel Spin Finish | 🪑💦 | 🍑 içine | Sandalye dönmeyi bitirdiği an; "baş dönmesi mi sen mi?" der |
+| Yoga Ball Finish | 🟣💦 | 🍑 / 🍩 | Top son zıplamada sizi aynı anda bastırır |
+| Pillow Tower Finish | 🗼💦 | 🍑 içine | Kalçası havadayken içine; yastıklar yüzünden hiç akmaz (`hold`) |
+| Deep Grind Finish | 🔩💦 | 🍑 içine | Hiç çıkmadan, kasıkla bastırırken; ikiniz aynı dairenin ortasında |
+| Full Withdrawal Finish | ↩️💦 | dışarı / 🍑 | Son çıkışta geri girmezsin; dudaklarının üstüne |
+| Slit Slide Finish | 💧💦 | dudaklar / karın | Dudaklarının arasından karnına fışkırır; dudakları kenetlenmiş kalır |
+| Cowgirl Slide Finish | 🤠💦 | senin karnın | O üstünde kayarken senin karnına; o hâlâ sürtünüyor |
+| Belly Glide Finish | 🫃💦 | göbek | Göbek çukuru dolar; nefes alınca taşar |
+| Squat Tease Finish | 🏋️‍♀️💦 | tayt | Son squat'ta taytının arkasına; "set bitti" der |
+
+## 🧻 Sonrası
+
+| Olay | Emoji | Açıklama |
+|---|---|---|
+| Put It Back | 🛋️🧹 | Yastıkları, topu, sandalyeyi yerine koyarsınız; her eşyaya bakıp gülersiniz |
+| Angle Notes | 📝📐 | "Pillow Tower favorim" — telefonuna not alır |
+| Wipe The Lips | 🧻🌷 | Dudaklarının arasını yavaşça sileceğini söylersin; o "yavaş" diye uyarır |

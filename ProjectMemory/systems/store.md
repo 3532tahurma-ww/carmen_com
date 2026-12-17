@@ -34,3 +34,9 @@ lang (en|tr, js/i18n.js), botedit-lang (en|tr, bot editor answer view), theme, e
 - Adding a field: give it a default via `defaults()` or read with `|| {}`; old saves lack it.
 - Renaming a key requires a migration in `fill()`/`migrate()`.
 - Photos as data URLs fill quota fast → `save()` failing shows "Depolama dolu".
+
+- `amor-stories:mvgarden` (v1187): 🌱 Meisove Bahçesi & Bar state (global, not per account) → systems/sites.md.
+- `amor-stories:fansclick` (v1193): 🫦 Fans Ajansı clicker state (global); tier rewards also write `amor-stories:fans` (subs / bought).
+- `amor-stories:spa` (v1192): 💆 Spa Tycoon state (global).
+- `amor-stories:choise` (v1325): 👑 CarmenChoise history `{ hist: [{ at, size, mode, th, fam, champ (rid), name, fin }] (last 30), wins: { rid: n } }` (global). Character fields added the same version: `c.rv` / `c.rvAt` (rivalry), `c.rvNote`, `c.famCrown`, `c.chDeal.no` / `c.chDeal.list` (also on unsaved ad girls → `cmSaveAds`).
+- `amor-stories:station` (v1188): 🎮 CarmenStation library / wishlist / last played (global).

@@ -1,0 +1,170 @@
+<!doctype html>
+<!-- 🎨 Carmen Studio: separate tool (not part of the app / sw.js). Pick a character's look with the app's own traits
+     (js/data/traits.js) and figure (js/figure.js), preview it, and generate its rigged 3D model through the local
+     server tools/studio-server.py (carmen-studio.bat). Views are drawn here exactly like tools/fig-export.html. -->
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carmen Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#2a2240,#120f1a);color:#eee;font:13px/1.4 system-ui,sans-serif;height:100vh;display:grid;grid-template-columns:330px 1fr 300px;grid-template-rows:auto 1fr}
+header{grid-column:1/4;display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #3d3460}
+header h1{margin:0;font-size:18px;letter-spacing:.5px}header h1 span{color:#c9a7ff}#srv{margin-left:auto;font-size:12px;padding:4px 10px;border-radius:20px;background:#3a2f52}
+#srv.ok{background:#1f5a3f}#srv.no{background:#6a2a3a}
+aside,main,section{overflow:auto;padding:12px}aside{border-right:1px solid #3d3460}section{border-left:1px solid #3d3460}
+details{background:#221c33;border:1px solid #3d3460;border-radius:10px;margin:0 0 8px;padding:6px 10px}summary{cursor:pointer;font-weight:600;padding:2px 0}
+.row{display:grid;grid-template-columns:110px 1fr;gap:6px;align-items:center;margin:5px 0}label.sm{color:#b9b0d6;font-size:12px}
+select,input[type=text]{width:100%;background:#16121f;color:#eee;border:1px solid #4b4170;border-radius:7px;padding:5px 7px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.chip{padding:3px 8px;border-radius:14px;border:1px solid #4b4170;cursor:pointer;font-size:12px;user-select:none}.chip.on{background:#8c6cf0;border-color:#8c6cf0}
+button{background:#3a3354;color:#eee;border:1px solid #6a5f94;border-radius:8px;padding:7px 12px;cursor:pointer}button:hover{background:#4a4070}button.pri{background:#8c6cf0;border-color:#a98bff;font-weight:600}button:disabled{opacity:.5;cursor:default}
+.sw{display:flex;gap:4px;flex-wrap:wrap}.sw span{width:22px;height:22px;border-radius:6px;cursor:pointer;border:2px solid #0000}.sw span.on{border-color:#fff}
+main{display:flex;flex-direction:column;align-items:center;gap:10px}#views{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.view{background:#ffffff10;border:1px solid #3d3460;border-radius:12px;padding:6px;text-align:center}.view canvas{display:block;width:260px;height:260px}.view small{color:#b9b0d6}
+#log{background:#0d0b13;border:1px solid #3d3460;border-radius:8px;padding:8px;height:160px;overflow:auto;font:11px/1.35 ui-monospace,monospace;white-space:pre-wrap;color:#cfc6ea}
+.model{display:grid;grid-template-columns:56px 1fr;gap:8px;align-items:center;background:#221c33;border:1px solid #3d3460;border-radius:10px;padding:6px;margin:6px 0}
+.model img{width:56px;height:56px;object-fit:contain;background:#fff1;border-radius:8px}.model .acts{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.model .acts button{padding:3px 8px;font-size:12px}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}#state{font-weight:600;margin:6px 0}
+</style></head><body>
+<header><h1>🎨 Carmen <span>Studio</span></h1><small>Karakterin gorunusunu sec · 3D modelini uret · iskelet + animasyon</small><div id="srv">sunucu kontrol ediliyor...</div></header>
+<aside id="form">
+  <details open><summary>👤 Kimlik</summary>
+    <div class="row"><label class="sm">Isim</label><input type="text" id="name" value="Karakter"></div>
+    <div class="row"><label class="sm">Cinsiyet</label><select id="male"><option value="">Kadin</option><option value="1">Erkek</option></select></div>
+    <div class="bar"><button id="rnd">🎲 Rastgele</button><button id="clr">Temizle</button></div>
+  </details>
+  <div id="groups"></div>
+  <details open><summary>🎨 Renkler</summary>
+    <div class="row"><label class="sm">Ana renk</label><input type="color" id="c1" value="#a78bfa"></div>
+    <div class="row"><label class="sm">Ikinci renk</label><input type="color" id="c2" value="#7b5cff"></div>
+    <div class="sw" id="pairs"></div>
+  </details>
+  <details open><summary>👗 Kiyafet</summary><div id="outfit"></div><small class="sm" style="color:#b9b0d6">Bos birakilan yuvalar stile gore secilir. Elbise secilirse ust / alt kullanilmaz.</small></details>
+</aside>
+<main>
+  <div id="views">
+    <div class="view"><canvas id="pv0" width="520" height="520"></canvas><small>A-poz (onden) · 3D sekil</small></div>
+    <div class="view"><canvas id="pv1" width="520" height="520"></canvas><small>A-poz (arkadan)</small></div>
+    <div class="view"><canvas id="pv2" width="520" height="520"></canvas><small>Portre</small></div>
+  </div>
+</main>
+<section>
+  <button class="pri" id="gen" style="width:100%;padding:12px">🧍 3D Karakter (VRM)</button>
+  <div id="state"></div>
+  <div id="log"></div>
+  <h3 style="margin:14px 0 4px">📁 Modellerim</h3>
+  <div id="models"><small class="sm">-</small></div>
+</section>
+<script src="js/data/traits.js"></script>
+<script src="js/figure.js"></script>
+<script>
+(() => {
+  const T = Stories.Traits, Fig = Stories.Fig, $ = id => document.getElementById(id);
+  // 3D views: must match VIEWS in tools/make-3d.py (view0 = shape + front paint + rig, view4 = back paint)
+  const VIEWS = [['apose', 1], ['sidestand', 1], ['back', 1], ['sidestand', -1], ['apose-back', 1]];
+  const SINGLE = ['haircolor', 'hairlength', 'hairstyle', 'hairtexture', 'hairdye', 'skin', 'eyecolor', 'eyeshape', 'faceshape', 'nose', 'lips', 'brows', 'cheeks', 'chin',
+    'height', 'weight', 'bodytype', 'boob', 'butt', 'waist', 'legs', 'fashion'];
+  const MULTI = ['aesthetic', 'marks', 'accessory', 'care'];
+  const SECTIONS = [['💇 Sac', ['haircolor', 'hairlength', 'hairstyle', 'hairtexture', 'hairdye']], ['🙂 Yuz', ['skin', 'eyecolor', 'eyeshape', 'faceshape', 'nose', 'lips', 'brows', 'cheeks', 'chin']],
+    ['🧬 Vucut', ['height', 'weight', 'bodytype', 'boob', 'butt', 'waist', 'legs']], ['✨ Detaylar', ['fashion', 'aesthetic', 'marks', 'accessory', 'care']]];
+  const G = Object.fromEntries(T.groups.map(g => [g.id, g]));
+  const label = g => g.label.replace(/^[^\p{L}\p{N}]+/u, '').trim();
+  const st = { single: {}, multi: Object.fromEntries(MULTI.map(k => [k, new Set()])), outfit: {} };
+
+  // ---- form ----
+  $('groups').innerHTML = SECTIONS.map(([t, ids]) => `<details${t.startsWith('💇') ? ' open' : ''}><summary>${t}</summary>${ids.filter(id => G[id]).map(id => {
+    const g = G[id];
+    if (SINGLE.includes(id)) return `<div class="row"><label class="sm">${label(g)}</label><select data-g="${id}"><option value="">— otomatik —</option>${g.items.map((it, i) => `<option value="${g.values[i]}">${it}</option>`).join('')}</select></div>`;
+    return `<div><label class="sm">${label(g)}</label><div class="chips" data-m="${id}">${g.items.map((it, i) => `<span class="chip" data-v="${g.values[i]}">${it}</span>`).join('')}</div></div>`;
+  }).join('')}</details>`).join('');
+  document.querySelectorAll('[data-g]').forEach(s => s.onchange = () => { st.single[s.dataset.g] = s.value; draw(); });
+  document.querySelectorAll('[data-m] .chip').forEach(ch => ch.onclick = () => { const set = st.multi[ch.parentNode.dataset.m]; set.has(ch.dataset.v) ? set.delete(ch.dataset.v) : set.add(ch.dataset.v); ch.classList.toggle('on'); draw(); });
+  $('pairs').innerHTML = T.colors.map(([a, b]) => `<span style="background:linear-gradient(135deg,${a} 50%,${b} 50%)" data-a="${a}" data-b="${b}"></span>`).join('');
+  $('pairs').querySelectorAll('span').forEach(s => s.onclick = () => { $('c1').value = s.dataset.a; $('c2').value = s.dataset.b; draw(); });
+  ['c1', 'c2', 'name', 'male'].forEach(id => $(id).addEventListener('input', draw));
+  // outfit slots: figure.js GARM pieces by slot (+ shoes from OUTFIT.shoe)
+  const SLOTS = [['elbise', 'dress', 'Elbise / takim'], ['ust', 'top', 'Ust'], ['alt', 'bot', 'Alt'], ['corap', 'sock', 'Corap'], ['shoe', null, 'Ayakkabi']];
+  $('outfit').innerHTML = SLOTS.map(([k, s, t]) => {
+    const opts = s ? Object.keys(Fig.GARM).filter(n => Fig.GARM[n].s === s) : Fig.OUTFIT.shoe;
+    return `<div class="row"><label class="sm">${t}</label><select data-o="${k}"><option value="">— stile gore —</option>${opts.map(n => `<option>${n}</option>`).join('')}</select></div>`;
+  }).join('');
+  document.querySelectorAll('[data-o]').forEach(s => s.onchange = () => { st.outfit[s.dataset.o] = s.value; draw(); });
+
+  // ---- character object (what Fig.look reads) ----
+  function charOf() {
+    const name = $('name').value.trim() || 'Karakter';
+    const o = Object.fromEntries(Object.entries(st.outfit).filter(([, v]) => v));
+    if (!o.elbise && (o.ust || o.alt)) { o.ust = o.ust || 'tisort'; o.alt = o.alt || 'kot'; } // half an outfit -> fill the other half
+    return { id: 'studio-' + name, name, male: !!$('male').value, traits: [...Object.values(st.single).filter(Boolean), ...MULTI.flatMap(k => [...st.multi[k]])],
+      colors: [$('c1').value, $('c2').value], outfit: Object.keys(o).length ? o : undefined };
+  }
+  function setChar(c) {
+    $('name').value = c.name || 'Karakter'; $('male').value = c.male ? '1' : '';
+    st.single = {}; MULTI.forEach(k => st.multi[k].clear()); st.outfit = { ...(c.outfit || {}) };
+    (c.traits || []).forEach(v => { const g = T.groups.find(g => g.values.includes(v)); if (!g) return; if (SINGLE.includes(g.id)) st.single[g.id] = v; else if (MULTI.includes(g.id)) st.multi[g.id].add(v); });
+    if (c.colors) { $('c1').value = c.colors[0]; $('c2').value = c.colors[1] || c.colors[0]; }
+    syncForm(); draw();
+  }
+  function syncForm() {
+    document.querySelectorAll('[data-g]').forEach(s => s.value = st.single[s.dataset.g] || '');
+    document.querySelectorAll('[data-m] .chip').forEach(ch => ch.classList.toggle('on', st.multi[ch.parentNode.dataset.m].has(ch.dataset.v)));
+    document.querySelectorAll('[data-o]').forEach(s => s.value = st.outfit[s.dataset.o] || '');
+  }
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  $('rnd').onclick = () => {
+    st.single = {}; SINGLE.forEach(id => { if (G[id] && Math.random() < .85) st.single[id] = pick(G[id].values); });
+    MULTI.forEach(k => { st.multi[k].clear(); if (Math.random() < .4) st.multi[k].add(pick(G[k].values)); });
+    st.outfit = {}; const [a, b] = pick(T.colors); $('c1').value = a; $('c2').value = b; syncForm(); draw();
+  };
+  $('clr').onclick = () => { st.single = {}; MULTI.forEach(k => st.multi[k].clear()); st.outfit = {}; syncForm(); draw(); };
+
+  // ---- drawing (same transform as tools/fig-export.html) ----
+  function drawView(c, pose, dir, size, cv) {
+    const L = Fig.look(c), F = [-107, 3], u = size / (F[1] - F[0]) / L.h;
+    cv = cv || document.createElement('canvas'); cv.width = cv.height = size;
+    Fig.draw(cv.getContext('2d'), size / 2, -F[0] * u * L.h, 100 * u, { pose, t: 2, look: L, dir, _noSh: 1 });
+    return cv;
+  }
+  let raf = 0;
+  function draw() {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      const c = charOf();
+      try {
+        drawView(c, 'apose', 1, 520, $('pv0')); drawView(c, 'apose-back', 1, 520, $('pv1'));
+        const p = Fig.portrait(Fig.look(c), { pose: 'smile', frame: 'half', size: 520, scene: 'studio', seed: c.id });
+        const g = $('pv2').getContext('2d'); g.clearRect(0, 0, 520, 520); g.drawImage(p, 0, 0, 520, 520);
+      } catch (e) { console.error(e); }
+    });
+  }
+
+  // ---- server: generate + models ----
+  let online = false, polling = null;
+  async function api(path, opt) { const r = await fetch(path, opt); const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j; }
+  async function loadModels() {
+    try {
+      const ms = await api('/api/models'); online = true; $('srv').textContent = '● sunucu acik'; $('srv').className = 'ok';
+      $('models').innerHTML = ms.length ? ms.map(m => `<div class="model"><img src="${m.thumb}" alt=""><div><b>${m.name}</b>${m.rig ? ' 🦴' : ''}<div class="acts">
+        ${m.vrm ? `<button data-open="${m.vrm}">3D</button>` : ''}${m.viewer ? `<button data-open="${m.viewer}">Eski (AI)</button>` : ''}${m.rig ? `<button data-open="${m.viewer}?rig=1">Iskelet</button>` : ''}${m.char ? `<button data-load="${m.name}">Duzenle</button>` : ''}</div></div></div>`).join('') : '<small class="sm">Henuz model yok.</small>';
+      document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => open(b.dataset.open, '_blank'));
+      document.querySelectorAll('[data-load]').forEach(b => b.onclick = async () => { const r = await fetch(`/3d-deneme/${b.dataset.load}/char.json`); if (r.ok) setChar(await r.json()); });
+    } catch (e) {
+      online = false; $('srv').textContent = '● sunucu kapali: carmen-studio.bat ile ac'; $('srv').className = 'no';
+      $('models').innerHTML = '<small class="sm">Modelleri gormek ve uretmek icin Studio\'yu carmen-studio.bat ile ac.</small>';
+    }
+    $('gen').disabled = !online || !!polling;
+  }
+  $('gen').onclick = async () => {
+    const c = charOf();
+    $('gen').disabled = true; $('log').textContent = '';
+    const w = open('', '_blank'); // opened in the click so the popup blocker allows it
+    try {
+      const thumb = drawView(c, 'apose', 1, 256).toDataURL('image/png');
+      const j = await api('/api/vrm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: c.name, char: c, thumb }) });
+      $('state').textContent = `✅ Kaydedildi: ${j.model}`;
+      if (w) w.location = j.vrm; else open(j.vrm, '_blank');
+      await loadModels();
+    } catch (e) { w?.close(); $('state').textContent = '❌ ' + e.message; }
+    $('gen').disabled = !online;
+  };
+  $('rnd').click(); loadModels();
+})();
+</script>
+</body></html>

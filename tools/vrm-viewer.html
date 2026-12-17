@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- Experimental: VRoid base model (VRM 1.0) driven by Stories.Fig.look.
      Serve from the repo root (carmen-studio.bat → http://127.0.0.1:8765/tools/vrm-viewer.html).
-     ?vrm=<url> (default ../3d-deneme/base/woman-sk.vrm from tools/vrm-shapes.py, else ../3d-deneme/base/woman.vrm) · ?seed=<id> · ?char=<char.json url> · ?t=Boob Size: 95,Butt Size: XL · ?rnd · ?o=<ust>,<alt> or ?o=<elbise> or ?o=bikini (clothes.js ids) · ?paint=0 (VRoid outfit) · ?anim=Bekle|El salla|Yuru|Dans|A-poz|file:<name in 3d-deneme/anim/ (.vrma / Mixamo .fbx)> (or drop a file on the page) · ?at=<s> (shot time) · ?hair=<file in 3d-deneme/parts/ | url | -> · ?cloth=<file | url | -> (parts; - = none) · ?style=vroid · ?bones=1 · ?shot=1 (no UI, for screenshots) · ?yaw=<deg> -->
+     ?vrm=<url> (default ../3d-deneme/base/woman-sk.vrm from tools/vrm-shapes.py, else ../3d-deneme/base/woman.vrm) · ?seed=<id> · ?char=<char.json url> · ?t=Boob Size: 95,Butt Size: XL · ?rnd · ?o=<ust>,<alt> or ?o=<elbise> or ?o=bikini (clothes.js ids) · ?paint=0 (VRoid outfit) · ?anim=Bekle|El salla|Yuru|Dans|A-poz|file:<name in 3d-deneme/anim/ (.vrma / Mixamo .fbx)> (or drop a file on the page) · ?at=<s> (shot time) · ?hair=<file in 3d-deneme/parts/ | url | -> · ?cloth=<file | url | -> (parts; - = none) · ?style=vroid · ?bones=1 · ?shot=1 (no UI, for screenshots) · ?yaw=<deg> · ?ex=neutral|happy|relaxed|angry|sad|surprised · ?cam=face (shot: portrait framing) -->
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VRM Karakter</title>
 <style>
@@ -608,7 +608,7 @@ function frame(fixed) {
   const dt = typeof fixed === 'number' ? fixed : Math.min(clock.getDelta(), .05); t += dt;
   const ax = pose(t);
   if (action) mixer.update(dt);
-  const em = vrm.expressionManager, pick = $('ex')?.value;
+  const em = vrm.expressionManager, pick = q.get('ex') || $('ex')?.value;
   if (em) {
     for (const k of ['happy', 'relaxed', 'angry', 'sad', 'surprised']) em.setValue(k, pick ? (k === pick ? 1 : 0) : Math.max(EXP[k] || 0, ax[k] || 0));
     const b = t > nextBlink ? Math.max(0, 1 - Math.abs(t - nextBlink - .08) / .08) : 0; if (t > nextBlink + .2) nextBlink = t + 2 + Math.random() * 3;
@@ -661,7 +661,13 @@ if (q.get('anim')?.startsWith('file:')) {
 }
 await partsReady;
 if (SHOT) {
-  const at = +q.get('at') || 3; for (let i = 0; i < at * 30; i++) frame(1 / 30); document.title = 'ready'; // fixed steps: ?at= is real clip time
+  const at = +q.get('at') || 3; for (let i = 0; i < at * 30; i++) frame(1 / 30);
+  if (q.get('cam') === 'face') { // head-and-shoulders portrait (tools/vrm-portraits.js)
+    const h = new THREE.Vector3(); vrm.humanoid.getNormalizedBoneNode('head').getWorldPosition(h);
+    controls.enabled = false; camera.fov = 20; camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+    camera.position.set(h.x, h.y + .03, h.z + 1.6); camera.lookAt(h.x, h.y - .07, h.z); frame(1 / 30);
+  }
+  document.title = 'ready'; // fixed steps: ?at= is real clip time
   clock.getDelta();}
 renderer.setAnimationLoop(() => frame()); // setAnimationLoop passes a timestamp; frame(n) would take it as the step
 </script>
